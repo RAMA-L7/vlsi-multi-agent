@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vlsi-multi-agent-system"
+version = "0.1.0"
+description = "Minimal Google ADK foundation for the VLSI multi-agent architecture"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "google-adk>=1.0.0,<2.0.0",
+    "pydantic>=2.8.0,<3.0.0",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=8.0,<9.0",
+]
+
+[project.scripts]
+vlsi-export-contracts = "vlsi_multi_agent.contracts.export:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["vlsi_multi_agent*"]
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+testpaths = ["tests"]
+pythonpath = ["src"]
