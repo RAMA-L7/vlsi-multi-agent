@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from ..contracts import AgentCapability, ResultContract, TaskContract
+from ..contracts.enums import Caller, ExecutionMode
 from ..registry import AgentRegistry
 
 
@@ -31,7 +32,11 @@ class VlsiFlowOrchestrator:
 
     @staticmethod
     def _validate_orchestrated_authority(task: TaskContract) -> None:
-        if not task.orchestrated:
+        if (
+            task.execution_mode is not ExecutionMode.ORCHESTRATED
+            or task.caller is not Caller.VLSI_FLOW_ORCHESTRATOR
+        ):
             raise DelegationBoundaryError(
-                "the VLSI Flow Orchestrator only accepts orchestrated tasks"
+                "the VLSI Flow Orchestrator only accepts orchestrated tasks "
+                "called by the orchestrator"
             )
