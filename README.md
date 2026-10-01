@@ -78,6 +78,33 @@ become `failed`; delegation deadline expiry becomes `timed_out`. Specialist
 statuses for insufficient evidence and required approval are preserved rather
 than converted into orchestrator conclusions.
 
+## Dependency-aware execution governance
+
+`VlsiFlowOrchestrator.execute_plan()` executes an explicit worker dependency
+graph. The plan is validated before any worker starts, independent ready
+workers run concurrently in deterministic layers, and a dependent worker runs
+only when all prerequisites returned `completed`.
+
+Each worker receives at most `ResourceBudget.max_retries` additional attempts.
+The declared runtime is a shared deadline across all attempts. Every attempt,
+failure, timeout, dependency block, and returned result is retained in an
+immutable aggregate.
+
+Final aggregation is deliberately conservative:
+
+- Conflicting completed finding assertions produce `conflicted`.
+- Timeouts, worker failures, insufficient evidence, approval requirements, and
+  dependency blocks prevent a successful aggregate.
+- Valid results from independent successful branches remain available as
+  partial evidence for audit and later work.
+- Inconsistent, missing, failed, or blocked evidence is never promoted into a
+  successful diagnosis.
+- Worker outputs and conflicts are ordered deterministically by stable IDs.
+
+The Google ADK runtime exposes this governance path through
+`execute_orchestration_plan`, while the existing single-task delegation tool
+continues to serve focused worker invocations.
+
 ## Setup on Windows
 
 ```bat

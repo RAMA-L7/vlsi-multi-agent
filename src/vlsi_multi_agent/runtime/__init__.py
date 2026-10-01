@@ -6,6 +6,7 @@ from .adk import (
     build_local_runtime,
     build_orchestrator_agent,
     create_delegate_tool,
+    create_execute_plan_tool,
 )
 from .config import RuntimeConfig
 
@@ -16,4 +17,5 @@ __all__ = [
     "build_local_runtime",
     "build_orchestrator_agent",
     "create_delegate_tool",
+    "create_execute_plan_tool",
 ]

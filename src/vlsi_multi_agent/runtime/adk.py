@@ -6,7 +6,7 @@ from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 
 from ..contracts import TaskContract
-from ..orchestrator import VlsiFlowOrchestrator
+from ..orchestrator import OrchestrationPlan, VlsiFlowOrchestrator
 from ..registry import AgentRegistry
 from .config import RuntimeConfig
 
@@ -41,6 +41,7 @@ AgentTool = Callable[
     [str, dict[str, Any]],
     Awaitable[dict[str, Any]],
 ]
+PlanTool = Callable[[dict[str, Any]], Awaitable[dict[str, Any]]]
 
 
 def create_delegate_tool(registry: AgentRegistry) -> AgentTool:
@@ -70,6 +71,28 @@ def create_delegate_tool(registry: AgentRegistry) -> AgentTool:
     return delegate_to_registered_agent
 
 
+def create_execute_plan_tool(registry: AgentRegistry) -> PlanTool:
+    orchestrator = VlsiFlowOrchestrator(registry)
+
+    async def execute_orchestration_plan(
+        plan: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Execute a validated dependency-aware orchestration plan.
+
+        Args:
+            plan: An OrchestrationPlan represented as a JSON-compatible object.
+
+        Returns:
+            The immutable OrchestrationBatchRun represented as a
+            JSON-compatible object.
+        """
+        orchestration_plan = OrchestrationPlan.model_validate(plan)
+        execution = await orchestrator.execute_plan(orchestration_plan)
+        return execution.model_dump(mode="json")
+
+    return execute_orchestration_plan
+
+
 def build_orchestrator_agent(
     registry: AgentRegistry,
     config: RuntimeConfig | None = None,
@@ -80,7 +103,10 @@ def build_orchestrator_agent(
         model=runtime_config.model,
         description=ORCHESTRATOR_DESCRIPTION,
         instruction=ORCHESTRATOR_INSTRUCTION,
-        tools=[create_delegate_tool(registry)],
+        tools=[
+            create_delegate_tool(registry),
+            create_execute_plan_tool(registry),
+        ],
     )
 
 
