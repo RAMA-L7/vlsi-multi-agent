@@ -8,6 +8,7 @@ from .contracts import (
     ResultContract,
     TaskContract,
 )
+from .contracts.enums import Caller, ExecutionMode
 
 AgentHandler = Callable[[TaskContract], Awaitable[ResultContract]]
 
@@ -70,6 +71,7 @@ class AgentRegistry:
             raise AgentNotFoundError(f"agent is not registered: {agent_id}") from error
 
     def candidate_ids(self, task: TaskContract) -> tuple[str, ...]:
+        self._validate_task_authority(task)
         return tuple(
             registration.capability.agent_id
             for registration in self.registrations
@@ -81,6 +83,7 @@ class AgentRegistry:
         agent_id: str,
         task: TaskContract,
     ) -> ResultContract:
+        self._validate_task_authority(task)
         registration = self.get(agent_id)
         eligibility_errors = self._eligibility_errors(registration, task)
         if eligibility_errors:
@@ -105,6 +108,22 @@ class AgentRegistry:
                 "agent returned a result with a mismatched capability version",
             )
         return result
+
+    @staticmethod
+    def _validate_task_authority(task: TaskContract) -> None:
+        valid_authority = (
+            task.execution_mode is ExecutionMode.STANDALONE
+            and task.caller in (Caller.ENGINEER, Caller.API)
+        ) or (
+            task.execution_mode is ExecutionMode.ORCHESTRATED
+            and task.caller is Caller.VLSI_FLOW_ORCHESTRATOR
+        )
+        if not valid_authority:
+            raise AgentRegistryError(
+                "invalid task authority: use STANDALONE with Caller.ENGINEER "
+                "or Caller.API, or ORCHESTRATED with "
+                "Caller.VLSI_FLOW_ORCHESTRATOR",
+            )
 
     @staticmethod
     def _eligibility_errors(

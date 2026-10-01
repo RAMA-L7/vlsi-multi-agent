@@ -77,6 +77,12 @@ def test_orchestrated_authority_pair_is_enforced() -> None:
             execution_mode=ExecutionMode.ORCHESTRATED,
         )
 
+    with pytest.raises(ValidationError, match="orchestrator calls"):
+        make_task(
+            caller=Caller.VLSI_FLOW_ORCHESTRATOR,
+            execution_mode=ExecutionMode.STANDALONE,
+        )
+
     orchestrated_task = make_task(
         caller=Caller.VLSI_FLOW_ORCHESTRATOR,
         execution_mode=ExecutionMode.ORCHESTRATED,

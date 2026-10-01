@@ -21,16 +21,24 @@ from vlsi_multi_agent.contracts.enums import (
     RequestedOutcome,
 )
 from vlsi_multi_agent.contracts.capability import ToolAdapterCapability
+from vlsi_multi_agent.orchestrator import (
+    DelegationBoundaryError,
+    VlsiFlowOrchestrator,
+)
 from vlsi_multi_agent.registry import (
+    AgentNotEligibleError,
     AgentRegistration,
     AgentRegistry,
+    AgentRegistryError,
     DuplicateAgentError,
-    AgentNotEligibleError,
 )
 
 
 def make_task(
     permissions: frozenset[Permission] = frozenset({Permission.READ}),
+    *,
+    caller: Caller = Caller.ENGINEER,
+    execution_mode: ExecutionMode = ExecutionMode.STANDALONE,
 ) -> TaskContract:
     artifact = ArtifactReference(
         artifact_id="artifact-1",
@@ -41,8 +49,8 @@ def make_task(
     revision = DesignRevision(artifacts=(artifact,))
     return TaskContract(
         task_id="task-1",
-        caller=Caller.ENGINEER,
-        execution_mode=ExecutionMode.STANDALONE,
+        caller=caller,
+        execution_mode=execution_mode,
         design_id="design-1",
         baseline_revision=revision,
         candidate_revision=revision,
@@ -88,6 +96,80 @@ async def successful_handler(task: TaskContract) -> ResultContract:
         ),
         evidence=(),
     )
+
+
+@pytest.mark.parametrize(
+    ("caller", "execution_mode"),
+    [
+        (Caller.ENGINEER, ExecutionMode.ORCHESTRATED),
+        (Caller.VLSI_FLOW_ORCHESTRATOR, ExecutionMode.STANDALONE),
+    ],
+)
+def test_registry_rejects_invalid_authority_pairs(
+    caller: Caller,
+    execution_mode: ExecutionMode,
+) -> None:
+    registry = AgentRegistry(
+        [
+            AgentRegistration(
+                capability=make_capability(),
+                handler=successful_handler,
+            ),
+        ],
+    )
+    task = make_task().model_copy(
+        update={
+            "caller": caller,
+            "execution_mode": execution_mode,
+        },
+    )
+
+    with pytest.raises(AgentRegistryError, match="invalid task authority"):
+        asyncio.run(registry.delegate("test-specialist", task))
+
+
+def test_orchestrator_rejects_standalone_task() -> None:
+    registry = AgentRegistry(
+        [
+            AgentRegistration(
+                capability=make_capability(),
+                handler=successful_handler,
+            ),
+        ],
+    )
+    orchestrator = VlsiFlowOrchestrator(registry)
+    task = make_task()
+
+    with pytest.raises(DelegationBoundaryError, match="only accepts orchestrated"):
+        orchestrator.candidates(task)
+
+    with pytest.raises(DelegationBoundaryError, match="only accepts orchestrated"):
+        asyncio.run(
+            orchestrator.delegate(task, agent_id="test-specialist"),
+        )
+
+
+def test_orchestrator_accepts_orchestrated_task() -> None:
+    registry = AgentRegistry(
+        [
+            AgentRegistration(
+                capability=make_capability(),
+                handler=successful_handler,
+            ),
+        ],
+    )
+    orchestrator = VlsiFlowOrchestrator(registry)
+    task = make_task(
+        caller=Caller.VLSI_FLOW_ORCHESTRATOR,
+        execution_mode=ExecutionMode.ORCHESTRATED,
+    )
+
+    assert orchestrator.candidates(task) == ("test-specialist",)
+    result = asyncio.run(
+        orchestrator.delegate(task, agent_id="test-specialist"),
+    )
+    assert result.task_id == task.task_id
+    assert result.agent_id == "test-specialist"
 
 
 def test_registry_delegates_through_capability_boundary() -> None:
