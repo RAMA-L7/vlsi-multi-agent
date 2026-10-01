@@ -11,6 +11,7 @@ from vlsi_multi_agent.contracts import (
 from vlsi_multi_agent.contracts.enums import Permission
 from vlsi_multi_agent.platform.approval import (
     ApprovalAuthorizationDeniedError,
+    ApprovalAuthorizationError,
     ApprovalDecisionNotFoundError,
     ApprovalGrantConsumedError,
     ApprovalService,
