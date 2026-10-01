@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pydantic import Field, field_validator, model_validator
 
-from .common import ContractModel, Identifier
+from .common import ContractModel, Identifier, NonEmptyText
 from .enums import Permission, RequestedOutcome
 
 
