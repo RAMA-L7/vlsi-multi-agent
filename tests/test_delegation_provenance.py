@@ -1,5 +1,6 @@
 import asyncio
 from datetime import datetime, timezone
+from unittest.mock import patch
 
 import pytest
 from pydantic import ValidationError
@@ -27,7 +28,12 @@ from vlsi_multi_agent.contracts.enums import (
     Permission,
     RequestedOutcome,
 )
-from vlsi_multi_agent.registry import AgentRegistration, AgentRegistry
+from vlsi_multi_agent.registry import (
+    AgentNotEligibleError,
+    AgentRegistration,
+    AgentRegistry,
+    AgentRegistryError,
+)
 
 RECORDED_AT = datetime(2026, 1, 1, tzinfo=timezone.utc)
 
@@ -137,20 +143,28 @@ def make_provenance(
     )
 
 
-def make_result(task: TaskContract) -> ResultContract:
-    return ResultContract(
-        result_id="result-1",
-        task_id=task.task_id,
-        agent_id="test-specialist",
-        agent_version="1.2.3",
-        status=ResultStatus.COMPLETED,
-        findings=(),
-        confidence=ConfidenceAssessment(
+def make_result(
+    task: TaskContract,
+    *,
+    provenance: DelegationProvenance | None = None,
+    **updates: object,
+) -> ResultContract:
+    values: dict[str, object] = {
+        "result_id": "result-1",
+        "task_id": task.task_id,
+        "agent_id": "test-specialist",
+        "agent_version": "1.2.3",
+        "status": ResultStatus.COMPLETED,
+        "findings": (),
+        "confidence": ConfidenceAssessment(
             value=1.0,
             basis="Contract-only provenance test",
         ),
-        evidence=(),
-    )
+        "evidence": (),
+        "provenance": provenance,
+    }
+    values.update(updates)
+    return ResultContract.model_validate(values)
 
 
 def test_task_fingerprint_is_deterministic() -> None:
@@ -193,6 +207,215 @@ def test_changed_task_input_has_different_fingerprint() -> None:
     assert compute_task_fingerprint(changed_task) != (
         compute_task_fingerprint(task)
     )
+
+
+def test_capability_match_diagnostics_are_independent_of_tool_order() -> None:
+    task = make_task()
+    first = task.model_copy(
+        update={
+            "approved_tools": (
+                ApprovedTool(adapter_id="adapter-z", version="1.0.0"),
+                ApprovedTool(adapter_id="adapter-a", version="1.0.0"),
+            ),
+        },
+    )
+    second = task.model_copy(
+        update={
+            "approved_tools": tuple(
+                reversed(first.approved_tools),
+            ),
+        },
+    )
+    capability = make_capability().model_copy(
+        update={"tool_adapters": ()},
+    )
+
+    first_match = capability.match(first)
+    second_match = capability.match(second)
+
+    assert first_match == second_match
+    assert first_match.eligibility_errors == (
+        "adapter is not approved by capability: adapter-a",
+        "adapter is not approved by capability: adapter-z",
+    )
+
+
+def test_capability_match_enforces_resource_budget_deterministically() -> None:
+    task = make_task().model_copy(
+        update={
+            "resource_budget": ResourceBudget(
+                runtime_seconds=30,
+                compute_units=1,
+                licence_units=1,
+                storage_gb=2,
+            ),
+        },
+    )
+    capability = make_capability().model_copy(
+        update={
+            "cost_profile": CostProfile(
+                expected_runtime_seconds=60,
+                expected_compute_units=2,
+                expected_licence_units=3,
+                expected_storage_gb=4,
+            ),
+        },
+    )
+
+    first_match = capability.match(task)
+    second_match = capability.match(task)
+
+    assert first_match == second_match
+    assert first_match.eligible is False
+    assert first_match.eligibility_errors == (
+        "capability expects runtime_seconds=60, but task budget is 30",
+        "capability expects compute_units=2, but task budget is 1",
+        "capability expects licence_units=3, but task budget is 1",
+        "capability expects storage_gb=4, but task budget is 2",
+    )
+
+
+def test_registry_rejects_budget_mismatch_before_provenance_and_handler() -> None:
+    handler_called = False
+
+    async def handler(task_contract: TaskContract) -> ResultContract:
+        nonlocal handler_called
+        handler_called = True
+        return make_result(task_contract)
+
+    capability = make_capability().model_copy(
+        update={
+            "cost_profile": CostProfile(
+                expected_runtime_seconds=121,
+            ),
+        },
+    )
+    registry = AgentRegistry(
+        [
+            AgentRegistration(
+                capability=capability,
+                handler=handler,
+            ),
+        ],
+        clock=lambda: RECORDED_AT,
+    )
+    task = make_task().model_copy(
+        update={
+            "resource_budget": ResourceBudget(
+                runtime_seconds=120,
+            ),
+        },
+    )
+
+    with patch.object(DelegationProvenance, "from_task") as provenance_factory:
+        with pytest.raises(
+            AgentNotEligibleError,
+            match="expected runtime_seconds=121, but task budget is 120",
+        ):
+            asyncio.run(registry.delegate(capability.agent_id, task))
+
+    provenance_factory.assert_not_called()
+    assert handler_called is False
+
+
+def test_registry_does_not_create_provenance_for_invalid_authority() -> None:
+    handler_called = False
+
+    async def handler(task_contract: TaskContract) -> ResultContract:
+        nonlocal handler_called
+        handler_called = True
+        return make_result(task_contract)
+
+    capability = make_capability()
+    registry = AgentRegistry(
+        [
+            AgentRegistration(
+                capability=capability,
+                handler=handler,
+            ),
+        ],
+        clock=lambda: RECORDED_AT,
+    )
+    invalid_task = make_task().model_copy(
+        update={
+            "caller": Caller.VLSI_FLOW_ORCHESTRATOR,
+            "execution_mode": ExecutionMode.STANDALONE,
+        },
+    )
+
+    with patch.object(DelegationProvenance, "from_task") as provenance_factory:
+        with pytest.raises(AgentRegistryError, match="invalid task authority"):
+            asyncio.run(
+                registry.delegate(capability.agent_id, invalid_task),
+            )
+
+    provenance_factory.assert_not_called()
+    assert handler_called is False
+
+
+def test_registry_rejects_specialist_supplied_provenance() -> None:
+    task = make_task()
+    capability = make_capability()
+    forged_provenance = DelegationProvenance.from_task(
+        task=task,
+        capability=capability,
+        recorded_at=RECORDED_AT,
+    )
+
+    async def handler(task_contract: TaskContract) -> ResultContract:
+        return make_result(
+            task_contract,
+            provenance=forged_provenance,
+        )
+
+    registry = AgentRegistry(
+        [
+            AgentRegistration(
+                capability=capability,
+                handler=handler,
+            ),
+        ],
+        clock=lambda: RECORDED_AT,
+    )
+
+    with pytest.raises(
+        AgentRegistryError,
+        match="must not self-assert delegation provenance",
+    ):
+        asyncio.run(registry.delegate(capability.agent_id, task))
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "message"),
+    [
+        ("task_id", "other-task", "mismatched task ID"),
+        ("agent_id", "other-agent", "mismatched agent ID"),
+        (
+            "agent_version",
+            "9.9.9",
+            "mismatched capability version",
+        ),
+    ],
+)
+def test_result_contract_rejects_mismatched_provenance_identity(
+    field: str,
+    value: str,
+    message: str,
+) -> None:
+    task = make_task()
+    capability = make_capability()
+    provenance = DelegationProvenance.from_task(
+        task=task,
+        capability=capability,
+        recorded_at=RECORDED_AT,
+    )
+
+    with pytest.raises(ValidationError, match=message):
+        make_result(
+            task,
+            provenance=provenance,
+            **{field: value},
+        )
 
 
 def test_provenance_captures_complete_authorization_snapshot() -> None:
