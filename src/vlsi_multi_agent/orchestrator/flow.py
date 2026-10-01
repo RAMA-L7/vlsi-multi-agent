@@ -3,8 +3,10 @@ from __future__ import annotations
 import asyncio
 import math
 
-from ..contracts import AgentCapability, ResultContract, TaskContract
+from ..contracts.capability import AgentCapability
 from ..contracts.enums import Caller, ExecutionMode, ResultStatus
+from ..contracts.result import ResultContract
+from ..contracts.task import TaskContract
 from ..registry import AgentRegistry
 from .governance import (
     AttemptStatus,

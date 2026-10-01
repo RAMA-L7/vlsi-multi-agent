@@ -1,10 +1,14 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from pydantic import Field, computed_field, field_validator, model_validator
 
 from .common import ContractModel, Identifier, NonEmptyText, ResourceBudget
 from .enums import Permission, RequestedOutcome
-from .task import TaskContract
+
+if TYPE_CHECKING:
+    from .task import TaskContract
 
 
 class ToolAdapterCapability(ContractModel):
@@ -166,7 +170,14 @@ class AgentCapability(ContractModel):
         adapters = {
             adapter.adapter_id: adapter for adapter in self.tool_adapters
         }
-        for approved_tool in task.approved_tools:
+        for approved_tool in sorted(
+            task.approved_tools,
+            key=lambda tool: (
+                tool.adapter_id,
+                tool.version,
+                tool.configuration_hash or "",
+            ),
+        ):
             adapter = adapters.get(approved_tool.adapter_id)
             if adapter is None:
                 errors.append(
@@ -178,6 +189,8 @@ class AgentCapability(ContractModel):
                     "unsupported version for adapter "
                     f"{approved_tool.adapter_id}: {approved_tool.version}"
                 )
+
+        errors.extend(self.cost_profile.budget_errors(task.resource_budget))
 
         return CapabilityMatch(
             capability=self,

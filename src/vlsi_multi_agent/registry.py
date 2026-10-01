@@ -4,13 +4,11 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Awaitable, Callable, Iterable
 
-from .contracts import (
-    AgentCapability,
-    DelegationProvenance,
-    ResultContract,
-    TaskContract,
-)
+from .contracts.capability import AgentCapability
 from .contracts.enums import Caller, ExecutionMode
+from .contracts.provenance import DelegationProvenance
+from .contracts.result import ResultContract
+from .contracts.task import TaskContract
 
 AgentHandler = Callable[[TaskContract], Awaitable[ResultContract]]
 

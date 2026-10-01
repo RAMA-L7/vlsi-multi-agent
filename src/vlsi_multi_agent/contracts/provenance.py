@@ -5,6 +5,7 @@ import json
 from collections.abc import Mapping
 from datetime import datetime, timezone
 from enum import Enum
+from typing import TYPE_CHECKING
 
 from pydantic import (
     AwareDatetime,
@@ -12,7 +13,6 @@ from pydantic import (
     model_validator,
 )
 
-from .capability import AgentCapability
 from .common import (
     ApprovedTool,
     ArtifactReference,
@@ -22,7 +22,10 @@ from .common import (
     ResourceBudget,
 )
 from .enums import Caller, ExecutionMode, Permission
-from .task import TaskContract
+
+if TYPE_CHECKING:
+    from .capability import AgentCapability
+    from .task import TaskContract
 
 
 def _json_text(value: object) -> str:

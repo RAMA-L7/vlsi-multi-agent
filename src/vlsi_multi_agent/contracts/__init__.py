@@ -1,13 +1,5 @@
 """Shared, transport-neutral VLSI agent contracts."""
 
-from .authorization import (
-    ApprovalDecision,
-    ApprovalDecisionStatus,
-    ApprovalGrant,
-    ApprovalRequest,
-    ApprovalSubject,
-    AuthorizationUse,
-)
 from .capability import (
     AgentCapability,
     CapabilityMatch,
@@ -23,6 +15,7 @@ from .common import (
     ResourceBudget,
     SchedulingMetadata,
 )
+from .enums import ResultStatus
 from .provenance import DelegationProvenance, compute_task_fingerprint
 from .result import (
     ApprovalRequirement,
@@ -33,10 +26,17 @@ from .result import (
     RecommendedAction,
     RequiredRerun,
     ResultContract,
-    ResultStatus,
     UnresolvedRisk,
 )
 from .task import TaskContract
+from .authorization import (
+    ApprovalDecision,
+    ApprovalDecisionStatus,
+    ApprovalGrant,
+    ApprovalRequest,
+    ApprovalSubject,
+    AuthorizationUse,
+)
 
 __all__ = [
     "AgentCapability",
