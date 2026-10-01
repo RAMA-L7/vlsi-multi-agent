@@ -14,6 +14,7 @@ from .authorization import (
     AuthorizationUse,
 )
 from .capability import AgentCapability
+from .provenance import DelegationProvenance
 from .result import ResultContract
 from .task import TaskContract
 
@@ -21,6 +22,7 @@ SCHEMA_MODELS: dict[str, Type[BaseModel]] = {
     "task.schema.json": TaskContract,
     "result.schema.json": ResultContract,
     "agent-capability.schema.json": AgentCapability,
+    "delegation-provenance.schema.json": DelegationProvenance,
     "approval-request.schema.json": ApprovalRequest,
     "approval-decision.schema.json": ApprovalDecision,
     "authorization-grant.schema.json": ApprovalGrant,

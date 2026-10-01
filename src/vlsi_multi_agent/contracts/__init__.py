@@ -10,6 +10,7 @@ from .authorization import (
 )
 from .capability import (
     AgentCapability,
+    CapabilityMatch,
     CostProfile,
     SafetyPolicy,
     ToolAdapterCapability,
@@ -22,6 +23,7 @@ from .common import (
     ResourceBudget,
     SchedulingMetadata,
 )
+from .provenance import DelegationProvenance, compute_task_fingerprint
 from .result import (
     ApprovalRequirement,
     ConfidenceAssessment,
@@ -46,9 +48,11 @@ __all__ = [
     "ApprovalSubject",
     "ApprovedTool",
     "ArtifactReference",
+    "CapabilityMatch",
     "ConfidenceAssessment",
     "ContractModel",
     "CostProfile",
+    "DelegationProvenance",
     "DesignRevision",
     "DownstreamImpact",
     "EvidenceReference",
@@ -63,5 +67,6 @@ __all__ = [
     "TaskContract",
     "ToolAdapterCapability",
     "AuthorizationUse",
+    "compute_task_fingerprint",
     "UnresolvedRisk",
 ]

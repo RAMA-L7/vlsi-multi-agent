@@ -9,6 +9,7 @@ This foundation provides:
 
 - Shared Pydantic task, result, evidence, approval, and capability contracts.
 - Content-bound human approval requests and single-use authorization grants.
+- Immutable, canonical-fingerprinted delegation provenance.
 - Explicit agent registration and delegation validation.
 - A domain-neutral, deterministic orchestration execution flow.
 - Structured task, result, and immutable orchestration-state handling.
@@ -51,6 +52,8 @@ the `vlsi_multi_agent` package.
 - A task cannot grant permissions beyond an agent's declared capability.
 - Required artifacts and approved adapter versions are checked before delegation.
 - Specialist output identity is checked against the delegated task and capability.
+- Registry-generated delegation provenance records the validated task and capability
+  snapshot but is never consulted to grant or broaden authority.
 - Evidence and approval records are contracts; the approval authorization
   service is implemented, while durable persistence and external human-control-
   plane integration are not yet implemented.

@@ -12,6 +12,7 @@ from .common import (
     NonEmptyText,
 )
 from .enums import ResultStatus
+from .provenance import DelegationProvenance
 
 Probability = Annotated[float, Field(ge=0.0, le=1.0, strict=True)]
 
@@ -110,6 +111,7 @@ class ResultContract(ContractModel):
     findings: tuple[Finding, ...]
     confidence: ConfidenceAssessment
     evidence: tuple[EvidenceReference, ...]
+    provenance: DelegationProvenance | None = None
     stale_artifacts: tuple[ArtifactReference, ...] = ()
     recommended_actions: tuple[RecommendedAction, ...] = ()
     required_reruns: tuple[RequiredRerun, ...] = ()
@@ -185,6 +187,20 @@ class ResultContract(ContractModel):
             ):
                 raise ValueError(
                     f"rerun {rerun.rerun_id} references an unknown approval"
+                )
+
+        if self.provenance is not None:
+            if self.provenance.task_id != self.task_id:
+                raise ValueError(
+                    "result provenance has a mismatched task ID",
+                )
+            if self.provenance.agent_id != self.agent_id:
+                raise ValueError(
+                    "result provenance has a mismatched agent ID",
+                )
+            if self.provenance.agent_version != self.agent_version:
+                raise ValueError(
+                    "result provenance has a mismatched capability version",
                 )
 
         return self

@@ -4,6 +4,7 @@ from pydantic import Field, computed_field, field_validator, model_validator
 
 from .common import ContractModel, Identifier, NonEmptyText, ResourceBudget
 from .enums import Permission, RequestedOutcome
+from .task import TaskContract
 
 
 class ToolAdapterCapability(ContractModel):
@@ -138,6 +139,50 @@ class AgentCapability(ContractModel):
         """Expose the declared permission ceiling under an explicit name."""
 
         return self.permissions
+
+    def match(self, task: TaskContract) -> "CapabilityMatch":
+        """Return a deterministic capability-to-task eligibility assessment."""
+
+        errors: list[str] = []
+
+        if task.requested_outcome not in self.supported_tasks:
+            errors.append("requested outcome is not supported")
+
+        unavailable_permissions = task.permissions - self.permissions
+        if unavailable_permissions:
+            names = ", ".join(
+                sorted(permission.value for permission in unavailable_permissions)
+            )
+            errors.append(f"permissions exceed capability: {names}")
+
+        provided_types = {
+            artifact.artifact_type for artifact in task.available_artifacts
+        }
+        missing_artifacts = set(self.required_artifacts) - provided_types
+        if missing_artifacts:
+            names = ", ".join(sorted(missing_artifacts))
+            errors.append(f"required artifact types are missing: {names}")
+
+        adapters = {
+            adapter.adapter_id: adapter for adapter in self.tool_adapters
+        }
+        for approved_tool in task.approved_tools:
+            adapter = adapters.get(approved_tool.adapter_id)
+            if adapter is None:
+                errors.append(
+                    "adapter is not approved by capability: "
+                    f"{approved_tool.adapter_id}"
+                )
+            elif approved_tool.version not in adapter.supported_versions:
+                errors.append(
+                    "unsupported version for adapter "
+                    f"{approved_tool.adapter_id}: {approved_tool.version}"
+                )
+
+        return CapabilityMatch(
+            capability=self,
+            eligibility_errors=tuple(dict.fromkeys(errors)),
+        )
 
 
 class CapabilityMatch(ContractModel):

@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from typing import Awaitable, Callable, Iterable
 
 from .contracts import (
     AgentCapability,
+    DelegationProvenance,
     ResultContract,
     TaskContract,
 )
@@ -40,8 +42,14 @@ class AgentRegistration:
 
 
 class AgentRegistry:
-    def __init__(self, registrations: Iterable[AgentRegistration] = ()) -> None:
+    def __init__(
+        self,
+        registrations: Iterable[AgentRegistration] = (),
+        *,
+        clock: Callable[[], datetime] | None = None,
+    ) -> None:
         self._registrations: dict[str, AgentRegistration] = {}
+        self._clock = clock or (lambda: datetime.now(timezone.utc))
         for registration in registrations:
             self.register(registration)
 
@@ -92,9 +100,18 @@ class AgentRegistry:
                 f"agent {agent_id} cannot accept task {task.task_id}: {details}"
             )
 
+        provenance = DelegationProvenance.from_task(
+            task=task,
+            capability=registration.capability,
+            recorded_at=self._clock(),
+        )
         result = ResultContract.model_validate(
             await registration.handler(task),
         )
+        if result.provenance is not None:
+            raise AgentRegistryError(
+                "agent must not self-assert delegation provenance",
+            )
         if result.task_id != task.task_id:
             raise AgentRegistryError(
                 "agent returned a result for a different task",
@@ -107,7 +124,13 @@ class AgentRegistry:
             raise AgentRegistryError(
                 "agent returned a result with a mismatched capability version",
             )
-        return result
+
+        return ResultContract.model_validate(
+            {
+                **result.model_dump(mode="python"),
+                "provenance": provenance,
+            },
+        )
 
     @staticmethod
     def _validate_task_authority(task: TaskContract) -> None:
@@ -130,40 +153,6 @@ class AgentRegistry:
         registration: AgentRegistration,
         task: TaskContract,
     ) -> list[str]:
-        capability = registration.capability
-        errors: list[str] = []
-
-        if task.requested_outcome not in capability.supported_tasks:
-            errors.append("requested outcome is not supported")
-
-        unavailable_permissions = task.permissions - capability.permissions
-        if unavailable_permissions:
-            names = ", ".join(
-                sorted(permission.value for permission in unavailable_permissions)
-            )
-            errors.append(f"permissions exceed capability: {names}")
-
-        provided_types = {
-            artifact.artifact_type for artifact in task.available_artifacts
-        }
-        missing_artifacts = set(capability.required_artifacts) - provided_types
-        if missing_artifacts:
-            names = ", ".join(sorted(missing_artifacts))
-            errors.append(f"required artifact types are missing: {names}")
-
-        adapters = {
-            adapter.adapter_id: adapter for adapter in capability.tool_adapters
-        }
-        for approved_tool in task.approved_tools:
-            adapter = adapters.get(approved_tool.adapter_id)
-            if adapter is None:
-                errors.append(
-                    f"adapter is not approved by capability: {approved_tool.adapter_id}"
-                )
-            elif approved_tool.version not in adapter.supported_versions:
-                errors.append(
-                    "unsupported version for adapter "
-                    f"{approved_tool.adapter_id}: {approved_tool.version}"
-                )
-
-        return list(dict.fromkeys(errors))
+        return list(
+            registration.capability.match(task).eligibility_errors,
+        )

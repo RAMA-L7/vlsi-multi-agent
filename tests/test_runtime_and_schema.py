@@ -53,6 +53,7 @@ def test_contract_schema_export(tmp_path) -> None:
         "approval-request.schema.json",
         "authorization-grant.schema.json",
         "authorization-use.schema.json",
+        "delegation-provenance.schema.json",
         "result.schema.json",
         "task.schema.json",
     }
