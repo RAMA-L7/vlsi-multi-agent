@@ -54,6 +54,7 @@ def test_contract_schema_export(tmp_path) -> None:
         "authorization-grant.schema.json",
         "authorization-use.schema.json",
         "delegation-provenance.schema.json",
+        "evidence-record.schema.json",
         "result.schema.json",
         "task.schema.json",
     }
@@ -72,4 +73,11 @@ def test_contract_schema_export(tmp_path) -> None:
 
     assert "task_id" in task_schema["properties"]
     assert "result_id" in result_schema["properties"]
+    evidence_schema = json.loads(
+        (tmp_path / "evidence-record.schema.json").read_text(
+            encoding="utf-8",
+        ),
+    )
+
     assert "agent_id" in capability_schema["properties"]
+    assert "record_hash" in evidence_schema["properties"]

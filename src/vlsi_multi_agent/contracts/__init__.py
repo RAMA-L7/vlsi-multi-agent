@@ -28,6 +28,7 @@ from .result import (
     ResultContract,
     UnresolvedRisk,
 )
+from .evidence import RegisteredEvidence
 from .task import TaskContract
 from .authorization import (
     ApprovalDecision,
@@ -58,6 +59,7 @@ __all__ = [
     "EvidenceReference",
     "Finding",
     "RecommendedAction",
+    "RegisteredEvidence",
     "RequiredRerun",
     "ResourceBudget",
     "ResultContract",

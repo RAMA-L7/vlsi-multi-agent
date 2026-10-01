@@ -15,6 +15,7 @@ The generated documents are named:
 - `result.schema.json`
 - `agent-capability.schema.json`
 - `delegation-provenance.schema.json`
+- `evidence-record.schema.json`
 - `approval-request.schema.json`
 - `approval-decision.schema.json`
 - `authorization-grant.schema.json`
