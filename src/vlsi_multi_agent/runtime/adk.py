@@ -5,7 +5,7 @@ from google.adk.agents import Agent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 
-from ..contracts import ResultContract, TaskContract
+from ..contracts import TaskContract
 from ..orchestrator import VlsiFlowOrchestrator
 from ..registry import AgentRegistry
 from .config import RuntimeConfig
@@ -57,14 +57,15 @@ def create_delegate_tool(registry: AgentRegistry) -> AgentTool:
             task: Shared TaskContract represented as a JSON-compatible object.
 
         Returns:
-            The validated ResultContract represented as a JSON-compatible object.
+            The immutable OrchestrationRun represented as a JSON-compatible
+            object, including its validated specialist result when available.
         """
         task_contract = TaskContract.model_validate(task)
-        result: ResultContract = await orchestrator.delegate(
+        execution = await orchestrator.execute_task(
             task_contract,
             agent_id=agent_id,
         )
-        return result.model_dump(mode="json")
+        return execution.model_dump(mode="json")
 
     return delegate_to_registered_agent
 

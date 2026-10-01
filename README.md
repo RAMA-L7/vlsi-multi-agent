@@ -9,7 +9,8 @@ This foundation provides:
 
 - Shared Pydantic task, result, evidence, approval, and capability contracts.
 - Explicit agent registration and delegation validation.
-- A domain-neutral VLSI Flow Orchestrator skeleton.
+- A domain-neutral, deterministic orchestration execution flow.
+- Structured task, result, and immutable orchestration-state handling.
 - Local Google ADK agent and runner construction.
 - Exportable JSON Schema documentation.
 - Contract, delegation, packaging-import, and runtime tests.
@@ -51,6 +52,31 @@ the `vlsi_multi_agent` package.
 - Specialist output identity is checked against the delegated task and capability.
 - Approval and evidence records are contracts only; their services are not yet
   implemented.
+
+## Orchestration execution
+
+`VlsiFlowOrchestrator.execute_task()` validates orchestrated authority, resolves
+eligible capability identities, and delegates through `AgentRegistry`. It does
+not select or implement specialist domain logic.
+
+Every attempt returns an immutable `OrchestrationRun` containing the task ID,
+terminal state, complete transition history, selected agent, validated
+`ResultContract` when one exists, and a structured failure reason when needed.
+The deterministic lifecycle is:
+
+```text
+created -> validated -> routed -> delegating -> completed
+                                     |         -> blocked
+                                     |         -> insufficient_evidence
+                                     |         -> needs_approval
+                                     |         -> failed
+                                     |         -> timed_out
+```
+
+A task with no eligible capability becomes `blocked`. Specialist exceptions
+become `failed`; delegation deadline expiry becomes `timed_out`. Specialist
+statuses for insufficient evidence and required approval are preserved rather
+than converted into orchestrator conclusions.
 
 ## Setup on Windows
 
