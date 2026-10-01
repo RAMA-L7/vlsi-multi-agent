@@ -1,5 +1,13 @@
 """Shared, transport-neutral VLSI agent contracts."""
 
+from .authorization import (
+    ApprovalDecision,
+    ApprovalDecisionStatus,
+    ApprovalGrant,
+    ApprovalRequest,
+    ApprovalSubject,
+    AuthorizationUse,
+)
 from .capability import (
     AgentCapability,
     CostProfile,
@@ -30,7 +38,12 @@ from .task import TaskContract
 
 __all__ = [
     "AgentCapability",
+    "ApprovalDecision",
+    "ApprovalDecisionStatus",
+    "ApprovalGrant",
     "ApprovalRequirement",
+    "ApprovalRequest",
+    "ApprovalSubject",
     "ApprovedTool",
     "ArtifactReference",
     "ConfidenceAssessment",
@@ -49,5 +62,6 @@ __all__ = [
     "SchedulingMetadata",
     "TaskContract",
     "ToolAdapterCapability",
+    "AuthorizationUse",
     "UnresolvedRisk",
 ]

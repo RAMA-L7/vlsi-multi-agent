@@ -17,3 +17,8 @@ The VLSI Flow Orchestrator must not:
 - Replace a specialist result with orchestrator-generated domain logic.
 
 Missing prerequisites must result in abstention, escalation, or a blocked result.
+
+Human authorization must remain outside the model and orchestrator. The
+orchestrator may propagate `ApprovalRequirement` records and consume validated
+`ApprovalGrant` objects supplied by a trusted control plane, but it must never
+create, infer, approve, revoke, or broaden an approval.

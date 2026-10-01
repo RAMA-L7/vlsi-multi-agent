@@ -7,6 +7,12 @@ from typing import Type
 
 from pydantic import BaseModel
 
+from .authorization import (
+    ApprovalDecision,
+    ApprovalGrant,
+    ApprovalRequest,
+    AuthorizationUse,
+)
 from .capability import AgentCapability
 from .result import ResultContract
 from .task import TaskContract
@@ -15,6 +21,10 @@ SCHEMA_MODELS: dict[str, Type[BaseModel]] = {
     "task.schema.json": TaskContract,
     "result.schema.json": ResultContract,
     "agent-capability.schema.json": AgentCapability,
+    "approval-request.schema.json": ApprovalRequest,
+    "approval-decision.schema.json": ApprovalDecision,
+    "authorization-grant.schema.json": ApprovalGrant,
+    "authorization-use.schema.json": AuthorizationUse,
 }
 
 

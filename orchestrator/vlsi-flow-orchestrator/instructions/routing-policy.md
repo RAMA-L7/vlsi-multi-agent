@@ -10,6 +10,9 @@ Delegation is explicit and capability-driven.
 6. Reject tasks whose permissions exceed the agent capability.
 7. Reject unapproved adapter versions.
 8. Validate the returned `ResultContract`, including task and capability identity.
+9. Treat an approval requirement as a blocker until a trusted control plane
+   supplies a grant bound to the exact task, agent, permission, action, and
+   proposal hash.
 
 The current foundation performs no automatic domain routing. Future routing
 policy may choose among the same eligible registrations without bypassing this

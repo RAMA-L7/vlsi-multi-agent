@@ -8,6 +8,7 @@ blueprint.
 This foundation provides:
 
 - Shared Pydantic task, result, evidence, approval, and capability contracts.
+- Content-bound human approval requests and single-use authorization grants.
 - Explicit agent registration and delegation validation.
 - A domain-neutral, deterministic orchestration execution flow.
 - Structured task, result, and immutable orchestration-state handling.
@@ -50,8 +51,28 @@ the `vlsi_multi_agent` package.
 - A task cannot grant permissions beyond an agent's declared capability.
 - Required artifacts and approved adapter versions are checked before delegation.
 - Specialist output identity is checked against the delegated task and capability.
-- Approval and evidence records are contracts only; their services are not yet
-  implemented.
+- Evidence and approval records are contracts; the approval authorization
+  service is implemented, while durable persistence and external human-control-
+  plane integration are not yet implemented.
+
+## Approval and authorization boundary
+
+Consequential actions are separated into four immutable records:
+
+1. `ApprovalRequest` binds a human-review requirement to an exact task, agent,
+   permission, action, and content-hashed proposal.
+2. `ApprovalDecision` records a trusted human decision with rationale and optional
+   expiry. Decisions are append-only and may be approved, rejected, or revoked.
+3. `ApprovalGrant` is issued only for the exact approved subject and is bounded by
+   the earliest requirement, decision, or service-level expiry.
+4. `AuthorizationUse` records the single consumption of a grant before an external
+   side effect.
+
+The orchestrator may carry `ApprovalRequirement` objects, but it cannot create
+human decisions or grants. `ApprovalService` deliberately has no Google ADK tool:
+grants must enter through a trusted human-control-plane integration rather than
+model-generated tool calls. The current implementation is an in-memory reference
+primitive; durable transactional storage remains a foundation gap.
 
 ## Orchestration execution
 

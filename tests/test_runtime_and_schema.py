@@ -49,6 +49,10 @@ def test_contract_schema_export(tmp_path) -> None:
 
     assert {path.name for path in paths} == {
         "agent-capability.schema.json",
+        "approval-decision.schema.json",
+        "approval-request.schema.json",
+        "authorization-grant.schema.json",
+        "authorization-use.schema.json",
         "result.schema.json",
         "task.schema.json",
     }
