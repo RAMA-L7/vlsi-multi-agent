@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, computed_field, field_validator, model_validator
 
-from .common import ContractModel, Identifier, NonEmptyText
+from .common import ContractModel, Identifier, NonEmptyText, ResourceBudget
 from .enums import Permission, RequestedOutcome
 
 
@@ -20,20 +20,67 @@ class ToolAdapterCapability(ContractModel):
             raise ValueError("an adapter must support at least one version")
         if len(versions) != len(set(versions)):
             raise ValueError("adapter versions must be unique")
-        return versions
+        return tuple(sorted(versions))
 
 
 class CostProfile(ContractModel):
+    """Expected resource consumption for one specialist invocation."""
+
     expected_runtime_seconds: int = Field(default=0, ge=0)
     expected_compute_units: int = Field(default=0, ge=0)
     expected_licence_units: int = Field(default=0, ge=0)
     expected_storage_gb: int = Field(default=0, ge=0)
+
+    def budget_errors(self, budget: ResourceBudget) -> tuple[str, ...]:
+        """Return deterministic mismatches between this profile and a budget."""
+
+        comparisons = (
+            (
+                "runtime_seconds",
+                self.expected_runtime_seconds,
+                budget.runtime_seconds,
+            ),
+            (
+                "compute_units",
+                self.expected_compute_units,
+                budget.compute_units,
+            ),
+            (
+                "licence_units",
+                self.expected_licence_units,
+                budget.licence_units,
+            ),
+            (
+                "storage_gb",
+                self.expected_storage_gb,
+                budget.storage_gb,
+            ),
+        )
+        return tuple(
+            f"capability expects {name}={expected}, but task budget is {available}"
+            for name, expected, available in comparisons
+            if expected > available
+        )
 
 
 class SafetyPolicy(ContractModel):
     approval_required_actions: tuple[NonEmptyText, ...] = ()
     abstention_conditions: tuple[NonEmptyText, ...] = ()
     forbidden_actions: tuple[NonEmptyText, ...] = ()
+
+    @field_validator(
+        "approval_required_actions",
+        "abstention_conditions",
+        "forbidden_actions",
+    )
+    @classmethod
+    def conditions_must_be_unique_and_sorted(
+        cls,
+        conditions: tuple[str, ...],
+    ) -> tuple[str, ...]:
+        if len(conditions) != len(set(conditions)):
+            raise ValueError("safety policy conditions must be unique")
+        return tuple(sorted(conditions))
 
 
 class AgentCapability(ContractModel):
@@ -55,7 +102,17 @@ class AgentCapability(ContractModel):
     ):
         if len(artifact_types) != len(set(artifact_types)):
             raise ValueError("required artifact types must be unique")
-        return artifact_types
+        return tuple(sorted(artifact_types))
+
+    @field_validator("skills")
+    @classmethod
+    def skills_must_be_unique_and_sorted(
+        cls,
+        skills: tuple[Identifier, ...],
+    ):
+        if len(skills) != len(set(skills)):
+            raise ValueError("skills must be unique")
+        return tuple(sorted(skills))
 
     @field_validator("tool_adapters")
     @classmethod
@@ -66,7 +123,7 @@ class AgentCapability(ContractModel):
         adapter_ids = [adapter.adapter_id for adapter in adapters]
         if len(adapter_ids) != len(set(adapter_ids)):
             raise ValueError("tool adapter IDs must be unique")
-        return adapters
+        return tuple(sorted(adapters, key=lambda adapter: adapter.adapter_id))
 
     @model_validator(mode="after")
     def validate_capability(self) -> "AgentCapability":
@@ -75,3 +132,21 @@ class AgentCapability(ContractModel):
         if Permission.READ not in self.permissions:
             raise ValueError("every agent capability must include read permission")
         return self
+
+    @property
+    def maximum_permissions(self) -> frozenset[Permission]:
+        """Expose the declared permission ceiling under an explicit name."""
+
+        return self.permissions
+
+
+class CapabilityMatch(ContractModel):
+    """A registered capability and its deterministic eligibility diagnosis."""
+
+    capability: AgentCapability
+    eligibility_errors: tuple[NonEmptyText, ...] = ()
+
+    @computed_field
+    @property
+    def eligible(self) -> bool:
+        return not self.eligibility_errors
