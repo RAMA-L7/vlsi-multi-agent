@@ -110,6 +110,77 @@ def test_approval_grant_is_bounded_and_single_use() -> None:
         )
 
 
+@pytest.mark.parametrize(
+    ("requirement_expires_at", "decision_expires_at", "expected"),
+    (
+        pytest.param(
+            None,
+            None,
+            NOW + timedelta(hours=1),
+            id="no-upstream-deadline-falls-back-to-ttl",
+        ),
+        pytest.param(
+            NOW + timedelta(minutes=30),
+            None,
+            NOW + timedelta(minutes=30),
+            id="requirement-deadline-binds",
+        ),
+        pytest.param(
+            None,
+            NOW + timedelta(minutes=20),
+            NOW + timedelta(minutes=20),
+            id="decision-deadline-binds",
+        ),
+        pytest.param(
+            NOW + timedelta(minutes=30),
+            NOW + timedelta(minutes=20),
+            NOW + timedelta(minutes=20),
+            id="earliest-deadline-wins",
+        ),
+        pytest.param(
+            NOW + timedelta(days=7),
+            NOW + timedelta(days=8),
+            NOW + timedelta(hours=1),
+            id="deadlines-beyond-ttl-do-not-extend-it",
+        ),
+    ),
+)
+def test_grant_expiry_is_bounded_when_no_upstream_deadline_exists(
+    requirement_expires_at: datetime | None,
+    decision_expires_at: datetime | None,
+    expected: datetime,
+) -> None:
+    """A grant must never outlive the earliest applicable deadline.
+
+    With neither the requirement nor the decision carrying an expiry, the
+    earliest deadline is the default TTL alone. Selecting from a collection
+    rather than unpacking it keeps that case working.
+    """
+
+    service = make_service()
+    subject = make_subject()
+    service.create_request(
+        request_id="request-1",
+        requirement=make_requirement(expires_at=requirement_expires_at),
+        subject=subject,
+        now=NOW,
+    )
+    service.record_decision(
+        make_decision().model_copy(
+            update={"expires_at": decision_expires_at},
+        ),
+    )
+
+    grant = service.authorize(
+        request_id="request-1",
+        subject=subject,
+        now=NOW,
+    )
+
+    assert grant.expires_at == expected
+    assert grant.expires_at <= NOW + timedelta(hours=1)
+
+
 def test_authorization_requires_a_human_decision() -> None:
     service = make_service()
     service.create_request(

@@ -194,7 +194,10 @@ class ApprovalService:
                 )
             self._ensure_active(decision.expires_at, current_time)
 
-            expires_at = min(
+            # With no upstream expiry, the grant falls back to the default TTL.
+            # Unpacking an empty deadline set would collapse to a single-datetime
+            # min(), which raises TypeError.
+            deadlines = [
                 current_time + self._default_grant_ttl,
                 *(
                     deadline
@@ -204,7 +207,8 @@ class ApprovalService:
                     )
                     if deadline is not None
                 ),
-            )
+            ]
+            expires_at = min(deadlines)
             grant = ApprovalGrant(
                 grant_id=f"grant-{uuid4()}",
                 request_id=request.request_id,
