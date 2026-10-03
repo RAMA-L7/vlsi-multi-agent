@@ -47,6 +47,10 @@ jobs:
       - name: Assert tests import the real source tree
         # Guards against a green run that silently tested an installed copy
         # rather than the working tree.
+        #
+        # shell: bash is required. windows-latest defaults to PowerShell, where
+        # the heredoc below is a syntax error. Git Bash ships with the runner.
+        shell: bash
         run: |
           python - <<'PY'
           import pathlib, sys
