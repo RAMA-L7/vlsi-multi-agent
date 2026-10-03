@@ -8,3 +8,25 @@ __pycache__/
 htmlcov/
 build/
 dist/
+
+# Secrets: never commit API keys or local environment files
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Google ADK local runtime state: session databases, artifacts, generated
+# evaluation sets. Machine-local, not source.
+.adk/
+*.evalset.json
+
+# Local scratch
+repo-files.txt
+
+# Deliberately not published: upstream architecture source document.
+VLSI_blueprint.txt
+
+# Deliberately not published: unowned draft script, currently fails validation.
+# agents/vlsi_orchestrator/ is the maintained demo path.
+demo/run_orchestrator_demo.py
