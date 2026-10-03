@@ -757,9 +757,9 @@ def test_scenario_07_forged_provenance_and_task_identity_are_rejected() -> None:
         asyncio.run(identity_registry.delegate(capability.agent_id, task))
 
 
-def test_known_gap_evidence_registry_accepts_unapproved_producer_identity() -> None:
+def test_evidence_registry_accepts_authorized_producer_identity_and_version() -> None:
     capability = make_capability("sta-closure-agent")
-    task = make_task("sta-unapproved-producer")
+    task = make_task("sta-authorized-producer")
     provenance = DelegationProvenance.from_task(
         task=task,
         capability=capability,
@@ -768,8 +768,8 @@ def test_known_gap_evidence_registry_accepts_unapproved_producer_identity() -> N
     evidence = (
         make_evidence(
             task,
-            evidence_id="forged-producer-evidence",
-            producer="unapproved-fabric-adapter",
+            evidence_id="authorized-producer-evidence",
+            producer="sta-adapter",
             hash_character="1",
         ),
     )
@@ -788,8 +788,72 @@ def test_known_gap_evidence_registry_accepts_unapproved_producer_identity() -> N
     )
 
     assert len(records) == 1
-    assert records[0].producer == "unapproved-fabric-adapter"
+    assert records[0].producer == "sta-adapter"
     assert records[0].producer_version == "24.1"
+
+
+@pytest.mark.parametrize(
+    ("task_tool_version", "producer"),
+    (
+        ("24.1", "unapproved-fabric-adapter"),
+        ("23.1", "sta-adapter"),
+    ),
+    ids=("producer-identity", "producer-version"),
+)
+def test_evidence_registry_rejects_unauthorized_producer_identity_or_version(
+    task_tool_version: str,
+    producer: str,
+) -> None:
+    capability = make_capability(
+        "sta-closure-agent",
+        tool_adapters=(
+            ToolAdapterCapability(
+                adapter_id="sta-adapter",
+                supported_versions=(task_tool_version,),
+            ),
+        ),
+    )
+    task = make_task(
+        f"sta-unauthorized-producer-{task_tool_version}",
+        approved_tools=(
+            ApprovedTool(
+                adapter_id="sta-adapter",
+                version=task_tool_version,
+            ),
+        ),
+    )
+    provenance = DelegationProvenance.from_task(
+        task=task,
+        capability=capability,
+        recorded_at=RECORDED_AT,
+    )
+    evidence = (
+        make_evidence(
+            task,
+            evidence_id="unauthorized-producer-evidence",
+            producer=producer,
+            hash_character="1",
+        ),
+    )
+    result = make_result(
+        task,
+        capability.agent_id,
+        evidence=evidence,
+        provenance=provenance,
+    )
+    evidence_registry = EvidenceRegistry()
+
+    with pytest.raises(
+        EvidenceRegistrationDeniedError,
+        match="evidence producer identity or version is not authorized",
+    ):
+        evidence_registry.register_result(
+            task=task,
+            capability=capability,
+            result=result,
+        )
+
+    assert evidence_registry.records == ()
 
 
 def test_scenario_08_timeout_retries_are_bounded_and_cancelled() -> None:

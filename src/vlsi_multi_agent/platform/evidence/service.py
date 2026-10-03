@@ -104,6 +104,36 @@ class EvidenceRegistry:
                 "result provenance does not match the supplied task and capability"
             )
 
+        adapters_by_id = {
+            adapter.adapter_id: adapter
+            for adapter in capability.tool_adapters
+        }
+        authorized_producer_versions = {
+            (tool.adapter_id, tool.version)
+            for tool in task.approved_tools
+            if tool.adapter_id in adapters_by_id
+            and tool.version in adapters_by_id[tool.adapter_id].supported_versions
+        }
+        unauthorized_producers = tuple(
+            sorted(
+                {
+                    f"{item.producer}@{item.producer_version}"
+                    for item in result.evidence
+                    if (
+                        item.producer,
+                        item.producer_version,
+                    ) not in authorized_producer_versions
+                },
+            ),
+        )
+        if unauthorized_producers:
+            names = ", ".join(unauthorized_producers)
+            raise EvidenceRegistrationDeniedError(
+                "evidence producer identity or version is not authorized by "
+                "the task approved tools and capability adapters: "
+                f"{names}"
+            )
+
         candidate_records = RegisteredEvidence.from_result(result)
 
         with self._lock:
