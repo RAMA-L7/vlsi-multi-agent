@@ -143,7 +143,7 @@ def test_authorization_rejects_a_different_proposal() -> None:
 
 
 @pytest.mark.parametrize(
-    ApprovalDecisionStatus,
+    "status",
     [
         ApprovalDecisionStatus.REJECTED,
         ApprovalDecisionStatus.REVOKED,
