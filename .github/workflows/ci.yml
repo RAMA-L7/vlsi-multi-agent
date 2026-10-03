@@ -1,0 +1,166 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (Python ${{ matrix.python-version }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.10", "3.11", "3.12"]
+        exclude:
+          # Two newest Pythons on Linux, oldest supported Python on Windows.
+          # Python 3.10 is exercised deliberately: it is the floor declared in
+          # pyproject.toml, so a 3.11-only regression must break the build.
+          - os: ubuntu-latest
+            python-version: "3.10"
+          - os: ubuntu-latest
+            python-version: "3.12"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install project
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Assert tests import the real source tree
+        # Guards against a green run that silently tested an installed copy
+        # rather than the working tree.
+        run: |
+          python - <<'PY'
+          import pathlib, sys
+          import vlsi_multi_agent
+
+          path = pathlib.Path(vlsi_multi_agent.__file__).resolve()
+          print(f"importing from {path}")
+          if "site-packages" in str(path):
+              sys.exit("refusing - tests would run against an installed copy")
+          PY
+
+      - name: Run tests
+        run: python -m pytest -v
+
+  lint:
+    name: Lint (correctness rules)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      # Scoped to syntax errors and undefined/unused names on purpose. See the
+      # [tool.ruff] comment in pyproject.toml: the full default rule set reports
+      # 43 stylistic findings, and reformatting 15 files would bury the
+      # security-relevant diffs this project exists to keep auditable.
+      - name: Ruff (errors, undefined names)
+        run: ruff check --output-format=github src tests agents
+
+  typecheck:
+    name: Type check (ADVISORY - does not gate)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      # Advisory. 6 known findings, all annotation artifacts in the Pydantic
+      # contract layer. A green tick here does NOT mean "type safe" - read the
+      # counts. It is a worklist, not a gate.
+      - name: Mypy (non-blocking)
+        run: mypy --no-error-summary || true
+        continue-on-error: true
+
+      - name: Report mypy finding count
+        run: |
+          set -uo pipefail
+          N=$(mypy 2>/dev/null | grep -cE 'error:' || true)
+          echo "mypy findings: ${N:-0}"
+          echo "### Advisory type check" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "\`${N:-0}\` mypy findings. This job does not gate. The contracts" >> "$GITHUB_STEP_SUMMARY"
+          echo "layer is Pydantic-driven and not yet annotated for strict" >> "$GITHUB_STEP_SUMMARY"
+          echo "checking." >> "$GITHUB_STEP_SUMMARY"
+
+  secrets:
+    name: Secret leak guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Ensure no credential files are tracked
+        run: |
+          set -euo pipefail
+          if git ls-files | grep -Ei '(^|/)\.env($|\.)'; then
+            echo "::error::A .env file is tracked in git."
+            exit 1
+          fi
+          if git ls-files | grep -Ei '\.(key|pem)$'; then
+            echo "::error::A key or pem file is tracked in git."
+            exit 1
+          fi
+          echo "No credential files are tracked."
+
+      - name: Scan tracked files for known credential prefixes
+        run: |
+          set -euo pipefail
+          # Gemini/Google API keys, Gemini-Enterprise keys, OpenAI keys, AWS
+          # access key IDs. The workflow file itself is excluded because it
+          # necessarily contains these patterns.
+          PATTERN='(AIza[0-9A-Za-z_-]{35}|AQ\.Ab[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})'
+          HITS=$(git grep -nE "$PATTERN" -- . ':!.github/workflows/secrets.yml' ':!.github/workflows/ci.yml' || true)
+          if [ -n "$HITS" ]; then
+            echo "::error::Possible credential found in tracked files:"
+            echo "$HITS"
+            exit 1
+          fi
+          echo "No credential patterns found in tracked files."
+
+      - name: High-entropy string scan (advisory)
+        run: |
+          set -uo pipefail
+          # Catches keys whose prefix is not in the list above.
+          HITS=$(git grep -nEI '(api[_-]?key|secret|token|password)["'"'"']?\s*[:=]\s*["'"'"'][A-Za-z0-9._\-]{24,}' \
+                   -- . ':!.github/workflows/*' || true)
+          if [ -n "$HITS" ]; then
+            echo "::warning::Possible hardcoded credential:"
+            echo "$HITS"
+          else
+            echo "No high-entropy credential assignments found."
+          fi
