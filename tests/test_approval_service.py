@@ -129,6 +129,13 @@ def test_authorization_requires_a_human_decision() -> None:
 
 def test_authorization_rejects_a_different_proposal() -> None:
     service = make_service()
+    approved_subject = make_subject()
+    different_subject = make_subject(proposal_character="b")
+
+    assert approved_subject.proposal_hash == "a" * 64
+    assert different_subject.proposal_hash == "b" * 64
+    assert approved_subject != different_subject
+
     prepare_approved_request(service)
 
     with pytest.raises(
@@ -137,7 +144,7 @@ def test_authorization_rejects_a_different_proposal() -> None:
     ):
         service.authorize(
             request_id="request-1",
-            subject=make_subject(proposal_character="b"),
+            subject=different_subject,
             now=NOW,
         )
 

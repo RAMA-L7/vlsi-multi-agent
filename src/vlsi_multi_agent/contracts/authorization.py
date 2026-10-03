@@ -47,7 +47,7 @@ class ApprovalSubject(ContractModel):
         prefix, separator, digest = value.partition(":")
         if separator:
             return f"{prefix.lower()}:{digest.lower()}"
-        return digest.lower()
+        return value.lower()
 
 
 class ApprovalRequest(ContractModel):

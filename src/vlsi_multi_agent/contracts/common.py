@@ -44,7 +44,7 @@ class ArtifactReference(ContractModel):
         prefix, separator, digest = value.partition(":")
         if separator:
             return f"{prefix.lower()}:{digest.lower()}"
-        return digest.lower()
+        return value.lower()
 
 
 class DesignRevision(ContractModel):
