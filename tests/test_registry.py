@@ -46,7 +46,10 @@ def make_task(
         content_hash="a" * 64,
         revision_id="revision-1",
     )
-    revision = DesignRevision(artifacts=(artifact,))
+    revision = DesignRevision(
+        revision_id="revision-1",
+        artifacts=(artifact,),
+    )
     return TaskContract(
         task_id="task-1",
         caller=caller,

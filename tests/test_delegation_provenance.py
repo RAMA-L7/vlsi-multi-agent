@@ -310,7 +310,9 @@ def test_registry_rejects_budget_mismatch_before_provenance_and_handler() -> Non
     with patch.object(DelegationProvenance, "from_task") as provenance_factory:
         with pytest.raises(
             AgentNotEligibleError,
-            match="expected runtime_seconds=121, but task budget is 120",
+            match=(
+                "capability expects runtime_seconds=121, but task budget is 120"
+            ),
         ):
             asyncio.run(registry.delegate(capability.agent_id, task))
 

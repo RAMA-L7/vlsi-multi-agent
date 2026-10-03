@@ -40,7 +40,10 @@ def make_task(
     caller: Caller = Caller.ENGINEER,
     execution_mode: ExecutionMode = ExecutionMode.STANDALONE,
 ) -> TaskContract:
-    revision = DesignRevision(artifacts=(make_artifact(),))
+    revision = DesignRevision(
+        revision_id="revision-1",
+        artifacts=(make_artifact(),),
+    )
     return TaskContract(
         task_id="task-1",
         caller=caller,

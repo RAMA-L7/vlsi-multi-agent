@@ -83,6 +83,7 @@ def make_registry(handlers: dict[str, object]) -> AgentRegistry:
             )
             for agent_id, handler in sorted(handlers.items())
         ],
+        clock=lambda: RECORDED_AT,
     )
 
 
@@ -533,7 +534,12 @@ def test_conflicting_completed_results_prevent_successful_aggregation() -> None:
     )
     assert run.conflicts[0].finding_id == "finding-1"
     assert run.conflicts[0].worker_ids == ("alpha", "beta")
-    assert run.worker_runs[0].status is WorkerStatus.BLOCKED
+    dependent_worker = next(
+        worker
+        for worker in run.worker_runs
+        if worker.worker_id == "dependent"
+    )
+    assert dependent_worker.status is WorkerStatus.BLOCKED
     assert len(run.completed_results) == 2
 
 

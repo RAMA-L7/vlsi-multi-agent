@@ -5,6 +5,7 @@ from pydantic import ValidationError
 
 from vlsi_multi_agent.contracts import (
     AgentCapability,
+    ApprovedTool,
     ArtifactReference,
     ConfidenceAssessment,
     CostProfile,
@@ -17,6 +18,7 @@ from vlsi_multi_agent.contracts import (
     SafetyPolicy,
     TaskContract,
 )
+from vlsi_multi_agent.contracts.capability import ToolAdapterCapability
 from vlsi_multi_agent.contracts.enums import (
     Caller,
     ExecutionMode,
@@ -57,6 +59,12 @@ def make_task(
         candidate_revision=revision,
         requested_outcome=RequestedOutcome.INVESTIGATION,
         available_artifacts=(netlist,),
+        approved_tools=(
+            ApprovedTool(
+                adapter_id="golden-tool",
+                version="1.0.0",
+            ),
+        ),
         permissions=frozenset({Permission.READ}),
     )
 
@@ -71,6 +79,12 @@ def make_capability(
         version=version,
         supported_tasks=frozenset({RequestedOutcome.INVESTIGATION}),
         required_artifacts=("netlist",),
+        tool_adapters=(
+            ToolAdapterCapability(
+                adapter_id="golden-tool",
+                supported_versions=("1.0.0",),
+            ),
+        ),
         permissions=frozenset({Permission.READ}),
         cost_profile=CostProfile(),
         safety_and_abstention=SafetyPolicy(),
