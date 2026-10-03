@@ -418,7 +418,7 @@ def test_scenario_03_resource_budget_mismatch_is_rejected_before_handler_executi
     assert registry.candidate_ids(task) == ()
     with pytest.raises(
         AgentNotEligibleError,
-        match="expected runtime_seconds=600, but task budget is 60",
+        match="capability expects runtime_seconds=600, but task budget is 60",
     ):
         asyncio.run(registry.delegate(capability.agent_id, task))
     assert handler_called is False
