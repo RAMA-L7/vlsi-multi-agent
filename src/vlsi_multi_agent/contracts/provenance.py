@@ -61,14 +61,23 @@ def _canonicalize(value: object) -> object:
     return value
 
 
+def compute_canonical_digest(payload: object) -> str:
+    """Hash arbitrary contract data deterministically, independent of order.
+
+    This is the single canonical hashing primitive for the system. Identical
+    logical content always produces an identical digest, regardless of mapping
+    insertion order or collection ordering.
+    """
+
+    return hashlib.sha256(
+        _json_text(_canonicalize(payload)).encode("utf-8"),
+    ).hexdigest()
+
+
 def compute_task_fingerprint(task: TaskContract) -> str:
     """Hash a canonical task representation independently of collection order."""
 
-    canonical_task = _canonicalize(task.model_dump(mode="python"))
-    digest = hashlib.sha256(
-        _json_text(canonical_task).encode("utf-8"),
-    ).hexdigest()
-    return f"sha256:{digest}"
+    return f"sha256:{compute_canonical_digest(task.model_dump(mode='python'))}"
 
 
 def _tool_identity(tool: ApprovedTool) -> tuple[str, str, str]:
@@ -190,11 +199,7 @@ class DelegationProvenance(ContractModel):
             "agent_id": capability.agent_id,
             "agent_version": capability.version,
         }
-        delegation_digest = hashlib.sha256(
-            _json_text(
-                _canonicalize(delegation_identity),
-            ).encode("utf-8"),
-        ).hexdigest()
+        delegation_digest = compute_canonical_digest(delegation_identity)
 
         return cls(
             delegation_id=f"delegation-{delegation_digest}",

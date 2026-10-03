@@ -1,5 +1,9 @@
 """Human approval and authorization boundary."""
 
+from .authorization import (
+    ApprovalServiceAuthorizer,
+    request_approval_for_subject,
+)
 from .service import (
     ApprovalAuthorizationDeniedError,
     ApprovalAuthorizationError,
@@ -19,5 +23,7 @@ __all__ = [
     "ApprovalGrantNotFoundError",
     "ApprovalRequestNotFoundError",
     "ApprovalService",
+    "ApprovalServiceAuthorizer",
     "DuplicateApprovalRequestError",
+    "request_approval_for_subject",
 ]

@@ -52,6 +52,7 @@ from vlsi_multi_agent.platform.approval import (
     ApprovalAuthorizationDeniedError,
     ApprovalRequestNotFoundError,
     ApprovalService,
+    ApprovalServiceAuthorizer,
 )
 from vlsi_multi_agent.platform.evidence import (
     EvidenceRegistrationDeniedError,
@@ -62,6 +63,8 @@ from vlsi_multi_agent.registry import (
     AgentRegistration,
     AgentRegistry,
     AgentRegistryError,
+    mutation_approval_requirement,
+    mutation_approval_subject,
 )
 
 RECORDED_AT = datetime(2026, 1, 1, tzinfo=timezone.utc)
@@ -279,6 +282,13 @@ def make_worker(
 
 def make_registry(*registrations: AgentRegistration) -> AgentRegistry:
     return AgentRegistry(registrations)
+
+
+def make_registry_with_authorization(
+    authorization: object,
+    *registrations: AgentRegistration,
+) -> AgentRegistry:
+    return AgentRegistry(registrations, authorization=authorization)
 
 
 def run_plan(
@@ -629,6 +639,8 @@ def test_scenario_06_rejected_approval_does_not_authorize_protected_action() -> 
     )
 
     async def eco_handler(delegate_task: TaskContract) -> ResultContract:
+        nonlocal protected_action_called
+        protected_action_called = True
         return make_result(
             delegate_task,
             capability.agent_id,
@@ -653,12 +665,24 @@ def test_scenario_06_rejected_approval_does_not_authorize_protected_action() -> 
 
     assert run.state is OrchestrationState.NEEDS_APPROVAL
     assert run.result is not None
-    assert run.result.required_approvals == (requirement,)
+    # The rejected proposal never reached the agent, so the registry derived the
+    # approval requirement itself rather than reporting one invented by the model.
+    assert run.result.required_approvals == (
+        mutation_approval_requirement(task=task, capability=capability),
+    )
+    assert run.result.required_approvals != (requirement,)
     assert approval_service.grants == ()
     assert protected_action_called is False
 
 
-def test_known_gap_safety_policy_does_not_enforce_approval_before_agent_side_effect() -> None:
+def test_mutation_requires_approval_before_the_agent_runs() -> None:
+    """A MUTATE_DESIGN task must never reach its handler before approval.
+
+    The capability still declares ``approval_required_actions`` as before, but the
+    gate keys on the typed ``Permission.MUTATE_DESIGN`` grant rather than that
+    free-text policy, so the invariant holds regardless of how it is worded.
+    """
+
     protected_action_called = False
     requirement = ApprovalRequirement(
         approval_id="approval-declared-but-unenforced",
@@ -703,7 +727,16 @@ def test_known_gap_safety_policy_does_not_enforce_approval_before_agent_side_eff
     )
 
     assert run.state is OrchestrationState.NEEDS_APPROVAL
-    assert protected_action_called is True
+    assert protected_action_called is False
+    assert run.result is not None
+    assert run.result.status is ResultStatus.NEEDS_APPROVAL
+    assert run.result.required_approvals == (
+        mutation_approval_requirement(task=task, capability=capability),
+    )
+    assert run.result.findings == ()
+    assert run.result.evidence == ()
+    assert run.result.provenance is not None
+    assert run.result.provenance.agent_id == capability.agent_id
 
 
 def test_scenario_07_forged_provenance_and_task_identity_are_rejected() -> None:
@@ -1208,3 +1241,418 @@ def test_scenario_10_evidence_proposal_and_authority_remain_separate() -> None:
             ),
         )
     assert permission_handler_called is False
+
+
+# ---------------------------------------------------------------------------
+# Approval boundary: a protected mutation must not execute before authorization.
+# ---------------------------------------------------------------------------
+
+
+def approve_mutation(
+    service: ApprovalService,
+    *,
+    task: TaskContract,
+    capability: AgentCapability,
+    request_id: str,
+    decision_id: str,
+) -> None:
+    """Record a human approval for the exact mutation the registry will gate."""
+
+    subject = mutation_approval_subject(task=task, capability=capability)
+    requirement = mutation_approval_requirement(task=task, capability=capability)
+    service.create_request(
+        request_id=request_id,
+        requirement=requirement,
+        subject=subject,
+        now=RECORDED_AT,
+    )
+    service.record_decision(
+        ApprovalDecision(
+            decision_id=decision_id,
+            request_id=request_id,
+            decided_by=requirement.owner,
+            decision=ApprovalDecisionStatus.APPROVED,
+            decided_at=RECORDED_AT,
+            rationale="Approved for a bounded, reversible single ECO",
+        ),
+    )
+    service.authorize(
+        request_id=request_id,
+        subject=subject,
+        now=RECORDED_AT,
+    )
+
+
+def make_mutating_registry(
+    *,
+    authorization: object | None = None,
+    handler: object,
+) -> AgentRegistry:
+    capability = make_capability(
+        "eco-revalidation-agent",
+        permissions=frozenset({Permission.READ, Permission.MUTATE_DESIGN}),
+    )
+    registry = (
+        make_registry_with_authorization(authorization)
+        if authorization is not None
+        else make_registry()
+    )
+    registry.register(
+        AgentRegistration(capability=capability, handler=handler),
+    )
+    return registry
+
+
+def test_unauthorized_mutation_never_invokes_the_handler() -> None:
+    invocations: list[str] = []
+
+    async def counting_handler(delegate_task: TaskContract) -> ResultContract:
+        invocations.append(delegate_task.task_id)
+        return make_result(delegate_task, "eco-revalidation-agent")
+
+    registry = make_mutating_registry(handler=counting_handler)
+    task = make_task(
+        "eco-unapproved-mutation",
+        permissions=frozenset({Permission.READ, Permission.MUTATE_DESIGN}),
+    )
+
+    result = asyncio.run(registry.delegate("eco-revalidation-agent", task))
+
+    assert invocations == []
+    assert result.status is ResultStatus.NEEDS_APPROVAL
+    assert result.required_approvals
+    assert result.findings == ()
+    assert result.evidence == ()
+    assert result.provenance is not None
+
+
+@pytest.mark.parametrize(
+    "approval_required_actions",
+    ((), ("design change",), ("unrelated-declarative-text",)),
+    ids=("empty", "unrelated-free-text", "other-free-text"),
+)
+def test_gate_ignores_free_text_safety_policy_wording(
+    approval_required_actions: tuple[str, ...],
+) -> None:
+    """Enforcement keys on the typed permission, not the policy's wording."""
+
+    invocations: list[str] = []
+
+    async def counting_handler(delegate_task: TaskContract) -> ResultContract:
+        invocations.append(delegate_task.task_id)
+        return make_result(delegate_task, "eco-revalidation-agent")
+
+    capability = make_capability(
+        "eco-revalidation-agent",
+        permissions=frozenset({Permission.READ, Permission.MUTATE_DESIGN}),
+        safety_policy=SafetyPolicy(
+            approval_required_actions=approval_required_actions,
+        ),
+    )
+    task = make_task(
+        "eco-free-text-policy",
+        permissions=frozenset({Permission.READ, Permission.MUTATE_DESIGN}),
+    )
+
+    result = asyncio.run(
+        make_registry(AgentRegistration(capability=capability, handler=counting_handler))
+        .delegate(capability.agent_id, task)
+    )
+
+    assert invocations == []
+    assert result.status is ResultStatus.NEEDS_APPROVAL
+
+
+def test_read_only_task_executes_without_any_approval() -> None:
+    invocations: list[str] = []
+
+    async def counting_handler(delegate_task: TaskContract) -> ResultContract:
+        invocations.append(delegate_task.task_id)
+        return make_result(delegate_task, "sta-closure-agent")
+
+    capability = make_capability("sta-closure-agent")
+    task = make_task("sta-read-only")
+
+    result = asyncio.run(
+        make_registry(AgentRegistration(capability=capability, handler=counting_handler))
+        .delegate(capability.agent_id, task)
+    )
+
+    assert invocations == ["sta-read-only"]
+    assert result.status is ResultStatus.COMPLETED
+    assert result.required_approvals == ()
+
+
+def test_gate_requires_both_task_and_capability_to_hold_the_permission() -> None:
+    """The gate is the intersection, not either side alone.
+
+    A capability that *can* mutate must still run a read-only task without
+    approval; approval is required only when the task actually requests the
+    protected permission the capability also holds.
+    """
+
+    invocations: list[str] = []
+
+    async def counting_handler(delegate_task: TaskContract) -> ResultContract:
+        invocations.append(delegate_task.task_id)
+        return make_result(delegate_task, "eco-revalidation-agent")
+
+    mutating_capability = make_capability(
+        "eco-revalidation-agent",
+        permissions=frozenset({Permission.READ, Permission.MUTATE_DESIGN}),
+    )
+    read_only_task = make_task(
+        "eco-read-only-subtask",
+        permissions=frozenset({Permission.READ}),
+    )
+
+    result = asyncio.run(
+        make_registry(
+            AgentRegistration(
+                capability=mutating_capability,
+                handler=counting_handler,
+            ),
+        ).delegate(mutating_capability.agent_id, read_only_task)
+    )
+
+    assert invocations == ["eco-read-only-subtask"]
+    assert result.status is ResultStatus.COMPLETED
+    assert result.required_approvals == ()
+
+
+def test_gate_never_creates_a_grant_or_decision() -> None:
+    """The orchestrator may request approval but never self-authorize."""
+
+    async def counting_handler(delegate_task: TaskContract) -> ResultContract:
+        raise AssertionError("an unauthorized mutation must not reach the handler")
+
+    approval_service = ApprovalService(clock=lambda: RECORDED_AT)
+    registry = make_mutating_registry(
+        authorization=ApprovalServiceAuthorizer(approval_service),
+        handler=counting_handler,
+    )
+    task = make_task(
+        "eco-no-self-grant",
+        permissions=frozenset({Permission.READ, Permission.MUTATE_DESIGN}),
+    )
+
+    result = asyncio.run(registry.delegate("eco-revalidation-agent", task))
+
+    assert result.status is ResultStatus.NEEDS_APPROVAL
+    assert approval_service.grants == ()
+    assert approval_service.decisions == ()
+    assert approval_service.requests == ()
+    assert approval_service.uses == ()
+
+
+def test_approval_requirement_is_deterministic_across_identical_runs() -> None:
+    capability = make_capability(
+        "eco-revalidation-agent",
+        permissions=frozenset({Permission.READ, Permission.MUTATE_DESIGN}),
+    )
+    task = make_task(
+        "eco-deterministic-approval",
+        permissions=frozenset({Permission.READ, Permission.MUTATE_DESIGN}),
+    )
+
+    first = mutation_approval_requirement(task=task, capability=capability)
+    second = mutation_approval_requirement(task=task, capability=capability)
+
+    assert first == second
+    assert first.approval_id.startswith("approval-")
+    assert (
+        mutation_approval_subject(task=task, capability=capability).proposal_hash
+        == mutation_approval_subject(task=task, capability=capability).proposal_hash
+    )
+
+    other_task = make_task(
+        "eco-deterministic-approval-other",
+        permissions=frozenset({Permission.READ, Permission.MUTATE_DESIGN}),
+    )
+    assert (
+        mutation_approval_requirement(task=other_task, capability=capability)
+        != first
+    )
+
+
+def test_valid_approval_permits_the_protected_handler_to_execute() -> None:
+    invocations: list[str] = []
+
+    async def counting_handler(delegate_task: TaskContract) -> ResultContract:
+        invocations.append(delegate_task.task_id)
+        return make_result(delegate_task, "eco-revalidation-agent")
+
+    approval_service = ApprovalService(clock=lambda: RECORDED_AT)
+    registry = make_mutating_registry(
+        authorization=ApprovalServiceAuthorizer(approval_service),
+        handler=counting_handler,
+    )
+    task = make_task(
+        "eco-approved-mutation",
+        permissions=frozenset({Permission.READ, Permission.MUTATE_DESIGN}),
+    )
+    approve_mutation(
+        approval_service,
+        task=task,
+        capability=registry.capabilities[0],
+        request_id="request-eco-approved",
+        decision_id="decision-eco-approved",
+    )
+
+    result = asyncio.run(registry.delegate("eco-revalidation-agent", task))
+
+    assert invocations == ["eco-approved-mutation"]
+    assert result.status is ResultStatus.COMPLETED
+    assert len(approval_service.uses) == 1
+
+
+def test_approval_grant_is_single_use_and_cannot_be_replayed() -> None:
+    invocations: list[str] = []
+
+    async def counting_handler(delegate_task: TaskContract) -> ResultContract:
+        invocations.append(delegate_task.task_id)
+        return make_result(delegate_task, "eco-revalidation-agent")
+
+    approval_service = ApprovalService(clock=lambda: RECORDED_AT)
+    registry = make_mutating_registry(
+        authorization=ApprovalServiceAuthorizer(approval_service),
+        handler=counting_handler,
+    )
+    task = make_task(
+        "eco-replay-attempt",
+        permissions=frozenset({Permission.READ, Permission.MUTATE_DESIGN}),
+    )
+    approve_mutation(
+        approval_service,
+        task=task,
+        capability=registry.capabilities[0],
+        request_id="request-eco-replay",
+        decision_id="decision-eco-replay",
+    )
+
+    first = asyncio.run(registry.delegate("eco-revalidation-agent", task))
+    second = asyncio.run(registry.delegate("eco-revalidation-agent", task))
+
+    assert first.status is ResultStatus.COMPLETED
+    assert second.status is ResultStatus.NEEDS_APPROVAL
+    assert invocations == ["eco-replay-attempt"]
+    assert len(approval_service.uses) == 1
+
+
+def test_retry_without_approval_never_invokes_the_handler() -> None:
+    invocations: list[str] = []
+
+    async def counting_handler(delegate_task: TaskContract) -> ResultContract:
+        invocations.append(delegate_task.task_id)
+        return make_result(delegate_task, "eco-revalidation-agent")
+
+    capability = make_capability(
+        "eco-revalidation-agent",
+        permissions=frozenset({Permission.READ, Permission.MUTATE_DESIGN}),
+    )
+    task = make_task(
+        "eco-retry-without-approval",
+        permissions=frozenset({Permission.READ, Permission.MUTATE_DESIGN}),
+        max_retries=2,
+    )
+
+    run = asyncio.run(
+        VlsiFlowOrchestrator(
+            make_registry(
+                AgentRegistration(capability=capability, handler=counting_handler),
+            ),
+        ).execute_task(task, agent_id=capability.agent_id)
+    )
+
+    assert invocations == []
+    assert run.state is OrchestrationState.NEEDS_APPROVAL
+    assert run.result is not None
+    assert run.result.status is ResultStatus.NEEDS_APPROVAL
+
+
+def test_direct_registry_delegate_cannot_bypass_the_gate() -> None:
+    """The boundary lives in the registry, not only in the orchestrator."""
+
+    invocations: list[str] = []
+
+    async def counting_handler(delegate_task: TaskContract) -> ResultContract:
+        invocations.append(delegate_task.task_id)
+        return make_result(delegate_task, "eco-revalidation-agent")
+
+    registry = make_mutating_registry(handler=counting_handler)
+    task = make_task(
+        "eco-direct-registry-bypass",
+        permissions=frozenset({Permission.READ, Permission.MUTATE_DESIGN}),
+    )
+
+    result = asyncio.run(registry.delegate("eco-revalidation-agent", task))
+
+    assert invocations == []
+    assert result.status is ResultStatus.NEEDS_APPROVAL
+    assert result.required_approvals == (
+        mutation_approval_requirement(
+            task=task,
+            capability=registry.capabilities[0],
+        ),
+    )
+
+
+def test_execute_plan_blocks_dependent_workers_on_missing_approval() -> None:
+    eco_invocations: list[str] = []
+    signoff_invocations: list[str] = []
+
+    async def eco_handler(delegate_task: TaskContract) -> ResultContract:
+        eco_invocations.append(delegate_task.task_id)
+        return make_result(delegate_task, "eco-revalidation-agent")
+
+    async def signoff_handler(delegate_task: TaskContract) -> ResultContract:
+        signoff_invocations.append(delegate_task.task_id)
+        return make_result(delegate_task, "signoff-agent")
+
+    eco_capability = make_capability(
+        "eco-revalidation-agent",
+        permissions=frozenset({Permission.READ, Permission.MUTATE_DESIGN}),
+    )
+    signoff_capability = make_capability(
+        "signoff-agent",
+        permissions=frozenset({Permission.READ, Permission.MUTATE_DESIGN}),
+    )
+    eco_task = make_task(
+        "plan-eco-task",
+        permissions=frozenset({Permission.READ, Permission.MUTATE_DESIGN}),
+    )
+    signoff_task = make_task(
+        "plan-signoff-task",
+        permissions=frozenset({Permission.READ, Permission.MUTATE_DESIGN}),
+    )
+    plan = OrchestrationPlan(
+        plan_id="plan-approval-boundary",
+        workers=(
+            OrchestrationWorker(
+                worker_id="eco",
+                agent_id=eco_capability.agent_id,
+                task=eco_task,
+            ),
+            OrchestrationWorker(
+                worker_id="signoff",
+                agent_id=signoff_capability.agent_id,
+                task=signoff_task,
+                depends_on=("eco",),
+            ),
+        ),
+    )
+
+    run = asyncio.run(
+        VlsiFlowOrchestrator(
+            make_registry(
+                AgentRegistration(capability=eco_capability, handler=eco_handler),
+                AgentRegistration(capability=signoff_capability, handler=signoff_handler),
+            ),
+        ).execute_plan(plan)
+    )
+
+    worker_by_id = {worker.worker_id: worker for worker in run.worker_runs}
+    assert worker_by_id["eco"].status is WorkerStatus.NEEDS_APPROVAL
+    assert worker_by_id["signoff"].status is WorkerStatus.BLOCKED
+    assert eco_invocations == []
+    assert signoff_invocations == []

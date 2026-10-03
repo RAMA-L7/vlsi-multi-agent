@@ -2,15 +2,30 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Awaitable, Callable, Iterable
+from typing import Awaitable, Callable, Iterable, Protocol
 
+from .contracts.authorization import (
+    ApprovalSubject,
+    AuthorizationUse,
+)
 from .contracts.capability import AgentCapability
-from .contracts.enums import Caller, ExecutionMode
-from .contracts.provenance import DelegationProvenance
-from .contracts.result import ResultContract
+from .contracts.enums import Caller, ExecutionMode, Permission, ResultStatus
+from .contracts.provenance import (
+    DelegationProvenance,
+    compute_canonical_digest,
+    compute_task_fingerprint,
+)
+from .contracts.result import ApprovalRequirement, ConfidenceAssessment, ResultContract
 from .contracts.task import TaskContract
 
 AgentHandler = Callable[[TaskContract], Awaitable[ResultContract]]
+
+MUTATION_PERMISSION = Permission.MUTATE_DESIGN
+MUTATION_ACTION = "mutate_design"
+MUTATION_APPROVAL_REASON = (
+    "this action mutates the candidate design and requires explicit human "
+    "approval before it may execute"
+)
 
 
 class AgentRegistryError(ValueError):
@@ -29,6 +44,71 @@ class AgentNotEligibleError(AgentRegistryError):
     """Raised when a registered agent cannot accept a task."""
 
 
+class ApprovalAuthorization(Protocol):
+    """Boundary that resolves an exact subject to recorded human authorization.
+
+    Implementations must only reflect authorization that already exists in a
+    trusted human control plane. The registry never creates requests, decisions,
+    or grants, so an implementation cannot be used to self-authorize a mutation.
+    """
+
+    def __call__(
+        self,
+        subject: ApprovalSubject,
+    ) -> AuthorizationUse | None:
+        """Return the recorded authorization for ``subject``, or ``None``."""
+
+
+def mutation_approval_subject(
+    *,
+    task: TaskContract,
+    capability: AgentCapability,
+) -> ApprovalSubject:
+    """Derive the exact proposal that a human must approve.
+
+    The subject is bound to the task fingerprint, agent identity, agent version,
+    and the protected permission, so an approval issued for one proposal can
+    never authorize a different task or agent.
+    """
+
+    proposal_hash = compute_canonical_digest(
+        {
+            "action": MUTATION_ACTION,
+            "agent_id": capability.agent_id,
+            "agent_version": capability.version,
+            "permission": MUTATION_PERMISSION.value,
+            "task_fingerprint": compute_task_fingerprint(task),
+        },
+    )
+    return ApprovalSubject(
+        task_id=task.task_id,
+        agent_id=capability.agent_id,
+        permission=MUTATION_PERMISSION,
+        action=MUTATION_ACTION,
+        proposal_hash=f"sha256:{proposal_hash}",
+    )
+
+
+def mutation_approval_requirement(
+    *,
+    task: TaskContract,
+    capability: AgentCapability,
+) -> ApprovalRequirement:
+    """Derive the deterministic approval requirement for a protected mutation.
+
+    Deterministic derivation from the task and capability keeps the request
+    reproducible: the same task replayed yields an identical ``approval_id``.
+    """
+
+    subject = mutation_approval_subject(task=task, capability=capability)
+    return ApprovalRequirement(
+        approval_id=f"approval-{subject.proposal_hash.removeprefix('sha256:')}",
+        owner=f"{capability.agent_id}-owner",
+        action=subject.action,
+        reason=MUTATION_APPROVAL_REASON,
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class AgentRegistration:
     capability: AgentCapability
@@ -45,9 +125,11 @@ class AgentRegistry:
         registrations: Iterable[AgentRegistration] = (),
         *,
         clock: Callable[[], datetime] | None = None,
+        authorization: ApprovalAuthorization | None = None,
     ) -> None:
         self._registrations: dict[str, AgentRegistration] = {}
         self._clock = clock or (lambda: datetime.now(timezone.utc))
+        self._authorization = authorization
         for registration in registrations:
             self.register(registration)
 
@@ -103,6 +185,19 @@ class AgentRegistry:
             capability=registration.capability,
             recorded_at=self._clock(),
         )
+
+        if self._mutation_requires_approval(task, registration.capability):
+            authorization = self._resolve_authorization(
+                task=task,
+                capability=registration.capability,
+            )
+            if authorization is None:
+                return self._approval_required_result(
+                    task=task,
+                    capability=registration.capability,
+                    provenance=provenance,
+                )
+
         result = ResultContract.model_validate(
             await registration.handler(task),
         )
@@ -128,6 +223,74 @@ class AgentRegistry:
                 **result.model_dump(mode="python"),
                 "provenance": provenance,
             },
+        )
+
+    @staticmethod
+    def _mutation_requires_approval(
+        task: TaskContract,
+        capability: AgentCapability,
+    ) -> bool:
+        """Report whether a protected mutation needs human approval first.
+
+        Enforcement keys on the typed ``Permission.MUTATE_DESIGN`` grant
+        requested by the task and held by the capability. Free-text safety policy
+        is descriptive metadata and is deliberately not matched here, so a
+        capability cannot opt out of approval by wording its policy differently.
+        """
+
+        return (
+            MUTATION_PERMISSION in task.permissions
+            and MUTATION_PERMISSION in capability.permissions
+        )
+
+    def _resolve_authorization(
+        self,
+        *,
+        task: TaskContract,
+        capability: AgentCapability,
+    ) -> AuthorizationUse | None:
+        if self._authorization is None:
+            return None
+        subject = mutation_approval_subject(task=task, capability=capability)
+        return self._authorization(subject)
+
+    @staticmethod
+    def _approval_required_result(
+        *,
+        task: TaskContract,
+        capability: AgentCapability,
+        provenance: DelegationProvenance,
+    ) -> ResultContract:
+        """Build the structured refusal returned instead of invoking the agent.
+
+        The refusal carries an approval requirement only. It asserts no findings
+        and no evidence, because no agent ran and no knowledge was produced. This
+        keeps a proposal and a request for authorization distinct from evidence
+        and from a conclusion.
+        """
+
+        return ResultContract(
+            result_id=f"result-{provenance.delegation_id}",
+            task_id=task.task_id,
+            agent_id=capability.agent_id,
+            agent_version=capability.version,
+            status=ResultStatus.NEEDS_APPROVAL,
+            findings=(),
+            confidence=ConfidenceAssessment(
+                value=0.0,
+                basis=(
+                    "no specialist was invoked; explicit human approval is "
+                    "required before this protected mutation may execute"
+                ),
+            ),
+            evidence=(),
+            provenance=provenance,
+            required_approvals=(
+                mutation_approval_requirement(
+                    task=task,
+                    capability=capability,
+                ),
+            ),
         )
 
     @staticmethod
