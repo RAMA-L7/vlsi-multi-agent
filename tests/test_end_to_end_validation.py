@@ -7,6 +7,7 @@ behaviour.
 """
 
 import asyncio
+from datetime import datetime, timezone
 
 import pytest
 
@@ -63,7 +64,7 @@ from vlsi_multi_agent.registry import (
     AgentRegistryError,
 )
 
-RECORDED_AT = "2026-01-01T00:00:00Z"
+RECORDED_AT = datetime(2026, 1, 1, tzinfo=timezone.utc)
 
 
 def make_artifact(
@@ -75,7 +76,7 @@ def make_artifact(
     return ArtifactReference(
         artifact_id=artifact_id,
         artifact_type=artifact_type,
-        content_hash=hash_character * 64,
+        content_hash=f"sha256:{hash_character * 64}",
         revision_id=revision_id,
     )
 
@@ -187,11 +188,11 @@ def make_evidence(
 ) -> EvidenceReference:
     return EvidenceReference(
         evidence_id=evidence_id,
-        artifact=ArtifactReference(
-            artifact_id=f"{evidence_id}-artifact",
-            artifact_type="timing-report",
-            content_hash=hash_character * 64,
-            revision_id=task.candidate_revision.revision_id,
+        artifact=make_artifact(
+            f"{evidence_id}-artifact",
+            "timing-report",
+            hash_character,
+            task.candidate_revision.revision_id,
         ),
         producer=producer,
         producer_version="24.1",
@@ -354,7 +355,7 @@ def test_scenario_01_successful_sta_diagnostic_preserves_provenance_and_evidence
     assert record.capability_version == capability.version
     assert record.producer == "sta-adapter"
     assert record.producer_version == "24.1"
-    assert record.artifact.content_hash == "c" * 64
+    assert record.artifact.content_hash == f"sha256:{'c' * 64}"
     assert record.finding_ids == ("setup-hold-violation",)
     assert evidence_registry.get_by_hash(record.record_hash) == record
 
@@ -863,7 +864,6 @@ def test_scenario_08_timeout_retries_are_bounded_and_cancelled() -> None:
 
     task = make_task(
         "sta-timeout",
-        runtime_seconds=1,
         max_retries=2,
     )
     capability = make_capability("sta-closure-agent")
