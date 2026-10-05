@@ -106,6 +106,73 @@ missing approval each fail 10-25 tests.
   enabling local development without cloud quota. Non-streaming; no voice or
   live support. A development convenience, not a production model backend.
 
+### Added: trajectory-level testing (Tier 2)
+
+The suite asserted outcomes thoroughly but never asserted the **route** each run
+took. That distinction is the security property here: `needs_approval` reached
+*without* passing through `delegating` would mean the handler had already run.
+An outcome-only assertion cannot tell those apart.
+
+`tests/test_trajectory.py` (17 tests) now pins the exact `OrchestrationRun.history`
+for every governance boundary, and pairs each path with a handler invocation
+count so "the gate ran before dispatch" is a real claim rather than an
+assumption:
+
+- read-only investigation runs the full pipeline
+- protected mutation stops at the gate with **zero** handler invocations
+- approved mutation reaches the handler exactly once
+- replaying a consumed grant re-enters the identical gated path
+- an ineligible agent blocks *before* routing, with no agent selected
+- a capability mismatch blocks before routing
+- `insufficient_evidence` is its own terminal state
+- a standalone task is refused by the orchestrator before `validated`
+- plan execution layers then aggregates, and a gated worker prevents the batch
+  reporting success
+
+Plus properties that hold on every route: history starts `created`, ends in the
+current state, never contains a mid-path terminal state, and agent selection
+coincides with routing in both directions. Exact trajectory equality is
+justified here precisely because routing is deterministic - a reproducibility
+test asserts that, and will fail loudly if routing ever leaks into the model,
+which would make every exact assertion in the file unsafe.
+
+Verified load-bearing by mutation testing. Removing the gate, moving it after the
+handler, and re-keying it on free-text safety-policy wording each break the
+suite.
+
+This also surfaced that the caller/execution-mode check exists twice - in
+`TaskContract` and again in the orchestrator. Both are now asserted
+independently so the orchestrator check cannot quietly become the only guard.
+
+### Added: optional agent-evaluation extras
+
+- `.[eval]` extra installing `google-adk[eval]`, which enables the ADK Dev UI
+  "Run eval" action. Previously that failed with
+  `ModuleNotFoundError: No module named 'pandas'`.
+- Deliberately **not** in the `dev` extra: the trajectory suite needs none of it.
+  This kernel routes in Python rather than in a model, so trajectory assertions
+  run without a model, a network call, or pandas. The extra exists for the UI
+  feature and for future model-in-the-loop evaluation.
+
+### Changed: development harness
+
+- Added `propose_engineering_change`, an intent-level tool for requests that
+  would alter a design. It builds a `MUTATE_DESIGN` task server-side, so the
+  model never authors a contract.
+- Registered `eco-revalidation-agent` with `Permission.MUTATE_DESIGN` so an ECO
+  request reaches the gate rather than failing eligibility for an unrelated
+  reason. Its handler is deliberately unreachable: the harness registers no
+  authorization backend, so the gate fails closed.
+- **Observed and fixed.** Previously the prompt "Apply an ECO to insert two
+  buffers on net u_decode/u_in_b" made the model fall through to
+  `delegate_to_registered_agent`, which crashed the turn with 10 Pydantic
+  validation errors. There was no intent-level tool for mutation to catch it.
+  The same prompt now returns `needs_approval` with no findings, no evidence,
+  confidence `0.0`, and one approval requirement - the project's headline
+  behaviour instead of a traceback.
+- The handler is defined specifically so that a future regression of the gate
+  would be loud rather than masked by an eligibility failure.
+
 ### Added (infrastructure)
 
 - **CI pipeline** (`.github/workflows/ci.yml`) with four jobs: cross-platform
@@ -126,11 +193,51 @@ missing approval each fail 10-25 tests.
 - No investigation loop. `topological_layers()` is a one-shot Kahn decomposition
   and acyclic validation rejects back-edges, so a result-dependent loop is
   structurally impossible.
-- Owner identity is derived by string convention, not a registry.
-- No persistence; both stores are process-local dicts.
+- Owner identity is derived by string convention, not a registry. The harness
+  surfaces this: refusals report `owner=eco-revalidation-agent-owner`.
+- No persistence; both stores are process-local dicts. Recorded as a ladder
+  rather than a yes/no, so the deferral has a shape and a trigger:
+  1. in-memory session (current, process lifetime),
+  2. database-backed session (survives restart; own the storage engine),
+  3. semantic long-term archive (searchable by meaning across sessions).
+  Step 2 becomes worth doing once an investigation must outlive a process;
+  step 3 is not justified until there is a reasoning layer whose conclusions
+  need recalling.
+- No Tier 3 human quality review. Human involvement currently covers authority
+  only, never output quality; those are different concerns.
 - Lint covers correctness rules only; formatting is unenforced. Mypy is
   advisory (6 known findings in the Pydantic contract layer).
 - `License` not yet declared.
+
+### Considered and rejected
+
+Patterns from mainstream agent-engineering material that were assessed against
+this codebase and deliberately **not** adopted. Recorded so the next contributor
+does not re-derive them.
+
+- **Loop agent / review-and-critique for diagnosis.** That pattern refines output
+  quality until a critic approves. Adopting it for diagnosis would let a model
+  iterate until it liked the answer, which is the failure mode this project
+  exists to prevent. The acyclic graph is load-bearing, and any future loop must
+  have a bounded exit designed in rather than discovered.
+- **LLM-driven delegation (a coordinator that routes).** Observed live: asked to
+  apply an ECO, the model invented a nonexistent agent and a fabricated contract.
+  Deterministic routing is the feature, not a limitation.
+- **Semantic long-term memory (a vector-backed memory bank).** It injects
+  "relevant facts" into the prompt with no provenance. Every `Finding` requires
+  non-empty registered `evidence_ids`; an unaudited path for facts into context
+  would bypass that entirely.
+- **User preference store (recall/save profile tools).** Same objection at smaller
+  scale: preferences entering context without evidence undermine the claim that
+  conclusions trace to registered evidence.
+- **Shared session state as the primary inter-agent channel.** Specialists here
+  return schema-validated contracts. A contract is auditable; a whiteboard is not.
+
+Worth recording alongside these: that material treats the agent as the trusted
+component and asks how to make it faster and cheaper. Authority, approval,
+provenance, and audit are not discussed. That is a different problem class
+rather than a gap in the material, and it is where this project's
+differentiation lies.
 
 ---
 
