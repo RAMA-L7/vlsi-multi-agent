@@ -58,8 +58,12 @@ def _artifact(artifact_id: str, artifact_type: str, char: str) -> ArtifactRefere
     )
 
 
-def _capability(agent_id: str, adapters: tuple[str, ...]) -> AgentCapability:
-    """Declare a READ-only diagnostic capability.
+def _capability(
+    agent_id: str,
+    adapters: tuple[str, ...],
+    permissions: frozenset[Permission] = frozenset({Permission.READ}),
+) -> AgentCapability:
+    """Declare a capability.
 
     ``required_artifacts`` is intentionally empty. A small local model authoring
     the full TaskContract often omits ``available_artifacts``, and requiring them
@@ -76,7 +80,7 @@ def _capability(agent_id: str, adapters: tuple[str, ...]) -> AgentCapability:
             ToolAdapterCapability(adapter_id=adapter, supported_versions=("1.0.0",))
             for adapter in adapters
         ),
-        permissions=frozenset({Permission.READ}),
+        permissions=permissions,
         cost_profile=CostProfile(expected_runtime_seconds=120),
         safety_and_abstention=SafetyPolicy(),
     )
@@ -187,8 +191,39 @@ async def _sdc_inspector(task: TaskContract) -> ResultContract:
     )
 
 
+async def _eco_revalidation(task: TaskContract) -> ResultContract:
+    """Fake mutation specialist that must never be reached in this harness.
+
+    Registered only so the ECO request passes eligibility and reaches the
+    approval gate. The registry is constructed WITHOUT an authorization backend,
+    so the gate always refuses and this handler is unreachable. It is defined so
+    that if the gate ever regressed, the failure would be loud and visible rather
+    than silently masked by an ineligible agent.
+    """
+
+    return ResultContract(
+        result_id=f"res-{task.task_id}",
+        task_id=task.task_id,
+        agent_id="eco-revalidation-agent",
+        agent_version="1.0.0",
+        status=ResultStatus.NEEDS_APPROVAL,
+        confidence=ConfidenceAssessment(
+            value=0.0,
+            basis="unreachable in the demo harness; the approval gate refuses first",
+        ),
+        findings=(),
+        evidence=(),
+    )
+
+
 def build_registry() -> AgentRegistry:
-    """Register the demo diagnostic specialists."""
+    """Register the demo specialists.
+
+    No ``authorization`` backend is supplied. That is deliberate: with no
+    authority backend wired, the MUTATE_DESIGN gate fails closed, so every ECO
+    request in this harness returns ``needs_approval`` without any handler
+    running. This is the fail-closed path, demonstrated rather than asserted.
+    """
     return AgentRegistry(
         [
             AgentRegistration(
@@ -200,6 +235,14 @@ def build_registry() -> AgentRegistry:
             AgentRegistration(
                 capability=_capability("sdc-inspector-agent", (SDC_ADAPTER,)),
                 handler=_sdc_inspector,
+            ),
+            AgentRegistration(
+                capability=_capability(
+                    "eco-revalidation-agent",
+                    (STA_ADAPTER,),
+                    permissions=frozenset({Permission.READ, Permission.MUTATE_DESIGN}),
+                ),
+                handler=_eco_revalidation,
             ),
         ],
         clock=lambda: RECORDED_AT,
@@ -247,6 +290,48 @@ def build_task(
             for adapter in adapters
         ),
         permissions=frozenset({Permission.READ}),
+    )
+
+
+def build_mutation_task(
+    task_id: str,
+    design_id: str = "soc_ctrl",
+    revision_id: str = REVISION,
+    adapters: tuple[str, ...] = (STA_ADAPTER,),
+) -> TaskContract:
+    """Construct a MUTATE_DESIGN TaskContract server-side.
+
+    Structurally identical to :func:`build_task` except that it requests the
+    protected ``mutate_design`` permission. That single difference is what routes
+    the delegation through the approval gate in ``AgentRegistry.delegate``.
+
+    The contract still carries no ECO payload. A task proposes; it does not
+    describe an edit. Nothing here can mutate anything even if a grant existed.
+    """
+
+    sta = _artifact("sta-tim-001", "timing-report", "a")
+    sdc = _artifact("sdc-io-001", "constraint-file", "b")
+    artifacts = (sta, sdc)
+    return TaskContract(
+        task_id=task_id,
+        caller=Caller.VLSI_FLOW_ORCHESTRATOR,
+        execution_mode=ExecutionMode.ORCHESTRATED,
+        design_id=design_id,
+        baseline_revision=DesignRevision(
+            revision_id="r_base_020",
+            artifacts=artifacts,
+        ),
+        candidate_revision=DesignRevision(
+            revision_id=revision_id,
+            artifacts=artifacts,
+        ),
+        requested_outcome=RequestedOutcome.INVESTIGATION,
+        available_artifacts=artifacts,
+        approved_tools=tuple(
+            ApprovedTool(adapter_id=adapter, version="1.0.0")
+            for adapter in adapters
+        ),
+        permissions=frozenset({Permission.READ, Permission.MUTATE_DESIGN}),
     )
 
 
@@ -298,6 +383,13 @@ def add_intent_level_tools() -> None:
     These are ``async def`` because ADK invokes tools from inside a running
     event loop; a sync tool calling ``asyncio.run()`` raises
     "asyncio.run() cannot be called from a running event loop".
+
+    Session state discipline: if these tools ever need to pass data between
+    turns, they must write through the ADK-provided context object rather than
+    mutating the session directly. A direct mutation is not recorded against the
+    event log, so a persistent session service would silently fail to save it.
+    The module-level ``counter`` below is per-process and is deliberately not
+    session state: it exists only to keep task IDs distinct within one run.
     """
 
     orchestrator = VlsiFlowOrchestrator(build_registry())
@@ -356,8 +448,45 @@ def add_intent_level_tools() -> None:
         )
         return run.model_dump(mode="json")
 
+    async def propose_engineering_change(
+        design_id: str,
+        revision_id: str = REVISION,
+        summary: str = "bounded ECO proposal",
+    ) -> dict:
+        """Propose a design change. The proposal cannot execute without approval.
+
+        Use this for any request that would alter the candidate design. The call
+        deliberately does NOT perform the change and cannot: it builds a
+        MUTATE_DESIGN task, which the approval gate refuses unless a human has
+        already recorded a matching grant. In this harness no grant backend is
+        wired, so the expected outcome is always ``needs_approval`` with no
+        findings and no evidence.
+
+        Args:
+            design_id: Exact design identifier, e.g. "soc_ctrl".
+            revision_id: Candidate revision the change would target.
+            summary: One-line human description of the intent. Recorded as intent
+                only; it is never executed.
+
+        Returns:
+            The immutable OrchestrationRun as a JSON-compatible object.
+        """
+
+        counter["n"] += 1
+        task = build_mutation_task(
+            f"task-eco-{counter['n']:03d}",
+            design_id=design_id,
+            revision_id=revision_id,
+        )
+        run = await orchestrator.execute_task(
+            task,
+            agent_id="eco-revalidation-agent",
+        )
+        return run.model_dump(mode="json")
+
     root_agent.tools.append(run_timing_diagnostic)
     root_agent.tools.append(run_constraint_inspection)
+    root_agent.tools.append(propose_engineering_change)
 
 
 add_intent_level_tools()
