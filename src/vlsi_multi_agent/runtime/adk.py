@@ -4,6 +4,7 @@ from typing import Any, Awaitable, Callable
 from google.adk.agents import Agent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
+from pydantic import ValidationError
 
 from ..contracts import TaskContract
 from ..orchestrator import OrchestrationPlan, VlsiFlowOrchestrator
@@ -44,6 +45,33 @@ AgentTool = Callable[
 PlanTool = Callable[[dict[str, Any]], Awaitable[dict[str, Any]]]
 
 
+def _contract_rejection(
+    error: ValidationError,
+    *,
+    model: str,
+) -> dict[str, Any]:
+    """Render a contract rejection as a recoverable tool result.
+
+    A language model asked to author a schema-validated object routinely gets
+    it slightly wrong. Raising would abort the whole turn on an uncaught
+    exception, leaving the caller with a traceback and no answer at all. That
+    was observed with both a small local model and a capable hosted one.
+
+    Returning the field-level detail instead lets the model see exactly what was
+    missing or unexpected, and correct itself. The rejection is still a genuine
+    refusal: no delegation occurs, no handler runs, and nothing is recorded as
+    authority. Only the failure mode changes, from fatal to recoverable.
+    """
+
+    return {
+        "error": "contract_validation_failed",
+        "contract": model,
+        "summary": f"{model} rejected the supplied object.",
+        "detail": error.errors(include_url=False),
+        "recoverable": True,
+    }
+
+
 def create_delegate_tool(registry: AgentRegistry) -> AgentTool:
     orchestrator = VlsiFlowOrchestrator(registry)
 
@@ -59,9 +87,14 @@ def create_delegate_tool(registry: AgentRegistry) -> AgentTool:
 
         Returns:
             The immutable OrchestrationRun represented as a JSON-compatible
-            object, including its validated specialist result when available.
+            object, including its validated specialist result when available. If
+            ``task`` fails contract validation, a structured rejection naming the
+            offending fields is returned instead and no delegation occurs.
         """
-        task_contract = TaskContract.model_validate(task)
+        try:
+            task_contract = TaskContract.model_validate(task)
+        except ValidationError as error:
+            return _contract_rejection(error, model="TaskContract")
         execution = await orchestrator.execute_task(
             task_contract,
             agent_id=agent_id,
@@ -84,9 +117,14 @@ def create_execute_plan_tool(registry: AgentRegistry) -> PlanTool:
 
         Returns:
             The immutable OrchestrationBatchRun represented as a
-            JSON-compatible object.
+            JSON-compatible object. If ``plan`` fails contract validation, a
+            structured rejection naming the offending fields is returned instead
+            and no worker is started.
         """
-        orchestration_plan = OrchestrationPlan.model_validate(plan)
+        try:
+            orchestration_plan = OrchestrationPlan.model_validate(plan)
+        except ValidationError as error:
+            return _contract_rejection(error, model="OrchestrationPlan")
         execution = await orchestrator.execute_plan(orchestration_plan)
         return execution.model_dump(mode="json")
 
