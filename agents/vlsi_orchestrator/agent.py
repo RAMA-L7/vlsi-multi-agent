@@ -39,6 +39,8 @@ from vlsi_multi_agent.contracts.enums import (
     Permission,
     RequestedOutcome,
 )
+from vlsi_multi_agent.adapters import OpenStaAdapter, OPENSTA_ADAPTER_ID
+from vlsi_multi_agent.adapters.opensta_result import build_timing_result
 from vlsi_multi_agent.orchestrator import VlsiFlowOrchestrator
 from vlsi_multi_agent.registry import AgentRegistration, AgentRegistry
 from vlsi_multi_agent.runtime import build_orchestrator_agent
@@ -47,6 +49,117 @@ RECORDED_AT = datetime(2026, 1, 1, tzinfo=timezone.utc)
 REVISION = "r_cand_021"
 STA_ADAPTER = "primetime"
 SDC_ADAPTER = "sdc-inspector"
+
+# --------------------------------------------------------------------- real STA
+# The opensta agent is the first specialist backed by a real EDA tool rather than
+# a synthetic handler. It is registered separately from the demo agents so that
+# registering it is an explicit, visible act: on a host with no EDA tool the
+# capability would be permanently ineligible, and burying that in the default
+# registry would hide the dependency instead of surfacing it.
+OPENSTA_AGENT_ID = "opensta-timing-agent"
+OPENSTA_WORK_DIR = os.environ.get("VLSI_OPENSTA_WORKDIR", "")
+OPENSTA_LIBERTY = os.environ.get("VLSI_OPENSTA_LIBERTY", "")
+OPENSTA_NETLIST = os.environ.get("VLSI_OPENSTA_NETLIST", "")
+OPENSTA_SDC = os.environ.get("VLSI_OPENSTA_SDC", "")
+OPENSTA_TOP = os.environ.get("VLSI_OPENSTA_TOP", "")
+OPENSTA_BIN = os.environ.get("VLSI_OPENSTA_BIN", "")
+OPENSTA_LIB = os.environ.get("VLSI_OPENSTA_LIB", "")
+
+
+def opensta_configured() -> bool:
+    """Report whether every input needed to run a real STA is present.
+
+    All five inputs are required together. A partial configuration is treated as
+    unconfigured rather than guessed at, because a missing Liberty file or SDC
+    would otherwise produce a tool run that fails or, worse, analyses the wrong
+    netlist.
+    """
+
+    return all(
+        (
+            OPENSTA_WORK_DIR,
+            OPENSTA_LIBERTY,
+            OPENSTA_NETLIST,
+            OPENSTA_SDC,
+            OPENSTA_TOP,
+            OPENSTA_BIN,
+        ),
+    )
+
+
+def _opensta_adapter() -> OpenStaAdapter:
+    return OpenStaAdapter(
+        sta_path=OPENSTA_BIN,
+        library_path=OPENSTA_LIB or None,
+        work_dir=OPENSTA_WORK_DIR or None,
+    )
+
+
+async def _opensta_timing(task: TaskContract) -> ResultContract:
+    """Run real static timing analysis via OpenSTA.
+
+    This handler owns no analysis logic of its own. It invokes the tool, then
+    hands the raw console output to the parser and the result builder. Every
+    number in the returned contract therefore traces to tool output, and the
+    evidence artifact is content-addressed over that same output.
+    """
+
+    adapter = _opensta_adapter()
+    script = "\n".join(
+        (
+            f"read_liberty {OPENSTA_LIBERTY}",
+            f"read_verilog {OPENSTA_NETLIST}",
+            f"link_design {OPENSTA_TOP}",
+            f"read_sdc {OPENSTA_SDC}",
+            "report_clock_properties [all_clocks]",
+            "report_worst_slack -max",
+            "report_tns -max",
+            "report_worst_slack -min",
+            "report_checks -path_delay max -digits 4 -group_path_count 1",
+            "report_checks -path_delay min -digits 4 -group_path_count 1",
+        ),
+    )
+    raw_output = adapter.run_tcl(script)
+    return build_timing_result(
+        report=adapter.parse(raw_output),
+        raw_output=raw_output,
+        task_id=task.task_id,
+        agent_id=OPENSTA_AGENT_ID,
+        agent_version="1.0.0",
+        revision_id=task.candidate_revision.revision_id,
+        recorded_at=RECORDED_AT,
+    )
+
+
+def opensta_registration() -> AgentRegistration:
+    """Register the OpenSTA-backed timing capability.
+
+    The declared adapter version is pinned to the same commit the adapter
+    supports, so a task requesting a different version is refused at routing
+    time rather than parsed against a report format nobody validated.
+    """
+
+    adapter = _opensta_adapter()
+    return AgentRegistration(
+        capability=AgentCapability(
+            agent_id=OPENSTA_AGENT_ID,
+            version="1.0.0",
+            supported_tasks=frozenset({RequestedOutcome.INVESTIGATION}),
+            tool_adapters=(adapter.capability,),
+            # READ only. Static timing analysis observes a design; it cannot
+            # change one. Granting MUTATE_DESIGN here would let this capability
+            # reach the approval gate for an action it is not built to perform.
+            permissions=frozenset({Permission.READ}),
+            cost_profile=CostProfile(expected_runtime_seconds=120),
+            safety_and_abstention=SafetyPolicy(
+                abstention_conditions=(
+                    "no constrained timing paths were reported",
+                    "the liberty library is not the one the design ships with",
+                ),
+            ),
+        ),
+        handler=_opensta_timing,
+    )
 
 
 def _artifact(artifact_id: str, artifact_type: str, char: str) -> ArtifactReference:
@@ -217,36 +330,43 @@ async def _eco_revalidation(task: TaskContract) -> ResultContract:
 
 
 def build_registry() -> AgentRegistry:
-    """Register the demo specialists.
+    """Register the demo specialists, plus OpenSTA when it is configured.
 
     No ``authorization`` backend is supplied. That is deliberate: with no
     authority backend wired, the MUTATE_DESIGN gate fails closed, so every ECO
     request in this harness returns ``needs_approval`` without any handler
     running. This is the fail-closed path, demonstrated rather than asserted.
+
+    The OpenSTA capability is added only when every required tool input is
+    present. Registering it unconditionally would produce a capability that is
+    permanently ineligible on a host with no EDA tool, which reads like a
+    routing bug rather than an honest missing dependency.
     """
-    return AgentRegistry(
-        [
-            AgentRegistration(
-                capability=_capability(
-                    "sta-diagnostic-agent", (STA_ADAPTER, SDC_ADAPTER)
-                ),
-                handler=_sta_diagnostic,
+    registrations = [
+        AgentRegistration(
+            capability=_capability(
+                "sta-diagnostic-agent", (STA_ADAPTER, SDC_ADAPTER)
             ),
-            AgentRegistration(
-                capability=_capability("sdc-inspector-agent", (SDC_ADAPTER,)),
-                handler=_sdc_inspector,
+            handler=_sta_diagnostic,
+        ),
+        AgentRegistration(
+            capability=_capability("sdc-inspector-agent", (SDC_ADAPTER,)),
+            handler=_sdc_inspector,
+        ),
+        AgentRegistration(
+            capability=_capability(
+                "eco-revalidation-agent",
+                (STA_ADAPTER,),
+                permissions=frozenset({Permission.READ, Permission.MUTATE_DESIGN}),
             ),
-            AgentRegistration(
-                capability=_capability(
-                    "eco-revalidation-agent",
-                    (STA_ADAPTER,),
-                    permissions=frozenset({Permission.READ, Permission.MUTATE_DESIGN}),
-                ),
-                handler=_eco_revalidation,
-            ),
-        ],
-        clock=lambda: RECORDED_AT,
-    )
+            handler=_eco_revalidation,
+        ),
+    ]
+
+    if opensta_configured():
+        registrations.append(opensta_registration())
+
+    return AgentRegistry(registrations, clock=lambda: RECORDED_AT)
 
 
 def build_task(
