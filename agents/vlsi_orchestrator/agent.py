@@ -488,6 +488,35 @@ def add_intent_level_tools() -> None:
     root_agent.tools.append(run_constraint_inspection)
     root_agent.tools.append(propose_engineering_change)
 
+    # Layer intent-level routing on top of the production instruction.
+    #
+    # ORCHESTRATOR_INSTRUCTION (runtime/adk.py) says to "delegate through
+    # delegate_to_registered_agent" and to "require a valid shared TaskContract".
+    # Both assume a programmatic caller. A language model obeys, reaches for that
+    # tool, and fails: it cannot author a ~2 KB schema-validated object. Observed
+    # with a capable hosted model, which crashed the turn with 14 validation
+    # errors on an ECO request - the same failure a 7B model produces.
+    #
+    # So the intent-level tools are named explicitly here. This is a harness
+    # override; the production instruction is unchanged.
+    root_agent.instruction = (
+        f"{root_agent.instruction}\n\n"
+        "Tool selection for this deployment. Map the request to the "
+        "narrowest tool that fits, and prefer these over "
+        "delegate_to_registered_agent:\n"
+        "- A timing or STA diagnostic, or any read-only analysis of a design "
+        "revision -> run_timing_diagnostic.\n"
+        "- A constraint or SDC question, or missing set_input_delay and similar "
+        "-> run_constraint_inspection.\n"
+        "- Anything that would change the candidate design, including an ECO, a "
+        "buffer insertion, or a fix proposal -> propose_engineering_change. "
+        "This proposes; it cannot execute.\n"
+        "Use delegate_to_registered_agent only when none of the above applies, "
+        "and expect to supply a complete TaskContract if you do. If a tool "
+        "returns needs_approval, report that a human must approve it. Do not "
+        "retry it, and do not attempt the change another way."
+    )
+
 
 add_intent_level_tools()
 
@@ -509,3 +538,39 @@ def use_local_model(
 
 if os.getenv("VLSI_AGENT_MODEL_BACKEND", "").strip().lower() == "ollama":
     use_local_model(os.getenv("VLSI_LOCAL_MODEL", "qwen2.5:7b-instruct"))
+
+
+def use_opencode_model(model_name: str = "space-bunny-free") -> type:
+    """Swap ``root_agent`` onto an OpenCode Zen model via ADK's LiteLLM adapter.
+
+    Much faster than the local path: a full tool-call round trip measured
+    ~19-21s here against roughly 60-180s for qwen2.5:7b-instruct on CPU. Text
+    streaming works, so the Dev UI is responsive. Live/voice mode is NOT
+    assumed: it needs a bidirectional connection that neither LiteLlm nor the
+    hand-written Ollama adapter implements, so use text mode.
+
+    Credentials come from the ambient environment (``OPENAI_API_KEY`` and
+    ``OPENAI_API_BASE``), which LiteLLM reads directly. Nothing is written to
+    ``.env`` and no key is stored in this repository.
+
+    Set ``VLSI_AGENT_MODEL_BACKEND=opencode`` to make this the default when ADK
+    loads this agent.
+
+    Two limits worth knowing, both verified rather than assumed:
+
+    * Zen's other free-tier models refuse standalone use with "OpenCode's free
+      tier can only be used from within OpenCode".
+    * Paid models refuse with "Insufficient account funds" while the account is
+      unpaid, so today only the free ``space-bunny-free`` route is usable.
+    """
+
+    from google.adk.models.lite_llm import LiteLlm
+
+    # The openai/ prefix routes LiteLLM to any OpenAI-compatible base URL, which
+    # is what the Zen gateway exposes.
+    root_agent.model = LiteLlm(model=f"openai/{model_name}")
+    return type(root_agent)
+
+
+if os.getenv("VLSI_AGENT_MODEL_BACKEND", "").strip().lower() == "opencode":
+    use_opencode_model(os.getenv("VLSI_OPENCODE_MODEL", "space-bunny-free"))
