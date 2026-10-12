@@ -191,7 +191,22 @@ class AgentRegistry:
                 task=task,
                 capability=registration.capability,
             )
-            if authorization is None:
+            if not isinstance(authorization, AuthorizationUse):
+                # Anything that is not a real AuthorizationUse is a denial.
+                #
+                # Testing `is None` alone is insufficient: an authorization
+                # backend is arbitrary caller-supplied code, and a backend
+                # returning False, a truthy sentinel, or a half-built object
+                # would otherwise authorize a protected mutation. False in
+                # particular is a denial being read as consent. Denying on
+                # anything unexpected keeps the gate fail-closed under
+                # misconfiguration rather than dependent on every backend
+                # implementation getting the sentinel exactly right.
+                #
+                # This only narrows what counts as authorization. It cannot
+                # grant anything: a valid AuthorizationUse still has to have
+                # been produced by the trusted backend, which is the sole
+                # authority that can record a human decision.
                 return self._approval_required_result(
                     task=task,
                     capability=registration.capability,
@@ -249,6 +264,21 @@ class AgentRegistry:
         task: TaskContract,
         capability: AgentCapability,
     ) -> AuthorizationUse | None:
+        """Ask the authorization backend whether a protected mutation is approved.
+
+        Returns an ``AuthorizationUse`` only when the backend affirmatively
+        authorized this exact subject. The return value is validated by the
+        caller, so an implementation must return either a real
+        ``AuthorizationUse`` or ``None``; every other value is treated as a
+        denial rather than as authorization.
+
+        Exceptions raised by the backend propagate. Fail-closed is the
+        direction that matters here, and swallowing them would convert an
+        unreachable approval service into an apparent refusal, hiding the
+        outage from operators. That exception policy is unchanged by this
+        method and is deliberately left as a separate design question.
+        """
+
         if self._authorization is None:
             return None
         subject = mutation_approval_subject(task=task, capability=capability)
