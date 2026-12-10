@@ -1,0 +1,180 @@
+{
+  "run_id": "real-synthesis",
+  "status": "completed",
+  "verdict": "regression_detected",
+  "total_confidence": 0.3,
+  "total_duration_ms": 37,
+  "start_time": 1796916907.6372342,
+  "end_time": 1796916907.6745338,
+  "steps": [
+    {
+      "step_id": "step-001",
+      "tool_name": "manifest_preflight",
+      "description": "Validated run manifests for completeness",
+      "input": {
+        "baseline": "examples/real_design/runs_real/baseline/manifest.json",
+        "candidate": "examples/real_design/runs_real/candidate/manifest.json"
+      },
+      "output": null,
+      "confidence": 0.0,
+      "artifacts_accessed": [
+        "baseline_manifest",
+        "candidate_manifest"
+      ],
+      "is_critical": true,
+      "started_at": 1796916907.6372342,
+      "completed_at": 1796916907.6382365,
+      "duration_ms": 1
+    },
+    {
+      "step_id": "step-002",
+      "tool_name": "manifest_preflight",
+      "description": "",
+      "input": null,
+      "output": {
+        "status": "valid",
+        "ready": true
+      },
+      "confidence": 0.95,
+      "artifacts_accessed": [],
+      "is_critical": false,
+      "started_at": 1796916907.6382365,
+      "completed_at": 1796916907.6382365,
+      "duration_ms": 0
+    },
+    {
+      "step_id": "step-003",
+      "tool_name": "sdc_diff",
+      "description": "Comparing baseline vs candidate SDC constraint files",
+      "input": null,
+      "output": null,
+      "confidence": 0.0,
+      "artifacts_accessed": [
+        "baseline.sdc",
+        "candidate.sdc"
+      ],
+      "is_critical": true,
+      "started_at": 1796916907.6382365,
+      "completed_at": 1796916907.6382365,
+      "duration_ms": 0
+    },
+    {
+      "step_id": "step-004",
+      "tool_name": "warning_diff",
+      "description": "Comparing baseline vs candidate warning logs",
+      "input": null,
+      "output": null,
+      "confidence": 0.0,
+      "artifacts_accessed": [
+        "baseline_warnings.log",
+        "candidate_warnings.log"
+      ],
+      "is_critical": false,
+      "started_at": 1796916907.6382365,
+      "completed_at": 1796916907.6407406,
+      "duration_ms": 2
+    },
+    {
+      "step_id": "step-005",
+      "tool_name": "qor_extraction",
+      "description": "Extracting timing, area, and power metrics from reports",
+      "input": null,
+      "output": null,
+      "confidence": 0.0,
+      "artifacts_accessed": [
+        "baseline_timing.rpt",
+        "candidate_timing.rpt",
+        "baseline_area.rpt",
+        "candidate_area.rpt",
+        "baseline_power.rpt",
+        "candidate_power.rpt"
+      ],
+      "is_critical": true,
+      "started_at": 1796916907.6407406,
+      "completed_at": 1796916907.6434286,
+      "duration_ms": 2
+    },
+    {
+      "step_id": "step-006",
+      "tool_name": "qor_extraction",
+      "description": "",
+      "input": null,
+      "output": {
+        "baseline": {
+          "wns": 0.35,
+          "tns": 0.0,
+          "area": 1599.0336,
+          "power": 0.27799999999999997,
+          "cell_count": 174,
+          "congestion_score": null,
+          "timing_met_ratio": 100.0
+        },
+        "candidate": {
+          "wns": -1.67,
+          "tns": -4.89,
+          "area": 3687.2864,
+          "power": 0.714,
+          "cell_count": 425,
+          "congestion_score": null,
+          "timing_met_ratio": 80.0
+        },
+        "status": "ok"
+      },
+      "confidence": 0.9,
+      "artifacts_accessed": [],
+      "is_critical": false,
+      "started_at": 1796916907.6434286,
+      "completed_at": 1796916907.6434286,
+      "duration_ms": 0
+    },
+    {
+      "step_id": "step-007",
+      "tool_name": "attribution_engine",
+      "description": "Cross-referencing SDC diff + warnings + QoR for root cause attribution",
+      "input": null,
+      "output": null,
+      "confidence": 0.0,
+      "artifacts_accessed": [],
+      "is_critical": true,
+      "started_at": 1796916907.6434286,
+      "completed_at": 1796916907.6745338,
+      "duration_ms": 31
+    },
+    {
+      "step_id": "step-008",
+      "tool_name": "attribution_engine",
+      "description": "",
+      "input": {
+        "hypotheses": 1,
+        "evidence": 4,
+        "cross_refs": 0
+      },
+      "output": {
+        "top_hypothesis": "QoR regression detected but no SDC or warning changes found",
+        "confidence": 0.3
+      },
+      "confidence": 0.3,
+      "artifacts_accessed": [],
+      "is_critical": false,
+      "started_at": 1796916907.6745338,
+      "completed_at": 1796916907.6745338,
+      "duration_ms": 0
+    }
+  ],
+  "step_count": 8,
+  "critical_steps": 4,
+  "total_artifacts_accessed": [
+    "candidate_warnings.log",
+    "candidate_area.rpt",
+    "baseline_area.rpt",
+    "candidate_power.rpt",
+    "baseline.sdc",
+    "candidate_timing.rpt",
+    "candidate.sdc",
+    "candidate_manifest",
+    "baseline_timing.rpt",
+    "baseline_power.rpt",
+    "baseline_manifest",
+    "baseline_warnings.log"
+  ]
+}

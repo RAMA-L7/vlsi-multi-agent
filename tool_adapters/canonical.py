@@ -298,7 +298,8 @@ def parse_area_report(text):
         return {"area": None, "cell_count": None}
     area = _first_float(r"Total\s+cell\s+area\s*[:=]\s*([\d.]+)", text)
     if area is None:
-        area = _first_float(r"(?:Chip|Design)\s+area\s*[:=]?\s*([\d.]+)", text)
+        # Yosys stat: "Chip area for module '\top': 1599.033600"
+        area = _first_float(r"(?:Chip|Design)\s+area[^:\n]*[:=]\s*([\d.]+)", text)
     cells = _first_float(r"Number\s+of\s+cells?\s*[:=]\s*(\d+)", text)
     return {"area": area, "cell_count": int(cells) if cells is not None else None}
 
@@ -306,8 +307,22 @@ def parse_area_report(text):
 def parse_power_report(text):
     if not text:
         return {"total_power_mw": None, "internal": None, "switching": None, "leakage": None}
+    total = _first_float(r"Total\s+Power\s*[:=]\s*([\d.]+)\s*mW", text)
+    if total is None:
+        # OpenSTA report_power table (values in Watts):
+        #   Total   2.14e-04   6.38e-05   6.04e-10   2.78e-04 100.0%
+        m = re.search(r"(?m)^Total\s+([\d.]+(?:e[+-]?\d+)?)\s+([\d.]+(?:e[+-]?\d+)?)\s+"
+                      r"([\d.]+(?:e[+-]?\d+)?)\s+([\d.]+(?:e[+-]?\d+)?)\s+[\d.]+%", text)
+        if m:
+            internal_w, switching_w, leakage_w, total_w = (float(m.group(i)) for i in range(1, 5))
+            return {
+                "total_power_mw": total_w * 1000.0,
+                "internal": internal_w * 1000.0,
+                "switching": switching_w * 1000.0,
+                "leakage": leakage_w * 1000.0,
+            }
     return {
-        "total_power_mw": _first_float(r"Total\s+Power\s*[:=]\s*([\d.]+)\s*mW", text),
+        "total_power_mw": total,
         "internal": _first_float(r"Internal\s+Power\s*[:=]\s*([\d.]+)\s*mW", text),
         "switching": _first_float(r"Switching\s+Power\s*[:=]\s*([\d.]+)\s*mW", text),
         "leakage": _first_float(r"Leakage\s+Power\s*[:=]\s*([\d.]+)\s*mW", text),
@@ -363,12 +378,20 @@ def parse_lvs_report(text):
 def parse_pnr_log(text):
     if not text:
         return {}
+    # OpenROAD detailed-route summary: "Total wire length = 3645 um." (last = final)
+    wl_matches = re.findall(r"Total\s+wire\s+length\s*=\s*([\d.]+)", text)
+    routed = float(wl_matches[-1]) if wl_matches else _first_float(
+        r"(?:Routed|Total)\s+wirelength\s*[:=]?\s*([\d.]+)", text)
+    # Final detailed-route violation count is the LAST "Number of violations = N"
+    drc_matches = re.findall(r"Number\s+of\s+violations\s*=\s*(\d+)", text)
+    drc = float(drc_matches[-1]) if drc_matches else _first_float(
+        r"DRC\s+violations?\s*[:=]?\s*(\d+)", text)
     return {
         "design_area": _first_float(r"Design\s+area\s*[:=]?\s*([\d.]+)", text),
         "utilization_pct": _first_float(r"[Uu]tilization\s*[:=]?\s*([\d.]+)\s*%", text),
-        "routed_wirelength": _first_float(r"(?:Routed|Total)\s+wirelength\s*[:=]?\s*([\d.]+)", text),
+        "routed_wirelength": routed,
         "worst_slack": _first_float(r"worst\s+slack\s*[:=]?\s*([-\d.]+)", text),
-        "drc_violations": _first_float(r"DRC\s+violations?\s*[:=]?\s*(\d+)", text),
+        "drc_violations": drc,
     }
 
 

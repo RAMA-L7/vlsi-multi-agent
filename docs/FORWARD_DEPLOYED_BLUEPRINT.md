@@ -317,6 +317,13 @@ plugin discovery (when a 2nd team onboards), Postgres/auth/K8s (only for multi-t
 deployment — explicitly out of scope for the local single-engineer product), and
 per-site licensed-tool adapter verification (§5) done during FDE pilots.
 
+**Addendum 2026-12-10 (real-design proof):** `examples/real_design` + `docs/REAL_DESIGN_PROOF.md`
+execute the §8 demo gates on a real open-PDK design in WSL — Yosys synthesis →
+OpenSTA timing/power → OpenROAD PnR (floorplan/place/route, DEF + 0 DRC) →
+all agents on the real artifacts. Candidate (8×8-multiply ECO) correctly
+flagged: synthesis/STA/power/PnR `regression_detected`, constraint clean/diff
+correct, PV clean, signoff `not_ready`. See proof doc §6 for limitations.
+
 ## 10. Testing & validation strategy (applies to every phase)
 
 1. **Unit** — deterministic skills on crafted inputs (ground-truth fixtures).
@@ -374,8 +381,8 @@ sprint at the owner's direction ("complete everything"):
 | §9 Remaining agents | ✅ Done | PnR Mission Control, DFT Handoff, LEC Triage, Power Integrity, Signoff Evidence — all real deterministic workers registered (10 total, no stubs remain) |
 | Orchestrator | ✅ Done | Existing LangGraph engine documented as the flow orchestrator (`orchestrator/README.md`) |
 
-**Test gate:** `py -m pytest -q` → **86 passed** (47 orchestration + 12 synthesis +
-27 new tool-gateway/agent/E2E tests). Dashboard smoke-tested via FastAPI
+**Test gate:** `py -m pytest -q` → **90 passed** (47 orchestration + 12 synthesis +
+31 new tool-gateway/agent/E2E/real-design-proof tests). Dashboard smoke-tested via FastAPI
 TestClient: `/api/agents` returns all 10 agents `active` v1.0.0; `/` serves the UI.
 
 **Real-tool validation (honest scope):** Yosys synthesis and OpenSTA timing were

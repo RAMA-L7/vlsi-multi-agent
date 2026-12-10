@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Run every agent on the REAL Yosys/OpenSTA/OpenROAD outputs of this design.
+
+Prerequisites: flow/run_synth_sta.sh + flow/run_pnr.sh have been executed in
+WSL (see ../README.md), then flow/make_manifests.py. This script is pure
+Windows-side Python: it invokes the orchestration workers on the generated
+artifacts and writes ../proof_results.json + a console table.
+
+    py examples/real_design/flow/run_proof.py
+"""
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+
+from orchestration.workers.constraint_worker import ConstraintWorker  # noqa: E402
+from orchestration.workers.eco_worker import ECOWorker  # noqa: E402
+from orchestration.workers.physverif_worker import PhysVerifWorker  # noqa: E402
+from orchestration.workers.pnr_worker import PnRWorker  # noqa: E402
+from orchestration.workers.power_worker import PowerWorker  # noqa: E402
+from orchestration.workers.signoff_worker import SignoffWorker  # noqa: E402
+from orchestration.workers.sta_worker import STAWorker  # noqa: E402
+from orchestration.workers.synthesis_worker import SynthesisWorker  # noqa: E402
+
+REAL = ROOT / "examples" / "real_design"
+RUNS = REAL / "runs_real"
+WD = str(ROOT)
+
+
+def rel(p: Path) -> str:
+    return p.relative_to(ROOT).as_posix()
+
+
+def summarize(result):
+    return {
+        "status": result.get("status"),
+        "verdict": result.get("summary", {}).get("overall_verdict"),
+        "findings": [
+            {"type": f.get("type") or f.get("metric"), "severity": f.get("severity"),
+             "message": f.get("message") or f.get("description")}
+            for f in result.get("findings", [])
+        ],
+        "summary": result.get("summary", {}),
+    }
+
+
+def main():
+    results = {}
+
+    # 1. Synthesis regression on real manifests/reports
+    results["synthesis"] = summarize(SynthesisWorker({
+        "task_id": "real-synthesis",
+        "baseline_revision": {"manifest_path": rel(RUNS / "baseline" / "manifest.json")},
+        "candidate_revision": {"manifest_path": rel(RUNS / "candidate" / "manifest.json")},
+    }, WD).run())
+
+    # 2. STA closure on real OpenSTA reports
+    sta_result = STAWorker({
+        "task_id": "real-sta",
+        "baseline_report": rel(RUNS / "baseline" / "timing_full.rpt"),
+        "candidate_report": rel(RUNS / "candidate" / "timing_full.rpt"),
+    }, WD).run()
+    results["sta"] = {**summarize(sta_result), "timing": sta_result.get("timing")}
+
+    # 3. Constraint audit (real SDC) + diff vs tighter clock
+    constraint_clean = ConstraintWorker({
+        "task_id": "real-constraint-clean",
+        "candidate_sdc": rel(REAL / "constraints" / "design.sdc"),
+    }, WD).run()
+    results["constraint_clean"] = summarize(constraint_clean)
+    results["constraint_diff"] = summarize(ConstraintWorker({
+        "task_id": "real-constraint-diff",
+        "baseline_sdc": rel(REAL / "constraints" / "design.sdc"),
+        "candidate_sdc": rel(REAL / "constraints" / "tight.sdc"),
+    }, WD).run())
+
+    # 4. ECO blast radius from real manifests
+    eco_result = ECOWorker({
+        "task_id": "real-eco",
+        "baseline_manifest": rel(RUNS / "baseline" / "manifest.json"),
+        "candidate_manifest": rel(RUNS / "candidate" / "manifest.json"),
+    }, WD).run()
+    results["eco"] = {**summarize(eco_result), "rerun_plan": eco_result.get("rerun_plan")}
+
+    # 5. Power on real OpenSTA report_power outputs
+    results["power"] = summarize(PowerWorker({
+        "task_id": "real-power",
+        "power_report": rel(RUNS / "candidate" / "power_opensta.rpt"),
+        "baseline_power_report": rel(RUNS / "baseline" / "power_opensta.rpt"),
+    }, WD).run())
+
+    # 6. PnR on real OpenROAD logs (floorplan/place/route)
+    results["pnr"] = summarize(PnRWorker({
+        "task_id": "real-pnr",
+        "candidate_log": rel(RUNS / "candidate" / "pnr.log"),
+        "baseline_log": rel(RUNS / "baseline" / "pnr.log"),
+    }, WD).run())
+
+    # 7. PV on real detailed-route DRC reports (empty = 0 violations)
+    results["pv"] = summarize(PhysVerifWorker({
+        "task_id": "real-pv",
+        "drc_report": rel(RUNS / "candidate" / "pnr.drc.rpt"),
+    }, WD).run())
+
+    # 8. Signoff assembly over the real bundles above (candidate must be NOT ready:
+    #    synthesis + STA both regressed; PV/constraint passed)
+    bundles = []
+    for key in ("synthesis", "sta", "constraint_clean", "pv"):
+        entry = results[key]
+        worker_ids = {"synthesis": "synthesis-regression-agent", "sta": "sta-closure-agent",
+                      "constraint_clean": "constraint-intent-agent",
+                      "pv": "physical-verification-agent"}
+        bundles.append({"worker_id": worker_ids[key], "status": entry["status"],
+                        "summary": entry["summary"]})
+    results["signoff"] = summarize(SignoffWorker({
+        "task_id": "real-signoff", "evidence_bundles": bundles}, WD).run())
+
+    metrics = json.loads((RUNS / "real_metrics.json").read_text(encoding="utf-8"))
+    payload = {"real_metrics": metrics, "agent_results": results}
+    out = REAL / "proof_results.json"
+    out.write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
+
+    print(f"{'agent':<18} {'status':<22} {'verdict':<24} findings")
+    for name, res in results.items():
+        print(f"{name:<18} {str(res['status']):<22} {str(res['verdict']):<24} {len(res['findings'])}")
+    print(f"\nWrote {out}")
+
+
+if __name__ == "__main__":
+    main()

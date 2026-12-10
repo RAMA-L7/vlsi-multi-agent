@@ -1,0 +1,6 @@
+/* Fixture stub representing the real sky130hd TT liberty used for this flow:
+   sky130_fd_sc_hd__tt_025C_1v80.lib (Volare sky130 PDK, WSL:
+   /root/.volare/volare/sky130/versions/<ver>/sky130A/libs.ref/sky130_fd_sc_hd/lib/)
+   The full liberty is a foundry-open PDK file (~10MB) and is not redistributed
+   in this repo; its path is recorded in each run manifest. */
+library (sky130_fd_sc_hd__tt_025C_1v80_stub) { comment ("see header"); }

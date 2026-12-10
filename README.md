@@ -97,7 +97,7 @@ python agents/sta-closure-agent/adapters/agent.py \
   --work-dir .
 ```
 
-### Run Tests (86 tests: orchestration + all agents + tool gateway + E2E missions)
+### Run Tests (90 tests: orchestration + all agents + tool gateway + E2E missions + real-design proof)
 
 ```bash
 # from repo root

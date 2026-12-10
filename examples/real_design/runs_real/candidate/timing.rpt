@@ -1,0 +1,8 @@
+# Generated from real OpenSTA timing_full.rpt by flow/make_manifests.py
+# WNS/TNS over the 25 reported paths (group_count 25)
+
+  WNS: -1.67
+  TNS: -4.89
+  Number of Violated Paths: 5
+  Total Paths: 25
+  Timing MET Ratio: 80.0%

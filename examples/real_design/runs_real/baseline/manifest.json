@@ -1,0 +1,53 @@
+{
+  "run_id": "real_baseline_v1",
+  "tool": "yosys_opensta",
+  "tool_version": "yosys-0.33/opensta-2.2.0",
+  "design": {
+    "block": "top",
+    "hierarchy": [
+      "top"
+    ],
+    "revision": "v1"
+  },
+  "artifacts": {
+    "sdc": {
+      "path": "examples/real_design/constraints/design.sdc",
+      "content_hash": "sha256:8e32c35633266659f47fa35a398deeb318f826530c24f5fde7ba0394091d256c"
+    },
+    "rtl": {
+      "paths": [
+        "examples/real_design/rtl/top.v"
+      ],
+      "content_hash": "sha256:185be07d278fe8b4d146acb1f938a726c932bca8df1eda1a9a8da493e718dd62"
+    },
+    "library": {
+      "path": "examples/real_design/constraints/sky130hd_tt.lib.stub",
+      "content_hash": "sha256:6d2295e9dda8c6e9834271ec9551963b0a8e579411674d77accdbc3eb1f58d34"
+    },
+    "reports": {
+      "timing": "examples/real_design/runs_real/baseline/timing.rpt",
+      "area": "examples/real_design/runs_real/baseline/area.rpt",
+      "power": "examples/real_design/runs_real/baseline/power.rpt",
+      "warnings": "examples/real_design/runs_real/baseline/warnings.log"
+    },
+    "mapped_netlist": {
+      "path": "examples/real_design/runs_real/baseline/mapped.v",
+      "content_hash": "sha256:079e648187aa8b6a922d22104732790c44fe0932f19897d5d36de4d4a6f69784"
+    }
+  },
+  "options": {
+    "effort": "medium",
+    "optimization_goal": "timing"
+  },
+  "result": {
+    "status": "completed",
+    "exit_code": 0
+  },
+  "real_flow": {
+    "liberty": "sky130_fd_sc_hd__tt_025C_1v80.lib (Volare sky130 PDK in WSL: /root/.volare/volare/sky130/versions/*/sky130A/libs.ref/sky130_fd_sc_hd/lib/)",
+    "sdc_period_ns": 5.0,
+    "synth_log": "examples/real_design/runs_real/baseline/synth.log",
+    "timing_full_report": "examples/real_design/runs_real/baseline/timing_full.rpt",
+    "power_report": "examples/real_design/runs_real/baseline/power_opensta.rpt"
+  }
+}

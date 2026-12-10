@@ -1,0 +1,4 @@
+# Generated from real Yosys synth.log (stat -liberty) by flow/make_manifests.py
+
+  Total cell area:    1599.0336
+  Number of cells:     174

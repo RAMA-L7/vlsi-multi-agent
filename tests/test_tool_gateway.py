@@ -126,6 +126,34 @@ def test_sandbox_runner_refuses_disallowed_and_stop(tmp_path):
     runner.clear_stop()
 
 
+def test_real_design_tool_outputs_parse():
+    """Canonical parsers against the committed real Yosys/OpenSTA outputs
+    from examples/real_design (sky130hd, WSL) — see that folder's README."""
+    real = ROOT / "examples" / "real_design" / "runs_real"
+    base_log = (real / "baseline" / "synth.log").read_text(errors="replace")
+    cand_log = (real / "candidate" / "synth.log").read_text(errors="replace")
+    base_area = canonical.parse_area_report(base_log)
+    cand_area = canonical.parse_area_report(cand_log)
+    assert base_area["cell_count"] == 174 and base_area["area"] == pytest.approx(1599.03, abs=0.1)
+    assert cand_area["cell_count"] == 425 and cand_area["area"] == pytest.approx(3687.29, abs=0.1)
+
+    base_power = canonical.parse_power_report(
+        (real / "baseline" / "power_opensta.rpt").read_text(errors="replace"))
+    cand_power = canonical.parse_power_report(
+        (real / "candidate" / "power_opensta.rpt").read_text(errors="replace"))
+    assert base_power["total_power_mw"] == pytest.approx(0.278, abs=0.005)
+    assert cand_power["total_power_mw"] == pytest.approx(0.714, abs=0.005)
+
+    base_timing = canonical.parse_timing_report(
+        (real / "baseline" / "timing_full.rpt").read_text(errors="replace"))
+    cand_timing = canonical.parse_timing_report(
+        (real / "candidate" / "timing_full.rpt").read_text(errors="replace"))
+    assert base_timing["wns"] == pytest.approx(0.35, abs=0.01)
+    assert base_timing["violated_count"] == 0
+    assert cand_timing["wns"] == pytest.approx(-1.67, abs=0.01)
+    assert cand_timing["violated_count"] >= 1
+
+
 def test_sandbox_runner_timeout(tmp_path):
     src = tmp_path / "src"
     src.mkdir()
