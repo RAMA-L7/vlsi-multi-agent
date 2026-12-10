@@ -60,7 +60,7 @@ const toneCls = {
 };
 
 export const Proof = () => (
-  <section id="proof" className="border-b border-slate-200 dark:border-slate-800 py-16">
+  <section id="proof" className="border-b border-slate-200 dark:border-white/10 py-16">
     <div className="mx-auto max-w-6xl px-5">
       <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#0066cc] dark:text-[#2997ff]">Proof, not promises</p>
       <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
@@ -75,13 +75,13 @@ export const Proof = () => (
 
       <div className="mt-10 grid gap-6 lg:grid-cols-2">
         {proofs.map((p) => (
-          <article key={p.title} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#f5f5f7] dark:bg-[#111a2b] p-6">
+          <article data-reveal key={p.title} className="rounded-2xl border card-lift border-slate-200 dark:border-white/10 bg-[#f5f5f7] dark:bg-[#161617] p-6">
             <h3 className="text-xl font-bold text-slate-900 dark:text-slate-50">{p.title}</h3>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{p.subtitle}</p>
-            <div className="mt-5 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
+            <div className="mt-5 overflow-hidden rounded-xl border border-slate-200 dark:border-white/10">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="bg-slate-100 dark:bg-[#16223a] text-left text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                  <tr className="bg-slate-100 dark:bg-[#1d1d1f] text-left text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
                     <th className="px-4 py-2.5 font-semibold">Metric</th>
                     <th className="px-4 py-2.5 font-semibold">Baseline</th>
                     <th className="px-4 py-2.5 font-semibold">Candidate</th>
@@ -89,7 +89,7 @@ export const Proof = () => (
                 </thead>
                 <tbody>
                   {p.rows.map((r) => (
-                    <tr key={r.metric} className="border-t border-slate-200 dark:border-slate-800">
+                    <tr key={r.metric} className="border-t border-slate-200 dark:border-white/10">
                       <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">{r.metric}</td>
                       <td className="px-4 py-2.5 text-slate-800 dark:text-slate-100">{r.baseline}</td>
                       <td className={`px-4 py-2.5 font-semibold ${r.bad ? "text-red-700 dark:text-red-300" : "text-slate-800 dark:text-slate-100"}`}>

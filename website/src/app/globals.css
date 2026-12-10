@@ -3,8 +3,8 @@
 @tailwind components;
 
 :root {
-  --color-accent: #2dd4bf;
-  --color-accent-light: #5eead4;
+  --color-accent: #0066cc;
+  --color-accent-light: #2997ff;
   --color-cyan: #06b6d4;
   --color-emerald: #10b981;
 }
@@ -14,16 +14,89 @@ html {
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui,
-    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background-color: rgba(45, 212, 191, 0.35);
+  background-color: rgba(0, 102, 204, 0.25);
 }
 
 code, pre, kbd {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* ---------- Entrance animations ---------- */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(26px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-rise {
+  animation: fadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---------- Scroll reveal (driven by ScrollReveal + IO) ---------- */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---------- Card hover lift (after reveal so hover transform wins) ---------- */
+.card-lift {
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease,
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.card-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.13);
+}
+.dark .card-lift:hover {
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- Primary button physics ---------- */
+.btn-push {
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.25s ease;
+}
+.btn-push:hover {
+  transform: translateY(-1px) scale(1.02);
+  box-shadow: 0 10px 28px rgba(0, 113, 227, 0.35);
+}
+.btn-push:active {
+  transform: scale(0.97);
+}
+
+/* ---------- Theme switch fade (added briefly by ThemeToggle) ---------- */
+html.theme-anim *,
+html.theme-anim *::before,
+html.theme-anim *::after {
+  transition:
+    background-color 0.45s ease,
+    border-color 0.45s ease,
+    color 0.45s ease,
+    fill 0.45s ease,
+    stroke 0.45s ease !important;
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .animate-rise { animation: none; }
+  .card-lift, .btn-push { transition: none; }
+  .card-lift:hover, .btn-push:hover, .btn-push:active { transform: none; }
 }

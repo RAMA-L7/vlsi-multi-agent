@@ -22,7 +22,7 @@ const principles = [
 ];
 
 export const Architecture = () => (
-  <section id="architecture" className="border-b border-slate-200 dark:border-slate-800 py-16">
+  <section id="architecture" className="border-b border-slate-200 dark:border-white/10 py-16">
     <div className="mx-auto max-w-6xl px-5">
       <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#0066cc] dark:text-[#2997ff]">How it works</p>
       <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
@@ -32,7 +32,7 @@ export const Architecture = () => (
       <div className="mt-10 flex flex-wrap items-stretch justify-center gap-3">
         {stages.map((s, i) => (
           <div key={s.title} className="flex items-center gap-3">
-            <div className="w-44 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#f5f5f7] dark:bg-[#111a2b] p-4 text-center">
+            <div className="w-44 rounded-2xl border card-lift border-slate-200 dark:border-white/10 bg-[#f5f5f7] dark:bg-[#161617] p-4 text-center">
               <p className="font-bold text-slate-900 dark:text-slate-50">{s.title}</p>
               <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{s.text}</p>
             </div>
@@ -41,13 +41,13 @@ export const Architecture = () => (
         ))}
       </div>
 
-      <div className="mx-auto mt-6 max-w-3xl rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0d1526] p-4 text-center text-sm text-slate-500 dark:text-slate-400">
+      <div className="mx-auto mt-6 max-w-3xl rounded-2xl border card-lift border-dashed border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-[#161617] p-4 text-center text-sm text-slate-500 dark:text-slate-400">
         Evidence bundles flow back up: findings · confidence · provenance (tool, version, content hashes)
       </div>
 
       <div className="mt-10 grid gap-4 md:grid-cols-3">
         {principles.map((p) => (
-          <article key={p.title} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#f5f5f7] dark:bg-[#111a2b] p-6">
+          <article data-reveal key={p.title} className="rounded-2xl border card-lift border-slate-200 dark:border-white/10 bg-[#f5f5f7] dark:bg-[#161617] p-6">
             <h3 className="font-bold text-slate-900 dark:text-slate-50">{p.title}</h3>
             <p className="mt-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">{p.text}</p>
           </article>

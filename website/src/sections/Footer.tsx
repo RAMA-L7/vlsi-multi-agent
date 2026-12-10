@@ -22,7 +22,7 @@ const cols = [
 ];
 
 export const Footer = () => (
-  <footer className="border-t border-slate-200 dark:border-slate-800 py-12">
+  <footer className="border-t border-slate-200 dark:border-white/10 py-12">
     <div className="mx-auto grid max-w-6xl gap-10 px-5 md:grid-cols-3">
       <div>
         <p className="text-lg font-bold text-slate-900 dark:text-slate-50">

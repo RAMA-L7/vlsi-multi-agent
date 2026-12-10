@@ -44,7 +44,7 @@ export default function Home() {
         <Agents />
         <Architecture />
 
-        <section className="border-b border-slate-200 dark:border-slate-800 py-16">
+        <section className="border-b border-slate-200 dark:border-white/10 py-16">
           <div className="mx-auto max-w-6xl px-5">
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#0066cc] dark:text-[#2997ff]">Quick start</p>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
@@ -52,7 +52,7 @@ export default function Home() {
             </h2>
             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {steps.map((s) => (
-                <article key={s.title} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#f5f5f7] dark:bg-[#111a2b] p-5">
+                <article data-reveal key={s.title} className="rounded-2xl border card-lift border-slate-200 dark:border-white/10 bg-[#f5f5f7] dark:bg-[#161617] p-5">
                   <h3 className="font-bold text-slate-900 dark:text-slate-50">{s.title}</h3>
                   <code className="mt-3 block overflow-x-auto rounded-lg bg-[#070d18] px-3 py-2 text-xs text-[#0066cc] dark:text-[#2997ff]">
                     {s.code}

@@ -32,6 +32,7 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: [
+          "var(--font-inter)",
           "ui-sans-system",
           "system-ui",
           "-apple-system",

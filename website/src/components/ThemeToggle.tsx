@@ -16,6 +16,10 @@ export const ThemeToggle = () => {
 
   const toggle = () => {
     const next = !(document.documentElement.classList.contains("dark"));
+    // Brief universal background/color fade so the switch feels smooth,
+    // without permanently taxing every element's transitions.
+    document.documentElement.classList.add("theme-anim");
+    window.setTimeout(() => document.documentElement.classList.remove("theme-anim"), 480);
     document.documentElement.classList.toggle("dark", next);
     try {
       localStorage.setItem("weft-theme", next ? "dark" : "light");

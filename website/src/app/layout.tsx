@@ -1,5 +1,13 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import { ScrollReveal } from "@/components/ScrollReveal";
 import "./globals.css";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "WEFT — VLSI Multi-Agent System | Deterministic Agents for Physical Design",
@@ -31,8 +39,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="bg-white text-slate-900 antialiased overflow-x-hidden dark:bg-[#0b1220] dark:text-[#e6edf7]">
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
+      <body className="bg-white text-slate-900 antialiased overflow-x-hidden dark:bg-black dark:text-[#f5f5f7]">
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem('weft-theme');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark');}catch(e){}})();`,
@@ -43,6 +51,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: jsonLd }}
         />
         {children}
+        <ScrollReveal />
       </body>
     </html>
   );
