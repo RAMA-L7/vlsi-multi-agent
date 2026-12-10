@@ -12,7 +12,7 @@ checks, fixtures, or tests are very welcome.
 git clone https://github.com/RAMA-L7/vlsi-multi-agent.git
 cd vlsi-multi-agent
 pip install -r requirements.txt
-python -m pytest -q        # 90 tests must pass before you start
+python -m pytest -q        # 100 tests must pass before you start
 ```
 
 Python 3.10+. On Windows the launcher is `py` instead of `python`.
