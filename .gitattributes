@@ -1,0 +1,13 @@
+# Normalize text fixtures/code to LF everywhere (Windows dev + Linux CI).
+# Several fixture manifests carry SHA-256 hashes of these files; CRLF/LF
+# drift would (and did) break hash validation on a fresh Linux checkout.
+* text=auto eol=lf
+*.sdc text eol=lf
+*.v text eol=lf
+*.rpt text eol=lf
+*.log text eol=lf
+*.txt text eol=lf
+*.sh text eol=lf
+*.tcl text eol=lf
+*.def text eol=lf
+agents/synthesis-regression-agent/fixtures/**/typical.db text eol=lf

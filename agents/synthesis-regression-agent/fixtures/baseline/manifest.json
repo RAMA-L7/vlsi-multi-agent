@@ -23,7 +23,7 @@
     },
     "library": {
       "path": "agents/synthesis-regression-agent/fixtures/baseline/typical.db",
-      "content_hash": "sha256:e27bc6271b7758dfa921758963eefe1b360a145e2179971fd8e68aec74b4f6ab"
+      "content_hash": "sha256:733da38672ed6b1f6aff895f0f0a273eed7f7e9ef6220215fe4e0abdaeb82adc"
     },
     "reports": {
       "timing": "agents/synthesis-regression-agent/fixtures/baseline/timing.rpt",

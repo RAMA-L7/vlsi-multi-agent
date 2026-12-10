@@ -23,7 +23,7 @@
     },
     "library": {
       "path": "agents/synthesis-regression-agent/fixtures/candidate/typical.db",
-      "content_hash": "sha256:7f78d4b12e41da88ea92c12f0e1595f6a24f61433b2c10bb8344b6c009ed21e0"
+      "content_hash": "sha256:419cccf7d392a8906ffd258e1a9d0c01295566eba8fadb10db3daac7777a398b"
     },
     "reports": {
       "timing": "agents/synthesis-regression-agent/fixtures/candidate/timing.rpt",
