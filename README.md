@@ -1,4 +1,4 @@
-# VLSI Multi-Agent System (WEFT)
+# WEFT — VLSI Multi-Agent System
 
 [![CI](https://github.com/RAMA-L7/vlsi-multi-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/RAMA-L7/vlsi-multi-agent/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -6,60 +6,112 @@
 ![Tests](https://img.shields.io/badge/Tests-100%20passed-brightgreen.svg)
 ![LLM](https://img.shields.io/badge/LLM-none%20(deterministic)-lightgrey.svg)
 
-> **Evidence-first, deterministic multi-agent system for the VLSI design flow** —
-> from synthesis QoR regression through STA, constraints, physical verification,
-> ECO revalidation and signoff evidence. Every number an agent reports comes from a
-> real EDA report parsed by a deterministic calculator, with provenance, confidence,
-> and an honest *“insufficient evidence”* abstention when data is missing.
+**An evidence-first, deterministic multi-agent system for VLSI physical design** —
+synthesis QoR regression, static timing analysis (STA), SDC constraint validation,
+place-and-route, DRC/LVS physical verification, ECO revalidation, power/IR analysis
+and tapeout signoff evidence — built on open tools (Yosys, OpenSTA, OpenROAD,
+sky130) with drop-in adapters for commercial flows (Synopsys Design Compiler /
+PrimeTime / Fusion Compiler, Cadence Genus / Innovus / Tempus).
 
-The system is built for a **single VLSI engineer working locally** (Linux/WSL2 for
-real EDA flows, any OS for analysis): agents run and analyze flows inside a sandbox
-copy of the project, evidence is aggregated by a LangGraph mission engine, and the
-engineer decides — agents never overwrite golden files or declare tapeout signoff.
+Every number an agent reports comes from a real EDA report parsed by a deterministic
+calculator — with provenance, confidence, and an honest *“insufficient evidence”*
+abstention when data is missing. **No LLM is used anywhere in the analysis path:**
+agents plan and execute, tools calculate, humans decide.
+
+![WEFT dashboard running agents live on the secworks AES-128 real-project artifacts](docs/dashboard_screenshot.png)
+
+*The WEFT dashboard on the secworks AES‑128 proof: KPI deltas, live agent cards with
+one-click re-runs, findings explorer, signoff checklist and raw tool-log viewer —
+every value traceable to a committed Yosys/OpenSTA/OpenROAD artifact.*
 
 ---
 
-## Highlights
+## The problem — why we built this
 
-- **10 specialist agents + flow orchestrator**, all implemented, deterministic (no LLM), zero stubs
-- **Tool Gateway** — agents consume one canonical evidence model; Yosys/OpenROAD/OpenSTA adapters validated, Synopsys/Cadence adapters drop-in
-- **Proven on real designs** — Yosys → OpenSTA → OpenROAD PnR on an open-PDK (sky130hd) RTL design *and* on the real **secworks AES-128** core, with before/after agent verdicts matching ground truth (see [Real-design proof](#real-design-proof))
-- **Reviewer dashboard** — live agent cards with one-click re-runs, baseline-vs-ECO metrics/charts, findings explorer, signoff checklist and raw tool-log viewer over the AES artifacts (screenshot in [Dashboard](#4-dashboard))
-- **Tested** — 100 tests (`pytest -q`): orchestration, every agent, parsers, sandbox guardrails, E2E missions, dashboard API, real-artifact consistency
-- **Autonomous execution, safely** — allowlisted tool runs in sandbox copies only, with budgets, timeouts and a kill switch
+Anyone who has worked a VLSI tapeout knows the pain is not the EDA tools
+themselves — it is everything *between* tool runs:
 
-## Real-design proof
+- **Morning regression triage by spreadsheet.** Overnight synthesis/STA runs finish;
+  an engineer manually diffs two timing/area/power reports to answer *“WNS dropped
+  200 ps — which change caused it?”*
+- **Thousands of violating paths, no priority.** STA reports arrive as undifferentiated
+  lists; fixing the right cluster first is tribal knowledge.
+- **Constraints are trusted blindly.** A missing false-path or wrong clock period is
+  discovered at STA — or at tapeout — never audited beforehand.
+- **Late ECOs are guesswork.** After a late RTL/SDC/library change, either re-run
+  everything (days) or guess the blast radius (risky).
+- **Tapeout evidence is scattered.** Verdicts live in five tools, three directories
+  and one engineer's memory — unreviewable in a signoff meeting.
 
-A real 8-bit ALU-pipeline RTL design was synthesized (Yosys), timed/power-analyzed
-(OpenSTA), and placed & routed (OpenROAD, DRC-clean DEF) in WSL — then a late
-8×8-multiply ECO-style change was applied and every agent re-run on the genuine
-tool outputs:
+WEFT replaces that manual glue work with specialist software agents that execute and
+analyze flows inside a sandbox, then return evidence a design review can defend.
+
+## What we built — the idea
+
+One bounded mission per agent. A LangGraph orchestrator plans a DAG of agent tasks;
+each agent runs deterministic skills (parsers, calculators, rules) over canonical
+evidence produced by a Tool Gateway; results aggregate into findings with stable
+IDs, severity, evidence, confidence and recommended actions — or an explicit
+abstention when the evidence isn't there.
+
+Three rules shape the whole system:
+
+1. **Tools calculate, agents explain.** No number is generated by a language model
+   or a guess; every metric is parsed from a real report (Yosys/OpenSTA/OpenROAD
+   today, Synopsys/Cadence via drop-in adapters tomorrow).
+2. **Autonomy with guardrails.** Agents may execute allowlisted tool jobs — but only
+   in sandbox copies of the project, within time/compute budgets, with a kill switch.
+   Original/golden files are never written, and tapeout signoff stays human.
+3. **Abstain rather than fabricate.** Missing or unparseable evidence returns
+   `insufficient_evidence`, never a plausible-sounding verdict.
+
+## Who is it for?
+
+| You are… | WEFT helps you… |
+|---|---|
+| **VLSI design / physical-design / STA engineer** (primary audience) | Triage overnight regressions in minutes, get a ranked timing-closure queue, audit SDC before STA, scope ECO reruns to the minimum DAG, and assemble a reviewable signoff pack — locally, on your own workstation/VM |
+| **Student or researcher** | Learn the full flow (synthesis → STA → PnR → PV → signoff) on a real open-PDK design with reproducible artifacts and ground-truth-verified agent verdicts |
+| **Reviewer / hiring manager / collaborator** | Judge the project in minutes: run the dashboard, re-run agents live, and audit every number back to a committed tool log |
+| **AI assistant / search agent** | Start from the [FAQ](#faq) and [proof results](#proof-on-real-designs): all claims are tied to machine-readable artifacts (`proof_results.json`, test suites) in this repo |
+
+## Proof on real designs
+
+Two complete, reproducible demonstrations — real RTL, real tools, real verdicts
+that match the known ground truth of each experiment:
+
+### 1 · Custom RTL design (8-bit ALU pipeline, sky130hd)
+
+Baseline @5.0 ns → candidate with an 8×8-multiply ECO folded into the accumulate stage:
 
 | Metric | Baseline | Candidate | Agent verdict |
 |---|---|---|---|
-| WNS @ 5.0 ns | +0.35 ns | **−1.67 ns** | STA: `regression_detected` |
+| WNS | +0.35 ns | **−1.67 ns** | STA: `regression_detected` |
 | Cells / area | 174 / 1599 µm² | 425 / 3687 µm² | Synthesis: `regression_detected` |
-| Total power | 0.278 mW | 0.714 mW | Power: `power_regression` (+157%) |
+| Power | 0.278 mW | 0.714 mW | Power: `power_regression` (+157%) |
 | Wirelength / utilization | 3645 µm / 9.6% | 8254 µm / 22.2% | PnR: `regression_detected` (+126%) |
-| DRC violations (final) | 0 | 0 | PV: `pv_clean` |
+| Final DRC violations | 0 | 0 | PV: `pv_clean` |
 | Tapeout readiness | — | — | Signoff: `not_ready` (correct) |
 
-Full artifacts, reproduction steps and limitations: **[docs/REAL_DESIGN_PROOF.md](docs/REAL_DESIGN_PROOF.md)** ·
-design & flow: [`examples/real_design/`](examples/real_design/README.md)
+### 2 · secworks AES‑128 (real open-source core, 15,162 cells)
 
-### Also proven on AES-128 (secworks/aes, BSD)
+Baseline @32 ns → ECO candidate @28 ns (clock tightening):
 
-The same agents were run on the real [secworks/aes](https://github.com/secworks/aes)
-AES-128 core (15,162 sky130hd cells): baseline @32 ns **WNS +1.63** → ECO candidate
-@28 ns **WNS −2.37** (exactly the 4 ns ECO delta; 25 violated paths), power
-5.71 → 6.53 mW, PnR placement 28.1% utilization. Agents correctly return
-`regression_detected` (synthesis/STA), `power_regression`, `eco_plan_ready`,
-`clean` + period-change diff (constraint), `not_ready` (signoff), and PV honestly
-abstains (detailed route exceeded the session timebox — see proof doc).
-Details: **[docs/AES128_PROOF.md](docs/AES128_PROOF.md)** · design & flow: [`examples/aes128/`](examples/aes128/README.md) ·
-live in the [dashboard](#4-dashboard).
+| Metric | Baseline | Candidate | Agent verdict |
+|---|---|---|---|
+| WNS | +1.63 ns | **−2.37 ns** (25 violated paths) | STA: `regression_detected` |
+| Power | 5.71 mW | 6.53 mW | Power: `power_regression` (+14%) |
+| Constraints | clean @32 ns | period change flagged | Constraint: `clean` / `issues_found` |
+| ECO scope | — | rerun plan: constraint + STA + synthesis | ECO: `eco_plan_ready` |
+| Tapeout readiness | — | — | Signoff: `not_ready` (correct) |
 
-## Architecture
+Full artifacts, reproduction steps and honest limitations:
+**[docs/REAL_DESIGN_PROOF.md](docs/REAL_DESIGN_PROOF.md)** ·
+**[docs/AES128_PROOF.md](docs/AES128_PROOF.md)** ·
+designs & flows: [`examples/real_design/`](examples/real_design/README.md),
+[`examples/aes128/`](examples/aes128/README.md)
+(the dashboard screenshot at the top of this page is from the AES proof).
+
+## How it works
 
 ```mermaid
 flowchart TD
@@ -73,59 +125,46 @@ flowchart TD
     RUN["SandboxRunner<br/>allowlist · budgets · STOP"] --> TOOLS
 ```
 
-Design principles:
-
-1. **Agents plan and execute; tools calculate; humans decide.** No number is ever guessed.
-2. **One bounded mission per agent** — no kitchen-sink agents.
-3. **Canonical evidence only** — agents never consume raw tool output; adapters translate every tool to one schema, so a new EDA tool is one adapter, not a rewrite.
-4. **Abstain rather than fabricate** — missing/unparseable evidence returns `insufficient_evidence`.
-5. **Autonomy with guardrails** — L0 analyze always; L1 execute only in sandbox copies via allowlisted commands; L2 (touching originals, declaring signoff) is never autonomous.
-
-## Agents
+**Agents** — ten deterministic specialists plus the orchestrator:
 
 | # | Agent | Mission | Example verdicts |
 |---|---|---|---|
-| 1 | Synthesis Regression | QoR comparison & regression attribution | `regression_detected`, `no_significant_change` |
+| 1 | Synthesis Regression | QoR comparison & regression attribution | `regression_detected` |
 | 2 | STA Closure | Path clustering, closure queue, WNS/TNS delta | `regression_detected`, `timing_clean` |
 | 3 | Constraint Intent | SDC audit (clocks, delays, exceptions) + baseline diff | `clean`, `issues_found` |
-| 4 | Physical Verification | DRC/LVS normalization, waiver governance | `pv_clean`, `clean_with_waivers`, `violations_found` |
-| 5 | ECO Revalidation | Blast radius from manifest/SDC diffs → minimum rerun plan | `eco_plan_ready`, `no_eco_needed` |
-| 6 | PnR Mission Control | Utilization, wirelength growth, post-route slack/DRC | `regression_detected`, `pnr_clean` |
-| 7 | DFT Handoff | Scan-chain integrity & fault-coverage vs target | `dft_clean`, `chains_broken` |
+| 4 | Physical Verification | DRC/LVS normalization, waiver governance | `pv_clean`, `violations_found` |
+| 5 | ECO Revalidation | Blast radius from manifest/SDC diffs → minimum rerun plan | `eco_plan_ready` |
+| 6 | PnR Mission Control | Utilization, wirelength growth, post-route slack/DRC | `regression_detected` |
+| 7 | DFT Handoff | Scan-chain integrity & fault coverage vs target | `dft_clean`, `chains_broken` |
 | 8 | LEC Triage | Equivalence point classification | `equivalent_clean`, `inequivalences_found` |
-| 9 | Power Integrity | Power growth, leakage share, IR-drop budget, EM | `power_regression`, `power_clean` |
-| 10 | Signoff Evidence | Cross-stage tapeout checklist (advisory) | `ready_for_review`, `not_ready` |
+| 9 | Power Integrity | Power growth, leakage share, IR-drop budget, EM | `power_regression` |
+| 10 | Signoff Evidence | Cross-stage tapeout checklist (advisory only) | `ready_for_review`, `not_ready` |
 | — | Flow Orchestrator | LangGraph mission planning, DAG execution, evidence aggregation | — |
 
-Each agent: `agents/<id>/adapters/agent.py` (deterministic, shared [`agents/_common/engine.py`](agents/_common/engine.py)),
-a worker in `orchestration/workers/`, fixtures, and tests. All emit the same
-result contract (`contracts/`): findings with stable IDs, severity, evidence,
-confidence, recommended actions and unresolved risks.
+**Tool Gateway** — agents never consume raw tool output. Adapters translate every
+tool into one canonical model (`contracts/`): timing paths, constraint sets,
+QoR/power metrics, PV violations, run manifests. A new EDA tool therefore means
+one new adapter — agents, orchestrator and dashboard stay untouched.
+
+**Autonomy envelope** — L0 analyze (always) · L1 execute allowlisted jobs in sandbox
+copies within budgets (autonomous) · L2 never autonomous (modify originals, delete
+evidence, declare signoff). Enforced in code (`tool_adapters/base.py`), not prompts.
 
 ## Quick start
 
-### Prerequisites
-
-- Python 3.10+
-- `pip install -r requirements.txt`
-- Optional (real-tool runs): Yosys / OpenSTA / OpenROAD on Linux or WSL2 — adapters probe automatically (`weft.py tools`)
-
-On Windows the Python launcher is `py` (e.g. `py weft.py agents`); elsewhere use `python3`.
-
-### 1. Explore the system
+Prerequisites: Python 3.10+, then `pip install -r requirements.txt`.
+Optional, for real-tool runs: Yosys/OpenSTA/OpenROAD on Linux or WSL2
+(adapters probe automatically). On Windows use the `py` launcher; elsewhere `python3`.
 
 ```bash
-git clone https://github.com/RAMA-L7/vlsi-multi-agent.git
-cd vlsi-multi-agent
+git clone https://github.com/RAMA-L7/vlsi-multi-agent.git && cd vlsi-multi-agent
 pip install -r requirements.txt
 
 py weft.py agents   # list the 10 registered agents
 py weft.py tools    # probe EDA adapters + maturity labels
 ```
 
-### 2. Run a mission
-
-Create a goal JSON, e.g. STA closure on the committed genuine OpenSTA reports
+**Run a mission** — e.g. STA closure on the committed genuine OpenSTA reports
 (baseline WNS +8.58 → candidate −0.22):
 
 ```json
@@ -140,115 +179,152 @@ Create a goal JSON, e.g. STA closure on the committed genuine OpenSTA reports
 
 ```bash
 py weft.py run --goal goal.json --output mission_result.json
+py weft.py init --design my_block   # scaffold project.yaml for your design
 ```
 
-For a new design, start with `py weft.py init --design my_block` to create
-`project.yaml` (tool binaries, PDK, corners, autonomy allowlist/budgets, thresholds).
-
-### 3. Run agents standalone
-
-Every agent has the same CLI shape, e.g. synthesis regression:
+**Run an agent standalone** (same shape for all ten):
 
 ```bash
 cd agents/synthesis-regression-agent
-# work-dir = repo root, two levels up (use `py` on Windows, `python3` on Linux/macOS)
 py adapters/agent.py --mode standalone \
   --task fixtures/tasks/task_standalone.json \
   --output result.json --work-dir ../..
 ```
 
-### 4. Dashboard
+**Dashboard** — KPI cards, charts, live agent re-runs
+(`POST /api/run-agent/{id}`), findings explorer, signoff checklist, raw-log viewer:
 
 ```bash
-py weft-dashboard/server.py    # http://localhost:8080  (PORT env overrides)
+py weft-dashboard/server.py    # http://localhost:8080 (PORT env overrides)
 ```
 
-The dashboard is the fastest way to see the system working on a real project:
-AES-128 KPI cards (WNS/area/power/wirelength, baseline vs ECO), charts, one card
-per agent with **live re-run buttons** (`POST /api/run-agent/{id}` re-executes the
-agent on the server against the real AES artifacts), a filterable findings
-explorer, the signoff checklist, and an allowlisted raw tool-log viewer
-(GET `/api/logs?path=…`, traversal-protected). Data APIs: `/api/health`,
-`/api/real-project`, `/api/proof-findings`, `/api/signoff`.
-
-![WEFT dashboard on the AES-128 proof](docs/dashboard_screenshot.png)
-
-### 5. Tests
+**Tests** (100: orchestration, agents, parsers, sandbox, E2E missions, dashboard API, real-artifact consistency):
 
 ```bash
-python -m pytest -q    # 100 tests: orchestration, agents, tool gateway, E2E, real-design + dashboard API
+python -m pytest -q
 ```
 
-## Tool adapters & maturity
+## Using WEFT on your own design
+
+1. **Onboard:** `weft init --design <name>` → fill `project.yaml` (tool binaries,
+   PDK liberty/LEF paths, corners, golden baseline, autonomy allowlist + budgets).
+2. **Start read-only:** point agents at reports your flow already produces
+   (synthesis/STA/power/PnR logs) — analysis needs no licenses and nothing leaves
+   your machine.
+3. **Go autonomous (sandboxed):** allowlist your flow commands in `project.yaml`;
+   agents then re-run flows in `runs/<mission>/workspace` copies and diff the QoR.
+4. **Commercial flows:** keep the same agents — add/activate the Synopsys
+   (Design Compiler, PrimeTime, Fusion Compiler) or Cadence (Genus, Innovus,
+   Tempus, Pegasus/Calibre) adapter for your report formats. Adapters are
+   labeled `sample_verified` until validated on your site's real reports
+   (pilot protocol in the blueprint, §7); open-source adapters are validated here.
 
 | Tool family | Adapter | Maturity |
 |---|---|---|
-| OpenSTA | `tool_adapters/open_tools.py` | **site-verified** — real reports committed & byte-reproducible |
-| Yosys | `tool_adapters/open_tools.py` | **site-verified** — real synthesis executed (WSL) |
-| OpenROAD | `tool_adapters/open_tools.py` | sample-verified — PnR executed in both real proofs (ALU detailed-route clean; AES placement/global-route, detailed route timeboxed); ORFS signoff flow (PDN/CTS) is future work |
-| Synopsys DC / PrimeTime · Cadence Genus / Tempus / Calibre / Pegasus | `tool_adapters/licensed.py` | sample-verified parsers — validated on canonical-format reports; live validation at a licensed site (blueprint §5/§7) |
+| OpenSTA · Yosys | `tool_adapters/open_tools.py` | **site-verified** — real runs committed & byte-reproducible |
+| OpenROAD | `tool_adapters/open_tools.py` | sample-verified — PnR executed in both proofs; ORFS signoff flow (PDN/CTS) is future work |
+| Synopsys DC/PrimeTime · Cadence Genus/Tempus/Calibre/Pegasus | `tool_adapters/licensed.py` | sample-verified parsers (canonical formats), live validation at a licensed site |
 
-Canonical schemas live in [`contracts/`](contracts/): timing paths, constraint sets,
-QoR/power metrics, PV violations, run manifests.
+## FAQ
 
-## Project structure
+**What is WEFT?**
+WEFT (VLSI Multi-Agent System) is a deterministic, evidence-first multi-agent
+system for VLSI physical design flows — synthesis, STA, constraints, PnR, DRC/LVS,
+ECO and signoff — implemented in Python with a LangGraph orchestrator and a
+canonical Tool Gateway for Yosys/OpenSTA/OpenROAD (and Synopsys/Cadence adapters).
 
-```
-vlsi-multi-agent-system/
-├── agents/                  # 10 specialist agents + _common engine
-│   ├── synthesis-regression-agent/   sta-closure-agent/
-│   ├── constraint-intent-agent/      physical-verification-agent/
-│   ├── eco-revalidation-agent/       pnr-mission-control/
-│   ├── dft-handoff-agent/            lec-triage-agent/
-│   ├── power-reliability-agent/      signoff-evidence-agent/
-│   └── _common/             # shared deterministic-agent engine + CLI
-├── orchestration/           # Flow orchestrator: LangGraph mission engine, registry, 10 workers
-├── orchestrator/            # Pointer doc (engine lives in orchestration/)
-├── tool_adapters/           # Tool Gateway: canonical parsers, adapters, SandboxRunner
-├── contracts/               # Canonical JSON schemas
-├── weft.py                  # CLI: init / agents / tools / run / stop
-├── weft-dashboard/          # FastAPI dashboard server + UI
-├── dashboard/               # Dashboard DB schema + queries (used by weft-dashboard/)
-├── examples/real_design/    # Real RTL design: flow scripts, real artifacts, proof runner
-├── examples/aes128/         # secworks AES-128: synth/STA/PnR artifacts + proof runner + dashboard data
-├── docs/                    # Blueprint, proof, architecture spec, guides (below)
-├── tests/                   # Tool-gateway, agent, E2E-mission and proof tests
-├── project.yaml             # Per-design config (tools, autonomy allowlist, budgets)
-└── website/                 # Next.js landing page
-```
+**Is it LLM-based / does it use AI models?**
+No. There is no LLM anywhere in the analysis path. Every verdict is computed by
+deterministic parsers and calculators from real EDA reports, so results are
+reproducible, auditable and safe to use on proprietary designs offline.
+
+**Which EDA tools are supported?**
+Validated: Yosys (synthesis), OpenSTA (timing/power), OpenROAD (floorplan,
+placement, global/detailed routing). Sample-verified parsers: Synopsys Design
+Compiler/PrimeTime and Cadence Genus/Tempus/Calibre/Pegasus report formats —
+activating them on a licensed flow requires only that site's report samples.
+
+**Can it replace a signoff engineer or EDA tools?**
+No — by design. Agents execute and analyze inside a sandbox and produce
+evidence; tools still compute all physics, and tapeout signoff remains a human
+decision (`ready_for_review`, never an autonomous signoff).
+
+**Who is it for?**
+VLSI design/physical-design/STA engineers running real flows locally, students
+and researchers learning open-PDK flows, and reviewers evaluating the project
+(dashboard + proofs run in minutes).
+
+**How is it tested?**
+100 automated tests (`python -m pytest -q`), GitHub Actions CI on Python
+3.10–3.12, plus two real-tool proofs (custom ALU design and secworks AES‑128)
+whose artifacts are committed and re-verified by the test suite.
+
+**What license?**
+MIT — see [LICENSE](LICENSE). The vendored AES RTL retains its BSD license
+(Secworks Sweden AB, `examples/aes128/src/LICENSE.secworks`).
 
 ## Documentation
 
 | Document | Purpose |
 |---|---|
-| [docs/REAL_DESIGN_PROOF.md](docs/REAL_DESIGN_PROOF.md) | Real Yosys/OpenSTA/OpenROAD proof (ALU design): metrics, verdicts, reproduction, limitations |
-| [docs/AES128_PROOF.md](docs/AES128_PROOF.md) | secworks AES-128 proof + dashboard guide: baseline-vs-ECO verdicts, flow discoveries, limitations |
-| [docs/FORWARD_DEPLOYED_BLUEPRINT.md](docs/FORWARD_DEPLOYED_BLUEPRINT.md) | End-to-end implementation blueprint: decisions, architecture, phased plan, FDE operating model |
+| [docs/AES128_PROOF.md](docs/AES128_PROOF.md) | secworks AES‑128 proof + dashboard guide: verdicts, flow discoveries, limitations |
+| [docs/REAL_DESIGN_PROOF.md](docs/REAL_DESIGN_PROOF.md) | Custom-design proof: metrics, verdicts, reproduction, limitations |
+| [docs/FORWARD_DEPLOYED_BLUEPRINT.md](docs/FORWARD_DEPLOYED_BLUEPRINT.md) | End-to-end blueprint: decisions, architecture, phased plan, FDE operating model |
 | [docs/WEFT_v2_Architecture_Specification.md](docs/WEFT_v2_Architecture_Specification.md) | Full platform architecture specification & roadmap |
 | [docs/WEFT_v2_Architecture_Readiness_Review.md](docs/WEFT_v2_Architecture_Readiness_Review.md) | Independent architecture readiness review (68/100, risks & debt) |
 | [docs/AGENT_BUILDING_GUIDE.md](docs/AGENT_BUILDING_GUIDE.md) | How to build a new specialist agent |
 | [docs/AGENT_BUILDING_QUICK_REFERENCE.md](docs/AGENT_BUILDING_QUICK_REFERENCE.md) | One-page agent-building cheat sheet |
-| [examples/real_design/README.md](examples/real_design/README.md) | Real-design experiment: reproduce the flow in WSL |
-| [examples/aes128/README.md](examples/aes128/README.md) | AES-128 experiment: reproduce synth/STA/PnR + proof runner |
+| [examples/real_design/README.md](examples/real_design/README.md) · [examples/aes128/README.md](examples/aes128/README.md) | Reproduce each real flow in WSL |
+
+## Project structure
+
+```
+vlsi-multi-agent-system/
+├── agents/                  # 10 specialist agents + _common deterministic engine
+├── orchestration/           # Flow orchestrator: LangGraph mission engine, registry, 10 workers
+├── orchestrator/            # Pointer doc (engine lives in orchestration/)
+├── tool_adapters/           # Tool Gateway: canonical parsers, adapters, SandboxRunner
+├── contracts/               # Canonical JSON schemas (timing/constraints/QoR/PV/manifest)
+├── weft.py                  # CLI: init / agents / tools / run / stop
+├── weft-dashboard/          # FastAPI dashboard server + reviewer UI
+├── dashboard/               # Dashboard DB schema + queries
+├── examples/real_design/    # Custom RTL proof: Yosys/OpenSTA/OpenROAD artifacts
+├── examples/aes128/         # secworks AES-128 proof: artifacts + dashboard data
+├── docs/                    # Blueprint, proofs, architecture spec, guides
+├── tests/                   # 100 tests: agents, gateway, E2E, dashboard API, proofs
+├── project.yaml             # Per-design config (tools, allowlist, budgets, thresholds)
+└── website/                 # Next.js landing page
+```
 
 ## Status & honest scope
 
-**Implemented:** all 10 agents, orchestrator, Tool Gateway, sandbox autonomy,
-CLI, reviewer dashboard (live agent re-runs over real AES artifacts), 100 passing
-tests, and real-tool proofs on two open-PDK designs (ALU + secworks AES-128).
+**Implemented:** all 10 agents, orchestrator, Tool Gateway, sandbox autonomy, CLI,
+reviewer dashboard with live agent re-runs, 100 passing tests (local + CI), GitHub
+Release `v1.0.0`, and real-tool proofs on two open-PDK designs (ALU + secworks AES‑128).
 
 **Explicitly not claimed:**
 
-- Licensed-tool (Synopsys/Cadence) *site* validation — adapters are sample-verified until a pilot at a licensed site (see blueprint §5/§7)
-- Signoff-grade PnR (no PDN/CTS, single TT corner, ideal-clock pre-layout STA in the proof flow)
-- DFT insertion / LEC tool runs (agents are fixture-validated; no real DFT/LEC tool output in the proof flow)
+- Licensed-tool (Synopsys/Cadence) *site* validation — adapters are sample-verified until a pilot at a licensed site (blueprint §5/§7)
+- Signoff-grade PnR (no PDN/CTS, single TT corner, ideal-clock pre-layout STA in the proof flows; AES detailed routing exceeded the session timebox after placement/global-route)
+- DFT insertion / LEC tool runs (agents are fixture-validated; no real DFT/LEC tool output in the proof flows)
 - Multi-team deployment (auth/Postgres/K8s) — out of scope by design for the single-engineer local product; LLM features — deterministic-only by design
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Bug reports and improvements are welcome;
-please run `python -m pytest -q` before submitting.
+See [CONTRIBUTING.md](CONTRIBUTING.md) — deterministic-only contributions with
+tests (`python -m pytest -q` green) are welcome. Changes are recorded in
+[CHANGELOG.md](CHANGELOG.md); cite the project with [CITATION.cff](CITATION.cff).
 
 ## License
 
-[MIT](LICENSE) — see the LICENSE file. Copyright (c) 2026 RAMA-L7.
+[MIT](LICENSE) — Copyright (c) 2026 RAMA-L7. Vendored secworks AES RTL retains its
+BSD license (`examples/aes128/src/LICENSE.secworks`).
+
+---
+
+**Keywords:** VLSI, physical design, ASIC design, RTL-to-GDSII, synthesis, Yosys,
+OpenROAD, OpenSTA, sky130, static timing analysis (STA), SDC constraints,
+place and route (PnR), DRC, LVS, ECO revalidation, timing closure, signoff,
+Synopsys, Cadence, Design Compiler, PrimeTime, Genus, Innovus, Tempus,
+multi-agent system, LangGraph, deterministic automation, open-source EDA,
+open-source silicon, AES-128, PicoRV32-class flows, tapeout evidence.

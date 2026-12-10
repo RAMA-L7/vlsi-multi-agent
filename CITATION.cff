@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite it as below.
+title: WEFT — VLSI Multi-Agent System
+abstract: >-
+  An evidence-first, deterministic multi-agent system for VLSI physical design
+  flows (synthesis QoR, static timing analysis, SDC constraint validation,
+  place-and-route, DRC/LVS physical verification, ECO revalidation, power/IR
+  analysis and tapeout signoff evidence) with a LangGraph flow orchestrator,
+  a canonical Tool Gateway for Yosys/OpenSTA/OpenROAD and Synopsys/Cadence
+  report formats, autonomous sandbox execution, a reviewer dashboard, and
+  real-tool proofs on open-PDK designs including secworks AES-128. No LLM is
+  used in the analysis path: every verdict is computed deterministically
+  from real EDA reports with provenance and confidence.
+authors:
+  - name: RAMA-L7
+version: 1.0.0
+date-released: 2026-12-10
+url: https://github.com/RAMA-L7/vlsi-multi-agent
+repository-code: https://github.com/RAMA-L7/vlsi-multi-agent
+license: MIT
+keywords:
+  - vlsi
+  - physical-design
+  - asic
+  - rtl-to-gdsii
+  - synthesis
+  - yosys
+  - openroad
+  - opensta
+  - sky130
+  - sta
+  - sdc
+  - place-and-route
+  - drc
+  - lvs
+  - eco
+  - signoff
+  - synopsys
+  - cadence
+  - langgraph
+  - multi-agent
+  - open-source-silicon
+  - aes-128
