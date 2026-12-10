@@ -87,6 +87,50 @@ Three rules shape the whole system:
 | **Reviewer / hiring manager / collaborator** | Judge the project in minutes: run the dashboard, re-run agents live, and audit every number back to a committed tool log |
 | **AI assistant / search agent** | Start from the [FAQ](#faq) and [proof results](#proof-on-real-designs): all claims are tied to machine-readable artifacts (`proof_results.json`, test suites) in this repo |
 
+## Where exactly you use it in a real design — and why
+
+Think of a chip design as a journey: **RTL → Synthesis → Timing (STA) → Place & Route → Physical checks → Tapeout.**
+WEFT plugs into that journey at every stage. You do not use it everywhere at once —
+you call the right agent at the right moment, exactly when its answer saves you time:
+
+| Stage in your real design flow | Exactly when you call WEFT | Agent | The problem it solves (why you need it) |
+|---|---|---|---|
+| After an overnight synthesis run | Every morning, before you plan your day | **Synthesis Regression** | Yesterday's change quietly made timing/area/power worse. Instead of diffing reports by eye for hours, you get *what got worse, by how much, and which input change most likely caused it* — in minutes |
+| Before spending hours on STA | Right after writing/editing your constraints (SDC) file | **Constraint Intent** | One wrong clock or missing false‑path makes all STA results silently wrong. Catch it *before* STA, when fixing it costs one line — not after tapeout week |
+| When STA shows timing failures | Whenever WNS goes negative | **STA Closure** | Thousands of failing paths with no priority. WEFT groups them into clusters and tells you *fix this cluster first* — the one change that closes the most violations |
+| After place & route | After every PnR run | **PnR Mission Control** | Utilization/actionable congestion and wirelength growth are easy to miss in logs. WEFT flags them automatically against your last good run |
+| Before tapeout signoff | In the final days before tapeout | **Physical Verification** | DRC/LVS results scattered across tools, waivers lost in email. WEFT presents one clean list — and refuses to call it “clean” without a valid waiver (reason + owner + expiry) for every waived violation |
+| A late change arrives (ECO) | Any time RTL/SDC/library changes late | **ECO Revalidation** | The blind choice is re‑run *everything* (days) or guess (risky). WEFT computes the blast radius and gives you the **minimum** set of reruns — no more, no less |
+| Power / reliability reviews | At power signoff checks | **Power Integrity** | Power growth, leakage dominance, IR‑drop over budget and EM violations flagged from the report you already have — before they become silicon failures |
+| Tapeout review meeting | The day of the review | **Signoff Evidence** | Instead of five tools and three folders, the reviewer sees **one checklist**: every stage, pass/fail, backed by artifact hashes. And it will honestly say *not ready* if any stage failed |
+
+**In one sentence:** use WEFT wherever a human today manually compares two tool
+reports, hunts through thousands of paths, or assembles evidence by hand —
+that manual glue work is exactly what the agents replace.
+
+## How anyone can use it — 5 easy steps
+
+You do **not** need to write code, buy an AI service, or connect to the internet
+for the analysis. You need Python 3.10+, and (optionally) your existing EDA tools.
+
+1. **Copy the project and install** — `git clone …` then `pip install -r requirements.txt`
+2. **Describe your design in one file** — run `py weft.py init --design <name>` and fill in
+   `project.yaml`: tool names, PDK/library paths, and your golden (last good) run folder
+3. **Give it your reports — or let it run the tools for you**
+   - *Simplest (works today, even with commercial tools):* point the agents at reports
+     your flow already produced (timing/area/power/PnR logs). Analysis is read‑only.
+   - *Autonomous:* allowlist your flow commands in `project.yaml`; agents re‑run them
+     safely in a sandbox copy and compare against your golden run. Your original files
+     are never touched.
+4. **Press run** — CLI (`py weft.py run --goal goal.json`) or the dashboard
+   (`py weft-dashboard/server.py` → http://localhost:8080, hit **Run** on any agent card)
+5. **Read the verdict** — `clean` / `regression_detected` / `not_ready` with findings,
+   evidence and next actions. If you see `insufficient_evidence`, the agent names the
+   exact missing file — add it and run again. That honesty is a feature, not a failure.
+
+That's it: **your reports + one config file in, a defensible verdict out** —
+for a student design, a startup tapeout, or a production block.
+
 ## Proof on real designs
 
 Two complete, reproducible demonstrations — real RTL, real tools, real verdicts

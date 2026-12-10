@@ -1,6 +1,7 @@
 import { Header } from "@/sections/Header";
 import { Hero } from "@/sections/Hero";
 import { Proof } from "@/sections/Proof";
+import { WhereUse } from "@/sections/WhereUse";
 import { Agents } from "@/sections/Agents";
 import { Architecture } from "@/sections/Architecture";
 import { Faq } from "@/sections/Faq";
@@ -39,6 +40,7 @@ export default function Home() {
       <main>
         <Hero />
         <Proof />
+        <WhereUse />
         <Agents />
         <Architecture />
 

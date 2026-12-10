@@ -1,6 +1,7 @@
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 const links = [
+  { label: "Where", href: "#where" },
   { label: "Proof", href: "#proof" },
   { label: "Agents", href: "#agents" },
   { label: "Architecture", href: "#architecture" },
