@@ -138,9 +138,10 @@ Every agent has the same CLI shape, e.g. synthesis regression:
 
 ```bash
 cd agents/synthesis-regression-agent
-python adapters/agent.py --mode standalone \
+# work-dir = repo root, two levels up (use `py` on Windows, `python3` on Linux/macOS)
+py adapters/agent.py --mode standalone \
   --task fixtures/tasks/task_standalone.json \
-  --output result.json --work-dir ../../..
+  --output result.json --work-dir ../..
 ```
 
 ### 4. Dashboard
@@ -179,10 +180,12 @@ vlsi-multi-agent-system/
 │   ├── power-reliability-agent/      signoff-evidence-agent/
 │   └── _common/             # shared deterministic-agent engine + CLI
 ├── orchestration/           # Flow orchestrator: LangGraph mission engine, registry, 10 workers
+├── orchestrator/            # Pointer doc (engine lives in orchestration/)
 ├── tool_adapters/           # Tool Gateway: canonical parsers, adapters, SandboxRunner
 ├── contracts/               # Canonical JSON schemas
 ├── weft.py                  # CLI: init / agents / tools / run / stop
-├── weft-dashboard/          # FastAPI dashboard server + UI (dashboard/ = DB layer)
+├── weft-dashboard/          # FastAPI dashboard server + UI
+├── dashboard/               # Dashboard DB schema + queries (used by weft-dashboard/)
 ├── examples/real_design/    # Real RTL design: flow scripts, real artifacts, proof runner
 ├── docs/                    # Blueprint, proof, architecture spec, guides (below)
 ├── tests/                   # Tool-gateway, agent, E2E-mission and proof tests

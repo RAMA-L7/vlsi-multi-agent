@@ -5,9 +5,10 @@ Validation status in this environment (WSL/Linux), stated precisely:
   * Yosys 0.33 — synthesis executed for real (mapped netlist produced).
   * OpenSTA 2.2.0 — executed for real; committed fixtures are its genuine
     output and are reproducible via agents/sta-closure-agent/fixtures/generate_opensta_reports.sh.
-  * OpenROAD — binary present in WSL, but no full ORFS PnR flow was run in
-    this sprint; its adapter is therefore only *sample_verified* (parser
-    validated on canonical-format logs), NOT site_verified.
+  * OpenROAD — floorplan/placement/detailed-route executed for real in the
+    real-design proof (examples/real_design, DRC-clean DEF), but no full
+    ORFS signoff flow (PDN/CTS) was run; the adapter therefore remains
+    *sample_verified* (parser validated on real logs), NOT site_verified.
 
 Each adapter is thin by design: probe() locates the binary, parse() delegates
 to canonical.py, run() goes through the SandboxRunner allowlist.

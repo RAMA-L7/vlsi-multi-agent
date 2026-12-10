@@ -12,8 +12,8 @@ from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 import uvicorn
 
-# Add project paths
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+# Add project paths (repo root = parent of weft-dashboard/; folder-name independent)
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 _DB_DIR = Path(__file__).resolve().parent / "data"
 _DB_DIR.mkdir(parents=True, exist_ok=True)
 _DB_PATH = str(_DB_DIR / "dashboard.db")
@@ -141,7 +141,7 @@ def get_global_stats():
 @app.get("/api/trajectories")
 def get_trajectories_list():
     """List all saved trajectories."""
-    traj_dir = PROJECT_ROOT / "vlsi-multi-agent-system" / "agents" / "synthesis-regression-agent" / "trajectories"
+    traj_dir = PROJECT_ROOT / "agents" / "synthesis-regression-agent" / "trajectories"
     trajectories = []
     if traj_dir.exists():
         # Add trajectories module to path
@@ -175,13 +175,13 @@ def get_trajectories_list():
 
 # ── Run Agent ────────────────────────────────────────────────────────────────
 
-AGENT_SCRIPT = PROJECT_ROOT / "vlsi-multi-agent-system" / "agents" / "synthesis-regression-agent" / "adapters" / "agent.py"
+AGENT_SCRIPT = PROJECT_ROOT / "agents" / "synthesis-regression-agent" / "adapters" / "agent.py"
 
 @app.post("/api/run")
 def run_agent():
     """Run the Synthesis Regression Agent on the default fixture task."""
     import subprocess, time, tempfile
-    task_path = str(PROJECT_ROOT / "vlsi-multi-agent-system" / "agents" / "synthesis-regression-agent" / "fixtures" / "tasks" / "task_standalone.json")
+    task_path = str(PROJECT_ROOT / "agents" / "synthesis-regression-agent" / "fixtures" / "tasks" / "task_standalone.json")
     output_fd, output_path = tempfile.mkstemp(suffix=".json", prefix="weft_run_")
     os.close(output_fd)
     start = time.time()

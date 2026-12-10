@@ -11,7 +11,11 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - CI portability: fixture/test paths are now repo-root-relative (no longer
   assume the checkout folder is named `vlsi-multi-agent-system`); committed
   `*.log` fixtures/proof artifacts are no longer excluded by `.gitignore`
-  (log ignore scoped to the repo root).
+  (log ignore scoped to the repo root); hashed fixtures LF-normalized with
+  `.gitattributes` so manifest SHA-256 validation is checkout-independent.
+- Dashboard `PROJECT_ROOT` resolution no longer assumes the parent folder
+  name; trajectory/agent-script paths are repo-relative.
+- README synthesis standalone example corrected (`--work-dir ../..`).
 
 ## [1.0.0] - 2026-12-10
 
