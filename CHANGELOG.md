@@ -1,0 +1,39 @@
+# Changelog
+
+All notable changes to this project are documented here.
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
+versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-10
+
+First complete release of the VLSI Multi-Agent System (WEFT), built following
+[`docs/FORWARD_DEPLOYED_BLUEPRINT.md`](docs/FORWARD_DEPLOYED_BLUEPRINT.md).
+
+### Added
+
+- **10 deterministic specialist agents** + LangGraph flow orchestrator:
+  Synthesis Regression, STA Closure, Constraint Intent, Physical Verification,
+  ECO Revalidation, PnR Mission Control, DFT Handoff, LEC Triage,
+  Power Integrity, Signoff Evidence.
+- **Tool Gateway** (`tool_adapters/`): canonical parsers (timing, SDC, area,
+  power, DRC/LVS, PnR, scan, LEC, IR/EM), canonical schemas (`contracts/`),
+  Yosys/OpenROAD/OpenSTA adapters, Synopsys/Cadence sample-verified adapters.
+- **Autonomous SandboxRunner**: allowlisted commands only, execution in
+  `runs/<mission>/workspace` copies, budgets/timeouts, STOP kill-switch,
+  stdout/stderr evidence capture.
+- **`weft.py` CLI** (`init` / `agents` / `tools` / `run` / `stop`), `project.yaml`
+  per-design configuration, FastAPI dashboard (`weft-dashboard/`).
+- **Real-design proof** (`examples/real_design/`, `docs/REAL_DESIGN_PROOF.md`):
+  Yosys → OpenSTA → OpenROAD flow on an open-PDK RTL design with all agents
+  evaluated on genuine tool artifacts (regression correctly detected end-to-end).
+- 90 automated tests: orchestration, synthesis agent, all specialist agents,
+  Tool Gateway parsers, sandbox guardrails, E2E missions, real-artifact consistency.
+- CI workflow (`.github/workflows/ci.yml`), `pyproject.toml`, MIT `LICENSE`.
+
+### Notes
+
+- Licensed-tool adapters are `sample_verified` (no live licensed validation);
+  see the blueprint §5/§7 for the site-pilot validation protocol.
+- Deterministic-only by design: no LLM anywhere in the analysis path.
