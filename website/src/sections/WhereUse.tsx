@@ -16,7 +16,7 @@ const stages: Stage[] = [
     stage: "Before STA",
     when: "Right after you edit your SDC constraints",
     agent: "Constraint Intent",
-    why: "One wrong clock or missing false-path silently invalidates all STA. Catch it now, when fixing it costs one line — not in tapeout week.",
+    why: "One wrong clock period, a missing input delay, or an exception pointing at a clock that doesn’t exist silently invalidates all STA. Catch it now, when fixing it costs one line — not in tapeout week.",
   },
   {
     stage: "Timing closure",
@@ -34,7 +34,7 @@ const stages: Stage[] = [
     stage: "Physical checks",
     when: "In the final days before tapeout",
     agent: "Physical Verification",
-    why: "DRC/LVS results scattered across tools and waivers lost in email. One clean list — and no violation is ever called “waived” without a reason, owner and expiry.",
+    why: "DRC/LVS results scattered across tools and waivers lost in email. One clean list — and no violation is ever called “waived” without a reason and an owner (expired waivers are rejected).",
   },
   {
     stage: "A late change arrives",
@@ -52,7 +52,7 @@ const stages: Stage[] = [
     stage: "Tapeout review",
     when: "The day of the signoff meeting",
     agent: "Signoff Evidence",
-    why: "One checklist instead of five tools and three folders: every stage pass/fail with artifact hashes — and an honest “not ready” if anything failed.",
+    why: "One checklist instead of five tools and three folders: every stage pass/fail linked to its evidence bundle — and an honest “not ready” if anything failed or is missing.",
   },
 ];
 
