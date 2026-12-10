@@ -5,15 +5,17 @@
   "design_id": "block_A",
   "baseline_revision": {
     "version": "v5.2",
-    "manifest_path": "vlsi-multi-agent-system/agents/synthesis-regression-agent/fixtures/baseline/manifest.json"
+    "manifest_path": "agents/synthesis-regression-agent/fixtures/baseline/manifest.json"
   },
   "candidate_revision": {
     "version": "v5.3",
-    "manifest_path": "vlsi-multi-agent-system/agents/synthesis-regression-agent/fixtures/candidate/manifest.json"
+    "manifest_path": "agents/synthesis-regression-agent/fixtures/candidate/manifest.json"
   },
   "requested_outcome": "investigation",
   "work_dir": ".",
-  "permissions": ["read"],
+  "permissions": [
+    "read"
+  ],
   "resource_budget": {
     "runtime_seconds": 300,
     "licenses": 0,

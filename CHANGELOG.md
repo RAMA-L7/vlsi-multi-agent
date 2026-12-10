@@ -6,6 +6,13 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- CI portability: fixture/test paths are now repo-root-relative (no longer
+  assume the checkout folder is named `vlsi-multi-agent-system`); committed
+  `*.log` fixtures/proof artifacts are no longer excluded by `.gitignore`
+  (log ignore scoped to the repo root).
+
 ## [1.0.0] - 2026-12-10
 
 First complete release of the VLSI Multi-Agent System (WEFT), built following

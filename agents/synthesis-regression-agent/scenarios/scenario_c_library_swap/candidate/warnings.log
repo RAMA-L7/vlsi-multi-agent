@@ -1,0 +1,4 @@
+Warning: Inferred latch for signal 'data_valid' in module 'block_A' at line 142. (LATCH-1)
+Warning: Clock gating check on 'cpu_clk' at line 203. (CKL-101)
+Warning: Operating conditions changed to slow corner. (LIB-301)
+Warning: Library cell timing degrades 15-25% at slow corner. (LIB-302)

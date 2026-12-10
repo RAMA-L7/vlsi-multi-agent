@@ -25,7 +25,7 @@ from orchestration.workers.sta_worker import STAWorker  # noqa: E402
 from orchestration.workers.synthesis_worker import SynthesisWorker  # noqa: E402
 
 AGENTS = ROOT / "agents"
-PARENT = ROOT.parent  # fixture manifest paths are relative to the folder above the repo
+PARENT = ROOT  # fixture manifest paths are repo-root-relative (folder-name independent)
 
 
 def verdict(result):
@@ -132,8 +132,8 @@ def test_pv_waivers():
 def test_eco_rerun_plan_from_synthesis_manifests():
     result = ECOWorker({
         "task_id": "eco-1",
-        "baseline_manifest": "vlsi-multi-agent-system/agents/synthesis-regression-agent/fixtures/baseline/manifest.json",
-        "candidate_manifest": "vlsi-multi-agent-system/agents/synthesis-regression-agent/fixtures/candidate/manifest.json",
+        "baseline_manifest": "agents/synthesis-regression-agent/fixtures/baseline/manifest.json",
+        "candidate_manifest": "agents/synthesis-regression-agent/fixtures/candidate/manifest.json",
     }, str(PARENT)).run()
     assert verdict(result) == "eco_plan_ready"
     workers = {t["worker_id"] for t in result["rerun_plan"]}
@@ -143,8 +143,8 @@ def test_eco_rerun_plan_from_synthesis_manifests():
 
     same = ECOWorker({
         "task_id": "eco-2",
-        "baseline_manifest": "vlsi-multi-agent-system/agents/synthesis-regression-agent/fixtures/baseline/manifest.json",
-        "candidate_manifest": "vlsi-multi-agent-system/agents/synthesis-regression-agent/fixtures/baseline/manifest.json",
+        "baseline_manifest": "agents/synthesis-regression-agent/fixtures/baseline/manifest.json",
+        "candidate_manifest": "agents/synthesis-regression-agent/fixtures/baseline/manifest.json",
     }, str(PARENT)).run()
     assert verdict(same) == "no_eco_needed"
     assert same["rerun_plan"] == []

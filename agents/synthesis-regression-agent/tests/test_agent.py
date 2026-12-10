@@ -36,7 +36,7 @@ class TestManifestPreflight(unittest.TestCase):
 
     def setUp(self):
         """Set up test paths."""
-        self.work_dir = str(FIXTURES_DIR.parent.parent.parent.parent.resolve())
+        self.work_dir = str(FIXTURES_DIR.parent.parent.parent.resolve())
         self.baseline_manifest = str(FIXTURES_DIR / "baseline" / "manifest.json")
         self.candidate_manifest = str(FIXTURES_DIR / "candidate" / "manifest.json")
 
@@ -134,7 +134,7 @@ class TestAgentPipeline(unittest.TestCase):
         self.task_path = str(FIXTURES_DIR / "tasks" / "task_standalone.json")
         with open(self.task_path, "r") as f:
             self.task = json.load(f)
-        self.work_dir = str(FIXTURES_DIR.parent.parent.parent.parent.resolve())
+        self.work_dir = str(FIXTURES_DIR.parent.parent.parent.resolve())
 
     def test_agent_completes_successfully(self):
         """Test the agent processes a valid task."""
@@ -170,7 +170,7 @@ class TestSafetyBoundaries(unittest.TestCase):
     """Test that safety boundaries are honored."""
 
     def setUp(self):
-        self.work_dir = str(FIXTURES_DIR.parent.parent.parent.parent.resolve())
+        self.work_dir = str(FIXTURES_DIR.parent.parent.parent.resolve())
 
     def test_agent_does_not_modify_files(self):
         """Test the agent is read-only (no file modification)."""

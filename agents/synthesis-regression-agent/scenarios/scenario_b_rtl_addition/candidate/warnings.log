@@ -1,0 +1,5 @@
+Warning: Inferred latch for signal 'data_valid' in module 'block_A' at line 142. (LATCH-1)
+Warning: Clock gating check on 'cpu_clk' at line 203. (CKL-101)
+Warning: 500 new cells added during RTL elaboration. (AREA-201)
+Information: New pipeline stage inserted with 500 cells.
+Information: Area optimization completed. Total cell area: 127000.00

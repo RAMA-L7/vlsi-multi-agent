@@ -12,24 +12,24 @@
   },
   "artifacts": {
     "sdc": {
-      "path": "vlsi-multi-agent-system/agents/synthesis-regression-agent/fixtures/baseline/block_A.sdc",
+      "path": "agents/synthesis-regression-agent/fixtures/baseline/block_A.sdc",
       "content_hash": "sha256:74592e0b00efa5f9f6a9de250f0fb5a495394e88151f25596054258858693074"
     },
     "rtl": {
       "paths": [
-        "vlsi-multi-agent-system/agents/synthesis-regression-agent/fixtures/baseline/block_A.v"
+        "agents/synthesis-regression-agent/fixtures/baseline/block_A.v"
       ],
       "content_hash": "sha256:897cde8840972dafd0a417a6c767ef2b3277c5898cdb86f465c8643dbeb06df4"
     },
     "library": {
-      "path": "vlsi-multi-agent-system/agents/synthesis-regression-agent/fixtures/baseline/typical.db",
+      "path": "agents/synthesis-regression-agent/fixtures/baseline/typical.db",
       "content_hash": "sha256:e27bc6271b7758dfa921758963eefe1b360a145e2179971fd8e68aec74b4f6ab"
     },
     "reports": {
-      "timing": "vlsi-multi-agent-system/agents/synthesis-regression-agent/fixtures/baseline/timing.rpt",
-      "area": "vlsi-multi-agent-system/agents/synthesis-regression-agent/fixtures/baseline/area.rpt",
-      "power": "vlsi-multi-agent-system/agents/synthesis-regression-agent/fixtures/baseline/power.rpt",
-      "warnings": "vlsi-multi-agent-system/agents/synthesis-regression-agent/fixtures/baseline/warnings.log"
+      "timing": "agents/synthesis-regression-agent/fixtures/baseline/timing.rpt",
+      "area": "agents/synthesis-regression-agent/fixtures/baseline/area.rpt",
+      "power": "agents/synthesis-regression-agent/fixtures/baseline/power.rpt",
+      "warnings": "agents/synthesis-regression-agent/fixtures/baseline/warnings.log"
     }
   },
   "options": {

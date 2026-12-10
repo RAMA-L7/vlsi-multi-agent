@@ -1,0 +1,4 @@
+Warning: Inferred latch for signal 'data_valid' in module 'block_A' at line 142. (LATCH-1)
+Warning: Clock gating DISABLED — all flops are freely clocking. (CKL-102)
+Warning: Power consumption exceeds target by 35%. (PWR-201)
+Warning: No clock gating cells inserted. (CKL-103)

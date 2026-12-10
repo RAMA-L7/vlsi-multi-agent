@@ -1,0 +1,11 @@
+Warning: Inferred latch for signal 'data_valid' in module 'block_A' at line 142. (LATCH-1)
+Warning: Clock gating check on 'cpu_clk' at line 203. Clock gating register is on both clock and data path. (CKL-101)
+Warning: Timing violation may not be fixable at CPU_CLK with current constraints. (TIM-201)
+Warning: Cannot find clock domain 'test_clk' — domain is undefined. (CLK-102)
+  Information: Using wire load model 'tsmc28_wl10' for hierarchical block 'block_A'.
+  Information: Performing architectural optimizations on data path.
+  Information: 42 registers were merged during clock gating optimization.
+Warning: Library cell 'CUSTOM_ADD' is a don't-use cell, removing from library for optimization. (LIB-101)
+Warning: SDC command 'set_clock_latency' is deprecated — use 'set_clock_latency -source' instead. (SDC-301)
+  Information: Area optimization completed. Total cell area: 124500.00
+Warning: Constraint 'CPU_CLK' has 3 paths that exceed recommended period. Consider relaxing constraint. (CNSTR-501)
