@@ -49,8 +49,9 @@ themselves — it is everything *between* tool runs:
   200 ps — which change caused it?”*
 - **Thousands of violating paths, no priority.** STA reports arrive as undifferentiated
   lists; fixing the right cluster first is tribal knowledge.
-- **Constraints are trusted blindly.** A missing false-path or wrong clock period is
-  discovered at STA — or at tapeout — never audited beforehand.
+- **Constraints are trusted blindly.** A wrong clock period, a missing input
+  delay, or an exception pointing at a clock that does not exist is discovered
+  at STA — or at tapeout — never audited beforehand.
 - **Late ECOs are guesswork.** After a late RTL/SDC/library change, either re-run
   everything (days) or guess the blast radius (risky).
 - **Tapeout evidence is scattered.** Verdicts live in five tools, three directories

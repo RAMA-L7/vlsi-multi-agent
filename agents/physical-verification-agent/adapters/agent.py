@@ -5,7 +5,7 @@ Normalizes DRC summaries (KLayout-style ERROR lines / Rule:...Count:...
 summaries, Calibre/Pegasus-style summaries via the same canonical parser)
 and LVS results (Netgen-style) into one violation list with waiver
 governance: a violation is only "waived" with a matching waiver carrying
-justification, owner and an unexpired date.
+justification and owner (an expired waiver date, if given, is rejected).
 
 Task keys: drc_report, lvs_report (at least one required),
 waivers: [{rule, justification, owner, expires(YYYY-MM-DD)}],
