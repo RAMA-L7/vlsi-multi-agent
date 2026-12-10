@@ -83,12 +83,13 @@ allowlisted raw-log viewer (`/api/logs?path=…`, traversal-protected).
   ~30.2 ns is dominated by two unbuffered gates — a known open-flow limitation,
   visible in the report for anyone to audit.
 - **PnR detailed route timebox:** floorplan + legalized placement + global
-  route completed (DEF written post-global-route). Detailed routing of the
-  15k-cell AES in an 850 µm die exceeded the session timebox mid-iteration
-  (log preserved in `runs_real/baseline/pnr.log`); hence PV abstains and the
-  PnR agent's DRC finding reflects mid-route iteration counts, not a final
-  signoff DRC. Dangling tie POWER nets (`one_`/`zero_`, DRT-0305) are deleted
-  in the Tcl flow before routing.
+  route completed (committed `pnr.def` is the placement-stage DEF with
+  0 routed nets). Detailed routing of the 15k-cell AES in an 850 µm die
+  exceeded the session timebox mid-iteration (log preserved in
+  `runs_real/baseline/pnr.log`); hence PV abstains and the PnR agent's DRC
+  finding reflects mid-route iteration counts, not a final signoff DRC.
+  Dangling tie POWER nets (`one_`/`zero_`, DRT-0305) are deleted in the Tcl
+  flow before routing.
 - Single TT corner (25 °C), ideal clocks pre-route, no PDN/CTS — a functional
   demo flow, not a signoff flow. DFT/LEC agents have no real tool output here
   (no scan insertion / equivalence run) and are excluded from this proof.

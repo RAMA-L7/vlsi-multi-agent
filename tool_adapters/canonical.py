@@ -393,9 +393,12 @@ def parse_pnr_log(text):
     drc_matches = re.findall(r"Number\s+of\s+violations\s*=\s*(\d+)", text)
     drc = float(drc_matches[-1]) if drc_matches else _first_float(
         r"DRC\s+violations?\s*[:=]?\s*(\d+)", text)
+    # Utilization: LAST match wins (detailed-placement final value, not the
+    # earlier global-placement estimate printed first in OpenROAD logs).
+    util_hits = re.findall(r"[Uu]tilization\s*[:=]?\s*([\d.]+)\s*%", text)
     return {
         "design_area": _first_float(r"Design\s+area\s*[:=]?\s*([\d.]+)", text),
-        "utilization_pct": _first_float(r"[Uu]tilization\s*[:=]?\s*([\d.]+)\s*%", text),
+        "utilization_pct": float(util_hits[-1]) if util_hits else None,
         "routed_wirelength": routed,
         "worst_slack": _first_float(r"worst\s+slack\s*[:=]?\s*([-\d.]+)", text),
         "drc_violations": drc,

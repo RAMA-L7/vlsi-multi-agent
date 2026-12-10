@@ -408,7 +408,7 @@ def real_project():
         ("Baseline synthesis log (Yosys)", "runs_real/baseline/synth.log"),
         ("Candidate synthesis log (Yosys)", "runs_real/candidate/synth.log"),
         ("Baseline PnR log (OpenROAD)", "runs_real/baseline/pnr.log"),
-        ("Baseline DEF post-global-route (OpenROAD)", "runs_real/baseline/pnr.def"),
+        ("Baseline DEF placement-stage (OpenROAD, 0 routed nets)", "runs_real/baseline/pnr.def"),
         ("Baseline mapped netlist", "runs_real/baseline/mapped.v"),
     ]:
         full = _REAL_AES / rel_path
