@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "constraint_set.schema.json",
+  "title": "Canonical ConstraintSet (from parse_sdc)",
+  "type": "object",
+  "required": ["clocks", "generated_clocks", "input_delays", "output_delays", "false_paths", "multicycle_paths", "clock_groups"],
+  "properties": {
+    "clocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "period"],
+        "properties": {
+          "name": {"type": ["string", "null"]},
+          "period": {"type": ["number", "null"]},
+          "source": {"type": "array", "items": {"type": "string"}},
+          "waveform": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "generated_clocks": {"type": "array"},
+    "input_delays": {"type": "array"},
+    "output_delays": {"type": "array"},
+    "false_paths": {"type": "array"},
+    "multicycle_paths": {"type": "array"},
+    "clock_groups": {"type": "array"},
+    "clock_uncertainties": {"type": "array"},
+    "other_commands": {"type": "array"}
+  }
+}

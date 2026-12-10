@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "manifest.schema.json",
+  "title": "Canonical run Manifest (see synthesis-regression-agent validate_manifest.py for required fields/hashes)",
+  "type": "object",
+  "required": ["run_id", "tool", "tool_version", "design", "artifacts", "result"],
+  "properties": {
+    "run_id": {"type": "string"},
+    "tool": {"type": "string"},
+    "tool_version": {"type": "string"},
+    "design": {
+      "type": "object",
+      "required": ["block", "hierarchy", "revision"]
+    },
+    "artifacts": {"type": "object"},
+    "options": {"type": "object"},
+    "result": {
+      "type": "object",
+      "required": ["status", "exit_code"]
+    }
+  }
+}

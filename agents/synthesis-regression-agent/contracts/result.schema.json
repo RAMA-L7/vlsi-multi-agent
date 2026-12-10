@@ -1,0 +1,145 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SynthesisRegressionResult",
+  "description": "Result contract for the Synthesis Regression Agent — defines what the agent returns",
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["completed", "needs_approval", "blocked", "insufficient_evidence"],
+      "description": "Overall task completion status"
+    },
+    "task_id": {
+      "type": "string",
+      "description": "Original task identifier"
+    },
+    "findings": {
+      "type": "array",
+      "description": "Structured findings from the analysis",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "Unique finding identifier" },
+          "severity": {
+            "type": "string",
+            "enum": ["high", "medium", "low", "info"],
+            "description": "Impact level of this finding"
+          },
+          "domain": {
+            "type": "string",
+            "enum": ["timing", "area", "power", "congestion", "warning", "runtime", "general"],
+            "description": "Engineering domain of this finding"
+          },
+          "description": {
+            "type": "string",
+            "description": "Human-readable description of the regression"
+          },
+          "metric": {
+            "type": "string",
+            "description": "Which metric regressed (e.g., wns, tns, area)"
+          },
+          "baseline_value": {
+            "type": ["number", "null"],
+            "description": "Value in the baseline run"
+          },
+          "candidate_value": {
+            "type": ["number", "null"],
+            "description": "Value in the candidate run"
+          },
+          "delta": {
+            "type": ["number", "null"],
+            "description": "Change: candidate - baseline"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Agent's confidence in this finding"
+          },
+          "evidence": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Content hashes of evidence artifacts"
+          },
+          "root_cause_hypothesis": {
+            "type": "string",
+            "description": "Hypothesized cause of this regression"
+          },
+          "owner": {
+            "type": "string",
+            "description": "Who should address this finding"
+          }
+        },
+        "required": ["id", "severity", "domain", "description", "confidence"]
+      }
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "total_findings": { "type": "integer" },
+        "regressions_detected": { "type": "integer" },
+        "improvements_detected": { "type": "integer" },
+        "no_change": { "type": "integer" },
+        "overall_verdict": {
+          "type": "string",
+          "enum": ["regression_detected", "no_significant_change", "improvement_detected", "inconclusive"]
+        },
+        "highest_severity": {
+          "type": "string",
+          "enum": ["high", "medium", "low", "info", "none"]
+        }
+      }
+    },
+    "stale_artifacts": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Evidence invalidated by the analysis"
+    },
+    "recommended_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "action": { "type": "string" },
+          "owner": { "type": "string" },
+          "priority": { "type": "string", "enum": ["high", "medium", "low"] }
+        }
+      }
+    },
+    "required_reruns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "job_type": { "type": "string" },
+          "scope": { "type": "string" },
+          "expected_outcome": { "type": "string" }
+        }
+      },
+      "description": "Deterministic revalidation jobs recommended"
+    },
+    "required_approvals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "owner": { "type": "string" },
+          "reason": { "type": "string" },
+          "expiry": { "type": "string" }
+        }
+      }
+    },
+    "confidence": {
+      "type": "object",
+      "properties": {
+        "value": { "type": "number", "minimum": 0, "maximum": 1 },
+        "basis": { "type": "string", "description": "Why this confidence level" }
+      }
+    },
+    "unresolved_risks": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "required": ["status", "task_id", "findings", "summary", "confidence"]
+}

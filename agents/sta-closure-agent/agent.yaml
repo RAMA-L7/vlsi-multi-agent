@@ -1,0 +1,42 @@
+# STA Closure Agent — Configuration
+agent:
+  id: sta-closure-agent
+  version: "1.0.0"
+  name: "STA Closure Agent"
+  description: >
+    Parse timing path reports (OpenSTA/PrimeTime/Tempus), cluster violations,
+    rank the closure queue, and attribute WNS/TNS movement vs a baseline.
+  owner: "VLSI Agent Team"
+  status: "implemented"   # verified on genuine OpenSTA 2.2.0 reports (fixtures/)
+
+capabilities:
+  supported_tasks:
+    - sta-analysis
+    - timing-closure-queue
+    - wns-tns-delta
+  required_artifacts:
+    - candidate_timing_report
+  optional_artifacts:
+    - baseline_timing_report
+    - candidate_sdc
+  tool_adapters:
+    - opensta
+    - primetime
+    - tempus
+  permissions:
+    - read
+    - execute_in_sandbox
+
+safety:
+  read_only_default: true
+  sandbox_execution: true
+  abstain_conditions:
+    - timing_report_missing
+    - no_parsable_paths
+  max_confidence_without_human: 0.9
+
+modes:
+  standalone:
+    entry_point: "adapters/agent.py"
+  orchestrated:
+    entry_point: "orchestration/workers/sta_worker.py"

@@ -1,0 +1,3 @@
+﻿IR drop analysis (fixture)
+Maximum voltage drop: 95 mV (11.9%)
+EM violation on metal2 net n_77

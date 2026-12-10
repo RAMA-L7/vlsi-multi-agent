@@ -1,0 +1,73 @@
+# Ground Truth: Known regressions in the test fixture
+# This is the "answer key" for evaluating the agent's findings.
+
+version: "1.0"
+date: "2026-07-27"
+scenario: "SDC constraint change causing timing regression"
+
+baseline_revision: "v5.2"
+candidate_revision: "v5.3"
+intended_change: "SDC: CPU_CLK constraint period changed from 2.0ns to 2.1ns"
+
+known_regressions:
+  - metric: "wns"
+    description: "Worst Negative Slack degraded"
+    baseline: -0.05
+    candidate: -0.12
+    delta: -0.07
+    delta_pct: 140.0
+    severity: "high"
+    root_cause: "SDC CPU_CLK constraint changed"
+    confidence_expected: 0.85
+
+  - metric: "tns"
+    description: "Total Negative Slack degraded (more paths violate)"
+    baseline: -12.50
+    candidate: -28.40
+    delta: -15.90
+    delta_pct: 127.2
+    severity: "high"
+    root_cause: "Multiple paths in CPU_CLK domain affected by constraint change"
+
+  - metric: "timing_met_ratio"
+    description: "Timing met ratio decreased"
+    baseline: 98.2
+    candidate: 96.7
+    delta: -1.5
+    delta_pct: 1.5
+    severity: "medium"
+    root_cause: "More paths violating due to tighter effective constraint"
+
+known_improvements:
+  - metric: "area"
+    description: "Negligible area increase within noise"
+    baseline: 124100.00
+    candidate: 124500.00
+    delta: 400.0
+    delta_pct: 0.32
+    severity: "info"
+    note: "Not a significant regression (< 1% threshold)"
+
+  - metric: "power"
+    description: "Negligible power increase"
+    baseline: 45.2
+    candidate: 45.9
+    delta: 0.7
+    delta_pct: 1.55
+    severity: "info"
+    note: "Not a significant regression (< 5% threshold)"
+
+warnings:
+  baseline_count: 4
+  candidate_count: 6
+  new_warnings:
+    - "Timing violation may not be fixable at CPU_CLK with current constraints (TIM-201)"
+    - "SDC command 'set_clock_latency' is deprecated (SDC-301)"
+    - "Constraint 'CPU_CLK' has 3 paths that exceed recommended period (CNSTR-501)"
+
+agent_expected_results:
+  status: "completed"
+  verdict: "regression_detected"
+  finding_count_at_least: 2
+  top_hypothesis: "SDC constraint change in CPU_CLK domain"
+  top_hypothesis_confidence: 0.7

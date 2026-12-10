@@ -1,0 +1,281 @@
+{
+  "status": "completed",
+  "task_id": "test-syn-reg-001",
+  "findings": [
+    {
+      "id": "F001",
+      "severity": "high",
+      "domain": "timing",
+      "description": "WNS degraded by 0.070 (140.0%)",
+      "metric": "wns",
+      "baseline_value": -0.05,
+      "candidate_value": -0.12,
+      "delta": -0.06999999999999999,
+      "confidence": 0.95,
+      "evidence": [
+        "[sdc_diff] Clock 'CPU_CLK' period changed: 2.0ns -> 2.1ns (+0.100ns, 5.0%)",
+        "[warning_diff] New timing_violation warning: 'Warning: Timing violation may not be fixable at CPU_CLK with current constraints'. Possib",
+        "[warning_diff] New clock_gating warning: 'Information: 42 registers were merged during clock gating optimization.'. Possible causes: cl",
+        "[warning_diff] New sdc_warning warning: 'Warning: SDC command 'set_clock_latency' is deprecated \u2014 use 'set_clock_latency '. Possible ca",
+        "[warning_diff] New constraint_exceeded warning: 'Warning: Constraint 'CPU_CLK' has 3 paths that exceed recommended period. Consid'. Pos",
+        "[qor_comparison] WNS regressed: -0.05 -> -0.12 (delta: -0.06999999999999999)"
+      ],
+      "root_cause_hypothesis": "Clock period change on 'CPU_CLK' from 2.0ns to 2.1ns",
+      "owner": "design_engineer"
+    },
+    {
+      "id": "F002",
+      "severity": "high",
+      "domain": "timing",
+      "description": "TNS degraded by 15.900 (127.2%)",
+      "metric": "tns",
+      "baseline_value": -12.5,
+      "candidate_value": -28.4,
+      "delta": -15.899999999999999,
+      "confidence": 0.95,
+      "evidence": [
+        "[sdc_diff] Clock 'CPU_CLK' period changed: 2.0ns -> 2.1ns (+0.100ns, 5.0%)",
+        "[warning_diff] New timing_violation warning: 'Warning: Timing violation may not be fixable at CPU_CLK with current constraints'. Possib",
+        "[warning_diff] New clock_gating warning: 'Information: 42 registers were merged during clock gating optimization.'. Possible causes: cl",
+        "[warning_diff] New sdc_warning warning: 'Warning: SDC command 'set_clock_latency' is deprecated \u2014 use 'set_clock_latency '. Possible ca",
+        "[warning_diff] New constraint_exceeded warning: 'Warning: Constraint 'CPU_CLK' has 3 paths that exceed recommended period. Consid'. Pos",
+        "[qor_comparison] TNS regressed: -12.5 -> -28.4 (delta: -15.899999999999999)"
+      ],
+      "root_cause_hypothesis": "Clock period change on 'CPU_CLK' from 2.0ns to 2.1ns",
+      "owner": "design_engineer"
+    }
+  ],
+  "summary": {
+    "total_findings": 2,
+    "regressions_detected": 2,
+    "improvements_detected": 0,
+    "no_change": 0,
+    "overall_verdict": "regression_detected",
+    "highest_severity": "high"
+  },
+  "attribution": {
+    "hypotheses": [
+      {
+        "rank": 1,
+        "cause": "Clock period change on 'CPU_CLK' from 2.0ns to 2.1ns",
+        "evidence": [
+          "SDC: create_clock 'CPU_CLK' period changed (2.0ns \u2192 2.1ns)",
+          "QoR: WNS regressed -0.070, TNS regressed -15.900",
+          "Cross-reference: Clock period increase directly tightens all timing paths"
+        ],
+        "confidence": 0.95,
+        "evidence_strength": "strong",
+        "sources": [
+          "sdc_diff",
+          "qor_comparison"
+        ]
+      },
+      {
+        "rank": 2,
+        "cause": "New timing_violation warning indicates timing pressure",
+        "evidence": [
+          "Warning: New timing_violation warning: 'Warning: Timing violation may not be fixable at CPU_CLK with current ",
+          "QoR: Timing regression detected"
+        ],
+        "confidence": 0.6,
+        "evidence_strength": "medium",
+        "sources": [
+          "warning_diff",
+          "qor_comparison"
+        ]
+      },
+      {
+        "rank": 3,
+        "cause": "New sdc_warning warning indicates timing pressure",
+        "evidence": [
+          "Warning: New sdc_warning warning: 'Warning: SDC command 'set_clock_latency' is deprecated \u2014 use 'set_clock_la",
+          "QoR: Timing regression detected"
+        ],
+        "confidence": 0.6,
+        "evidence_strength": "medium",
+        "sources": [
+          "warning_diff",
+          "qor_comparison"
+        ]
+      },
+      {
+        "rank": 4,
+        "cause": "New constraint_exceeded warning indicates timing pressure",
+        "evidence": [
+          "Warning: New constraint_exceeded warning: 'Warning: Constraint 'CPU_CLK' has 3 paths that exceed recommended ",
+          "QoR: Timing regression detected"
+        ],
+        "confidence": 0.6,
+        "evidence_strength": "medium",
+        "sources": [
+          "warning_diff",
+          "qor_comparison"
+        ]
+      }
+    ],
+    "evidence_chain": [
+      {
+        "source": "sdc_diff",
+        "finding": "Clock 'CPU_CLK' period changed: 2.0ns -> 2.1ns (+0.100ns, 5.0%)",
+        "evidence": {
+          "baseline": "create_clock -name CPU_CLK -period 2.0 -waveform {0 1.0} [get_ports cpu_clk]",
+          "candidate": "create_clock -name CPU_CLK -period 2.1 -waveform {0 1.05} [get_ports cpu_clk]",
+          "type": "clock_period_changed"
+        },
+        "impact": "high"
+      },
+      {
+        "source": "warning_diff",
+        "finding": "New timing_violation warning: 'Warning: Timing violation may not be fixable at CPU_CLK with current constraints'. Possible causes: constraint tightening, clock period change, logic depth increase",
+        "evidence": {
+          "category": "timing_violation",
+          "metric_impact": "WNS, TNS"
+        },
+        "impact": "medium"
+      },
+      {
+        "source": "warning_diff",
+        "finding": "New clock_gating warning: 'Information: 42 registers were merged during clock gating optimization.'. Possible causes: clock gating change, library cell change, optimization goal change",
+        "evidence": {
+          "category": "clock_gating",
+          "metric_impact": "power, timing"
+        },
+        "impact": "medium"
+      },
+      {
+        "source": "warning_diff",
+        "finding": "New sdc_warning warning: 'Warning: SDC command 'set_clock_latency' is deprecated \u2014 use 'set_clock_latency '. Possible causes: SDC syntax change, deprecated constraint, constraint update",
+        "evidence": {
+          "category": "sdc_warning",
+          "metric_impact": "timing"
+        },
+        "impact": "medium"
+      },
+      {
+        "source": "warning_diff",
+        "finding": "New constraint_exceeded warning: 'Warning: Constraint 'CPU_CLK' has 3 paths that exceed recommended period. Consid'. Possible causes: constraint violation, period too tight, frequency too high",
+        "evidence": {
+          "category": "constraint_exceeded",
+          "metric_impact": "WNS, TNS"
+        },
+        "impact": "medium"
+      },
+      {
+        "source": "qor_comparison",
+        "finding": "WNS regressed: -0.05 -> -0.12 (delta: -0.06999999999999999)",
+        "evidence": {
+          "metric": "wns",
+          "delta": -0.06999999999999999,
+          "delta_pct": 140.0
+        },
+        "impact": "high"
+      },
+      {
+        "source": "qor_comparison",
+        "finding": "TNS regressed: -12.5 -> -28.4 (delta: -15.899999999999999)",
+        "evidence": {
+          "metric": "tns",
+          "delta": -15.899999999999999,
+          "delta_pct": 127.2
+        },
+        "impact": "high"
+      }
+    ],
+    "cross_references": [
+      {
+        "correlation": "SDC clock change matches QoR timing regression",
+        "sdc_change": "Clock 'CPU_CLK' period changed: 2.0ns -> 2.1ns (+0.100ns, 5.0%)",
+        "qor_regression": "WNS regressed 140.0%",
+        "strength": "strong"
+      },
+      {
+        "correlation": "SDC clock change matches QoR timing regression",
+        "sdc_change": "Clock 'CPU_CLK' period changed: 2.0ns -> 2.1ns (+0.100ns, 5.0%)",
+        "qor_regression": "TNS regressed 127.2%",
+        "strength": "strong"
+      },
+      {
+        "correlation": "New timing_violation warning correlates with timing regression",
+        "warning": "New timing_violation warning: 'Warning: Timing violation may not be fixable at CPU_CLK with current constraints'. Possible causes: constraint tightening, clock period change, logic depth increase",
+        "qor_regression": "WNS regressed",
+        "strength": "medium"
+      },
+      {
+        "correlation": "New timing_violation warning correlates with timing regression",
+        "warning": "New timing_violation warning: 'Warning: Timing violation may not be fixable at CPU_CLK with current constraints'. Possible causes: constraint tightening, clock period change, logic depth increase",
+        "qor_regression": "TNS regressed",
+        "strength": "medium"
+      },
+      {
+        "correlation": "New clock_gating warning correlates with timing regression",
+        "warning": "New clock_gating warning: 'Information: 42 registers were merged during clock gating optimization.'. Possible causes: clock gating change, library cell change, optimization goal change",
+        "qor_regression": "WNS regressed",
+        "strength": "medium"
+      },
+      {
+        "correlation": "New clock_gating warning correlates with timing regression",
+        "warning": "New clock_gating warning: 'Information: 42 registers were merged during clock gating optimization.'. Possible causes: clock gating change, library cell change, optimization goal change",
+        "qor_regression": "TNS regressed",
+        "strength": "medium"
+      },
+      {
+        "correlation": "New sdc_warning warning correlates with timing regression",
+        "warning": "New sdc_warning warning: 'Warning: SDC command 'set_clock_latency' is deprecated \u2014 use 'set_clock_latency '. Possible causes: SDC syntax change, deprecated constraint, constraint update",
+        "qor_regression": "WNS regressed",
+        "strength": "medium"
+      },
+      {
+        "correlation": "New sdc_warning warning correlates with timing regression",
+        "warning": "New sdc_warning warning: 'Warning: SDC command 'set_clock_latency' is deprecated \u2014 use 'set_clock_latency '. Possible causes: SDC syntax change, deprecated constraint, constraint update",
+        "qor_regression": "TNS regressed",
+        "strength": "medium"
+      },
+      {
+        "correlation": "New constraint_exceeded warning correlates with timing regression",
+        "warning": "New constraint_exceeded warning: 'Warning: Constraint 'CPU_CLK' has 3 paths that exceed recommended period. Consid'. Possible causes: constraint violation, period too tight, frequency too high",
+        "qor_regression": "WNS regressed",
+        "strength": "medium"
+      },
+      {
+        "correlation": "New constraint_exceeded warning correlates with timing regression",
+        "warning": "New constraint_exceeded warning: 'Warning: Constraint 'CPU_CLK' has 3 paths that exceed recommended period. Consid'. Possible causes: constraint violation, period too tight, frequency too high",
+        "qor_regression": "TNS regressed",
+        "strength": "medium"
+      }
+    ],
+    "insufficient_evidence": false,
+    "attribution_confidence": 0.95,
+    "summary": {
+      "sdc_changes_found": true,
+      "warning_changes_found": true,
+      "qor_regressions_found": true,
+      "cross_references_found": true,
+      "hypothesis_count": 4
+    }
+  },
+  "stale_artifacts": [],
+  "recommended_actions": [
+    {
+      "action": "Investigate WNS regression: Clock period change on 'CPU_CLK' from 2.0ns to 2.1ns",
+      "owner": "design_engineer",
+      "priority": "high"
+    },
+    {
+      "action": "Investigate TNS regression: Clock period change on 'CPU_CLK' from 2.0ns to 2.1ns",
+      "owner": "design_engineer",
+      "priority": "high"
+    }
+  ],
+  "required_reruns": [],
+  "required_approvals": [],
+  "confidence": {
+    "value": 0.95,
+    "basis": "Based on 4 hypotheses from 7 evidence items across SDC diff, warning diff, and QoR comparison"
+  },
+  "unresolved_risks": [
+    "2 metrics show regression requiring investigation"
+  ],
+  "agent_version": "0.1.0",
+  "execution_mode": "standalone",
+  "caller": "engineer"
+}

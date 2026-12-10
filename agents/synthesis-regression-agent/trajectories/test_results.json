@@ -1,0 +1,37 @@
+[
+  {
+    "scenario": "Tool Loop (11 retries)",
+    "should_fail": true,
+    "verifier_says_fail": true,
+    "correctly_detected": true,
+    "score": 42.9
+  },
+  {
+    "scenario": "Skipped Step (no evidence)",
+    "should_fail": true,
+    "verifier_says_fail": true,
+    "correctly_detected": true,
+    "score": 57.1
+  },
+  {
+    "scenario": "Hallucinated Tool",
+    "should_fail": true,
+    "verifier_says_fail": true,
+    "correctly_detected": true,
+    "score": 57.1
+  },
+  {
+    "scenario": "Low Confidence",
+    "should_fail": true,
+    "verifier_says_fail": true,
+    "correctly_detected": true,
+    "score": 85.7
+  },
+  {
+    "scenario": "Golden Trajectory (correct)",
+    "should_fail": false,
+    "verifier_says_fail": false,
+    "correctly_detected": true,
+    "score": 100.0
+  }
+]

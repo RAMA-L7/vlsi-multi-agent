@@ -1,0 +1,37 @@
+# Constraint Intent Agent — Configuration
+agent:
+  id: constraint-intent-agent
+  version: "1.0.0"
+  name: "Constraint Intent Agent"
+  description: >
+    Audit SDC statically (clocks, generated clocks, delays, exceptions,
+    clock groups) and diff against a baseline — before STA runs.
+  owner: "VLSI Agent Team"
+  status: "implemented"
+
+capabilities:
+  supported_tasks:
+    - sdc-audit
+    - constraint-diff
+  required_artifacts:
+    - candidate_sdc
+  optional_artifacts:
+    - baseline_sdc
+  tool_adapters:
+    - opensta
+  permissions:
+    - read
+    - execute_in_sandbox
+
+safety:
+  read_only_default: true
+  sandbox_execution: true
+  abstain_conditions:
+    - sdc_missing_or_empty
+  max_confidence_without_human: 0.9
+
+modes:
+  standalone:
+    entry_point: "adapters/agent.py"
+  orchestrated:
+    entry_point: "orchestration/workers/constraint_worker.py"

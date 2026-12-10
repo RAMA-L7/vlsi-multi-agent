@@ -1,0 +1,180 @@
+{
+  "run_id": "legacy-test",
+  "status": "completed",
+  "verdict": "regression_detected",
+  "total_confidence": 0.95,
+  "total_duration_ms": 0,
+  "start_time": 1785429942.8957767,
+  "end_time": 1785429942.8957767,
+  "steps": [
+    {
+      "step_id": "step-001",
+      "tool_name": "manifest_preflight",
+      "description": "Validated run manifests for completeness",
+      "input": {
+        "baseline": "vlsi-multi-agent-system/agents/synthesis-regression-agent/fixtures/baseline/manifest.json",
+        "candidate": "vlsi-multi-agent-system/agents/synthesis-regression-agent/fixtures/candidate/manifest.json"
+      },
+      "output": null,
+      "confidence": 0.0,
+      "artifacts_accessed": [
+        "baseline_manifest",
+        "candidate_manifest"
+      ],
+      "is_critical": true,
+      "started_at": 1785429942.8957767,
+      "completed_at": 1785429942.8957767,
+      "duration_ms": 0
+    },
+    {
+      "step_id": "step-002",
+      "tool_name": "manifest_preflight",
+      "description": "",
+      "input": null,
+      "output": {
+        "status": "warning",
+        "ready": true
+      },
+      "confidence": 0.95,
+      "artifacts_accessed": [],
+      "is_critical": false,
+      "started_at": 1785429942.8957767,
+      "completed_at": 1785429942.8957767,
+      "duration_ms": 0
+    },
+    {
+      "step_id": "step-003",
+      "tool_name": "sdc_diff",
+      "description": "Comparing baseline vs candidate SDC constraint files",
+      "input": null,
+      "output": null,
+      "confidence": 0.0,
+      "artifacts_accessed": [
+        "baseline.sdc",
+        "candidate.sdc"
+      ],
+      "is_critical": true,
+      "started_at": 1785429942.8957767,
+      "completed_at": 1785429942.8957767,
+      "duration_ms": 0
+    },
+    {
+      "step_id": "step-004",
+      "tool_name": "warning_diff",
+      "description": "Comparing baseline vs candidate warning logs",
+      "input": null,
+      "output": null,
+      "confidence": 0.0,
+      "artifacts_accessed": [
+        "baseline_warnings.log",
+        "candidate_warnings.log"
+      ],
+      "is_critical": false,
+      "started_at": 1785429942.8957767,
+      "completed_at": 1785429942.8957767,
+      "duration_ms": 0
+    },
+    {
+      "step_id": "step-005",
+      "tool_name": "qor_extraction",
+      "description": "Extracting timing, area, and power metrics from reports",
+      "input": null,
+      "output": null,
+      "confidence": 0.0,
+      "artifacts_accessed": [
+        "baseline_timing.rpt",
+        "candidate_timing.rpt",
+        "baseline_area.rpt",
+        "candidate_area.rpt",
+        "baseline_power.rpt",
+        "candidate_power.rpt"
+      ],
+      "is_critical": true,
+      "started_at": 1785429942.8957767,
+      "completed_at": 1785429942.8957767,
+      "duration_ms": 0
+    },
+    {
+      "step_id": "step-006",
+      "tool_name": "qor_extraction",
+      "description": "",
+      "input": null,
+      "output": {
+        "baseline": {
+          "wns": -0.05,
+          "tns": -12.5,
+          "area": 124100.0,
+          "power": 45.2,
+          "cell_count": 28300,
+          "congestion_score": null,
+          "timing_met_ratio": null
+        },
+        "candidate": {
+          "wns": -0.12,
+          "tns": -28.4,
+          "area": 124500.0,
+          "power": 45.9,
+          "cell_count": 28400,
+          "congestion_score": null,
+          "timing_met_ratio": null
+        },
+        "status": "ok"
+      },
+      "confidence": 0.9,
+      "artifacts_accessed": [],
+      "is_critical": false,
+      "started_at": 1785429942.8957767,
+      "completed_at": 1785429942.8957767,
+      "duration_ms": 0
+    },
+    {
+      "step_id": "step-007",
+      "tool_name": "attribution_engine",
+      "description": "Cross-referencing SDC diff + warnings + QoR for root cause attribution",
+      "input": null,
+      "output": null,
+      "confidence": 0.0,
+      "artifacts_accessed": [],
+      "is_critical": true,
+      "started_at": 1785429942.8957767,
+      "completed_at": 1785429942.8957767,
+      "duration_ms": 0
+    },
+    {
+      "step_id": "step-008",
+      "tool_name": "attribution_engine",
+      "description": "",
+      "input": {
+        "hypotheses": 4,
+        "evidence": 7,
+        "cross_refs": 10
+      },
+      "output": {
+        "top_hypothesis": "Clock period change on 'CPU_CLK' from 2.0ns to 2.1ns",
+        "confidence": 0.95
+      },
+      "confidence": 0.95,
+      "artifacts_accessed": [],
+      "is_critical": false,
+      "started_at": 1785429942.8957767,
+      "completed_at": 1785429942.8957767,
+      "duration_ms": 0
+    }
+  ],
+  "step_count": 8,
+  "critical_steps": 4,
+  "total_artifacts_accessed": [
+    "baseline_timing.rpt",
+    "candidate.sdc",
+    "candidate_warnings.log",
+    "baseline_power.rpt",
+    "candidate_timing.rpt",
+    "baseline_warnings.log",
+    "baseline_manifest",
+    "candidate_area.rpt",
+    "candidate_manifest",
+    "candidate_power.rpt",
+    "baseline_area.rpt",
+    "baseline.sdc"
+  ]
+}

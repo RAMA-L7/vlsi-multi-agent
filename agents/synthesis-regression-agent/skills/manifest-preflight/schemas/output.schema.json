@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ManifestPreflightOutput",
+  "description": "Output of the manifest-preflight skill — validation result with status, findings, and recommendations",
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["valid", "incomplete", "hash_mismatch", "error", "warning"],
+      "description": "Overall validation status"
+    },
+    "baseline_run_id": {
+      "type": "string",
+      "description": "Run identifier from the baseline manifest"
+    },
+    "candidate_run_id": {
+      "type": "string",
+      "description": "Run identifier from the candidate manifest"
+    },
+    "artifacts_validated": {
+      "type": "integer",
+      "description": "Number of artifacts successfully validated"
+    },
+    "tool_version_match": {
+      "type": "boolean",
+      "description": "Whether both runs used the same tool version"
+    },
+    "ready_for_comparison": {
+      "type": "boolean",
+      "description": "Whether the manifests are ready for QoR comparison"
+    },
+    "findings": {
+      "type": "array",
+      "description": "List of validation findings (errors, warnings, info)",
+      "items": {
+        "type": "object",
+        "properties": {
+          "severity": {
+            "type": "string",
+            "enum": ["error", "warning", "info"]
+          },
+          "type": {
+            "type": "string",
+            "description": "Finding type (e.g., missing_field, hash_mismatch, version_mismatch)"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable description of the finding"
+          },
+          "path": {
+            "type": "string",
+            "description": "JSON path to the problematic field (e.g., baseline.artifacts.sdc.content_hash)"
+          },
+          "recommendation": {
+            "type": "string",
+            "description": "Suggested action to resolve the issue"
+          }
+        },
+        "required": ["severity", "type", "message"]
+      }
+    },
+    "missing_fields": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "List of required fields missing from manifests"
+    },
+    "hash_mismatches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "artifact": { "type": "string" },
+          "expected": { "type": "string" },
+          "actual": { "type": "string" }
+        }
+      },
+      "description": "Content hash mismatches between manifest and disk"
+    }
+  },
+  "required": ["status", "ready_for_comparison"]
+}

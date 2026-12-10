@@ -1,0 +1,4 @@
+DRC summary (KLayout-style fixture)
+ERROR: [METAL1.VIA.GAP] via at (120, 45) spacing 0.09 < 0.14
+ERROR: [METAL1.VIA.GAP] via at (130, 45) spacing 0.10 < 0.14
+ERROR: [ANTENNA.METAL2] net n_142 antenna ratio 450 > 400

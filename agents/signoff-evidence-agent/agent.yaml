@@ -1,0 +1,22 @@
+# Signoff Evidence Agent — Configuration
+agent:
+  id: signoff-evidence-agent
+  version: "1.0.0"
+  name: "Signoff Evidence Agent"
+  description: >
+    Assemble cross-stage evidence into a tapeout checklist. Output is
+    ready_for_review / not_ready — signoff declaration stays human (L2).
+  owner: "VLSI Agent Team"
+  status: "implemented"
+capabilities:
+  supported_tasks: [signoff-pack, evidence-checklist]
+  required_artifacts: [evidence_bundles]
+  optional_artifacts: [required_checks]
+  permissions: [read, execute_in_sandbox]
+safety:
+  read_only_default: true
+  sandbox_execution: true
+  abstain_conditions: [no_evidence_bundles]
+modes:
+  standalone: {entry_point: "adapters/agent.py"}
+  orchestrated: {entry_point: "orchestration/workers/signoff_worker.py"}

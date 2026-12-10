@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "qor_metrics.schema.json",
+  "title": "Canonical QoR metrics (synthesis/STA/PnR/power summaries)",
+  "type": "object",
+  "properties": {
+    "wns": {"type": ["number", "null"]},
+    "tns": {"type": ["number", "null"]},
+    "area": {"type": ["number", "null"]},
+    "power": {"type": ["number", "null"]},
+    "cell_count": {"type": ["integer", "null"]},
+    "total_power_mw": {"type": ["number", "null"]},
+    "internal": {"type": ["number", "null"]},
+    "switching": {"type": ["number", "null"]},
+    "leakage": {"type": ["number", "null"]},
+    "utilization_pct": {"type": ["number", "null"]},
+    "routed_wirelength": {"type": ["number", "null"]}
+  }
+}

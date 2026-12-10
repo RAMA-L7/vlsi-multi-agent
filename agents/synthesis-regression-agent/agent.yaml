@@ -1,0 +1,71 @@
+# Synthesis Regression Agent — Configuration
+# First specialist agent in the VLSI Multi-Agent System
+
+agent:
+  id: synthesis-regression-agent
+  version: "1.0.0"
+  name: "Synthesis Regression Agent"
+  description: >
+    Compare synthesis QoR between two design revisions, attribute regressions
+    to root causes, and recommend bounded experiments.
+  owner: "VLSI Agent Team"
+  status: "implemented"   # verified: 12/12 unit tests pass, standalone E2E on fixtures
+
+capabilities:
+  supported_tasks:
+    - qor-comparison
+    - synthesis-regression-analysis
+    - synthesis-warning-normalization
+    - hierarchical-attribution
+  required_artifacts:
+    - synthesis_report_baseline
+    - synthesis_report_candidate
+    - design_manifest
+    - run_manifest
+  tool_adapters:
+    - synthesis-log-parser
+    - manifest-validator
+  permissions:
+    - read
+    - execute_in_sandbox   # L1 autonomy envelope (FORWARD_DEPLOYED_BLUEPRINT.md §6)
+  autonomy_envelope:
+    L0_read_analyze: true
+    L1_execute_in_sandbox: true
+    L2_never_autonomous:
+      - modify_original_files
+      - delete_evidence
+      - declare_signoff
+  cost_profile:
+    estimated_runtime_seconds: 120
+    licenses_required: 0
+    compute_tier: "low"
+
+safety:
+  read_only_default: true        # original/golden files are never written by agents
+  sandbox_execution: true        # L1: allowlisted jobs run only in runs/<mission>/workspace copies
+  requires_approval_for:
+    - promotion_to_source_tree
+    - license_consumption_beyond_budget
+    - mutation_of_original_files
+    - signoff_declaration
+  abstain_conditions:
+    - manifest_incomplete
+    - report_parse_error
+    - missing_content_hash
+    - tool_version_mismatch
+  max_confidence_without_human: 0.85
+
+modes:
+  standalone:
+    description: "Engineer invokes directly with two revisions"
+    entry_point: "run_standalone"
+  orchestrated:
+    description: "Called by VLSI Flow Orchestrator via task contract"
+    entry_point: "run_orchestrated"
+
+skills:
+  - manifest-preflight
+  - synthesis-log-normalizer
+  - qor-delta-analysis
+  - hierarchical-regression-attribution
+  - bounded-experiment-planning

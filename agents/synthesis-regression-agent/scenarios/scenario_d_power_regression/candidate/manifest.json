@@ -1,0 +1,43 @@
+{
+  "run_id": "scenario_d_candidate",
+  "tool": "design_compiler",
+  "tool_version": "2024.06",
+  "design": {
+    "block": "block_A",
+    "hierarchy": [
+      "top",
+      "block_A"
+    ],
+    "revision": "v5.3d"
+  },
+  "artifacts": {
+    "sdc": {
+      "path": "D:\\free_claude\\Orchestrator_project\\vlsi-multi-agent-system\\agents\\synthesis-regression-agent\\fixtures\\baseline\\block_A.sdc"
+    },
+    "rtl": {
+      "paths": [
+        "D:\\free_claude\\Orchestrator_project\\vlsi-multi-agent-system\\agents\\synthesis-regression-agent\\fixtures\\baseline\\block_A.v"
+      ]
+    },
+    "library": {
+      "path": "D:\\free_claude\\Orchestrator_project\\vlsi-multi-agent-system\\agents\\synthesis-regression-agent\\fixtures\\baseline\\typical.db"
+    },
+    "reports": {
+      "timing": "D:\\free_claude\\Orchestrator_project\\vlsi-multi-agent-system\\agents\\synthesis-regression-agent\\scenarios\\scenario_d_power_regression\\candidate\\timing.rpt",
+      "area": "D:\\free_claude\\Orchestrator_project\\vlsi-multi-agent-system\\agents\\synthesis-regression-agent\\scenarios\\scenario_d_power_regression\\candidate\\area.rpt",
+      "power": "D:\\free_claude\\Orchestrator_project\\vlsi-multi-agent-system\\agents\\synthesis-regression-agent\\scenarios\\scenario_d_power_regression\\candidate\\power.rpt",
+      "warnings": "D:\\free_claude\\Orchestrator_project\\vlsi-multi-agent-system\\agents\\synthesis-regression-agent\\scenarios\\scenario_d_power_regression\\candidate\\warnings.log"
+    }
+  },
+  "options": {
+    "effort": "high",
+    "optimization_goal": "timing",
+    "clock_gating": false,
+    "operand_isolation": true
+  },
+  "result": {
+    "status": "completed",
+    "exit_code": 0,
+    "runtime_seconds": 3600
+  }
+}

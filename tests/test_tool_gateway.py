@@ -1,0 +1,136 @@
+"""Tool Gateway tests: canonical parsers (incl. genuine OpenSTA output),
+licensed-adapter drop-in, and the autonomous SandboxRunner guardrails."""
+
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from tool_adapters import canonical  # noqa: E402
+from tool_adapters.base import SandboxRunner  # noqa: E402
+from tool_adapters.licensed import DesignCompilerAdapter, PrimeTimeAdapter  # noqa: E402
+
+
+STA_FIX = ROOT / "agents" / "sta-closure-agent" / "fixtures"
+SYNTH_FIX = ROOT / "agents" / "synthesis-regression-agent" / "fixtures"
+
+
+def test_parse_real_opensta_clean_report():
+    text = (STA_FIX / "baseline_loose.timing.rpt").read_text(encoding="utf-8", errors="replace")
+    parsed = canonical.parse_timing_report(text)
+    assert parsed["paths"], "real OpenSTA report must yield paths"
+    assert parsed["wns"] == pytest.approx(8.58, abs=0.01)
+    assert parsed["violated_count"] == 0
+    assert all(p["path_group"] == "clk" for p in parsed["paths"])
+
+
+def test_parse_real_opensta_violated_report():
+    text = (STA_FIX / "candidate_tight.timing.rpt").read_text(encoding="utf-8", errors="replace")
+    parsed = canonical.parse_timing_report(text)
+    assert parsed["wns"] == pytest.approx(-0.22, abs=0.01)
+    assert parsed["violated_count"] >= 1
+    worst = min(parsed["paths"], key=lambda p: p["slack"])
+    assert worst["endpoint"] == "flop_mid"
+
+
+def test_parse_dc_style_timing_report():
+    text = (SYNTH_FIX / "baseline" / "timing.rpt").read_text(encoding="utf-8", errors="replace")
+    parsed = canonical.parse_timing_report(text)
+    assert parsed["wns"] == pytest.approx(-0.05)
+    assert parsed["tns"] == pytest.approx(-12.50)
+
+
+def test_parse_sdc():
+    text = (ROOT / "agents" / "constraint-intent-agent" / "fixtures" / "good.sdc").read_text()
+    cs = canonical.parse_sdc(text)
+    names = {c["name"]: c["period"] for c in cs["clocks"]}
+    assert names == {"CPU_CLK": 2.0, "BUS_CLK": 10.0}
+    assert cs["generated_clocks"][0]["divide_by"] == 2.0
+    assert len(cs["input_delays"]) == 1 and len(cs["output_delays"]) == 1
+    assert len(cs["false_paths"]) == 1
+
+
+def test_parse_power_and_area():
+    base = SYNTH_FIX / "baseline"
+    power = canonical.parse_power_report((base / "power.rpt").read_text(errors="replace"))
+    assert power["total_power_mw"] == pytest.approx(45.2)
+    assert power["leakage"] == pytest.approx(6.9)
+    area = canonical.parse_area_report((base / "area.rpt").read_text(errors="replace"))
+    assert area["area"] == pytest.approx(124100.0)
+    assert area["cell_count"] == 28300
+
+
+def test_parse_pv_drc_lvs():
+    drc = canonical.parse_drc_report(
+        "ERROR: [METAL1.VIA.GAP] via at (1,2)\nERROR: [METAL1.VIA.GAP] via at (3,4)\n"
+        "Rule: ANTENNA.METAL2 Count: 5\n")
+    by_rule = {v["rule"]: v["count"] for v in drc["violations"]}
+    assert by_rule == {"METAL1.VIA.GAP": 2, "ANTENNA.METAL2": 5}
+    assert drc["total"] == 7
+    lvs = canonical.parse_lvs_report("LVS result: INCORRECT\ndevice mismatch on M1\n")
+    assert lvs["result"] == "INCORRECT" and lvs["mismatches"]
+
+
+def test_parse_scan_lec_ir_pnr():
+    scan = canonical.parse_scan_report("Chain c0: length 10\nStuck-at coverage: 91.5%\nChain c1 unconnected\n")
+    assert scan["chains"] == [{"name": "c0", "length": 10}]
+    assert scan["coverage_pct"] == pytest.approx(91.5)
+    lec = canonical.parse_lec_report("Point a: Equivalent\nPoint b: Inequivalent\nPoint c: Abort\n")
+    assert lec["equivalent"] == 1 and lec["inequivalent"] == ["b"] and lec["aborted"] == ["c"]
+    ir = canonical.parse_ir_report("Maximum voltage drop: 80 mV (10.0%)\nEM violation x\nEM violation y\n")
+    assert ir["max_drop_mv"] == pytest.approx(80) and ir["em_violations"] == 2
+    pnr = canonical.parse_pnr_log("Design area 1000\nUtilization 81.2%\nRouted wirelength 9999\n")
+    assert pnr["utilization_pct"] == pytest.approx(81.2)
+
+
+def test_licensed_adapters_parse_canonical_formats():
+    dc = DesignCompilerAdapter()
+    assert dc.maturity == "sample_verified"
+    qor = dc.parse(SYNTH_FIX / "baseline")
+    assert qor["qor"]["wns"] == pytest.approx(-0.05)
+    assert qor["area"]["area"] == pytest.approx(124100.0)
+    pt = PrimeTimeAdapter()
+    text = (STA_FIX / "candidate_tight.timing.rpt").read_text(errors="replace")
+    assert pt.parse(text)["wns"] == pytest.approx(-0.22, abs=0.01)
+
+
+def test_sandbox_runner_executes_allowlisted_in_copy(tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "flow.py").write_text(
+        "open('report.txt','w').write('done')\nprint('hello from sandbox')\n")
+    runs = tmp_path / "runs"
+    runner = SandboxRunner({"python": [sys.executable]}, workspace_root=str(runs))
+    result = runner.run("python", ["flow.py"], source_dir=str(src), mission_id="m1")
+    assert result["status"] == "completed" and result["exit_code"] == 0
+    workspace = Path(result["workspace"])
+    assert (workspace / "report.txt").exists()
+    assert (workspace / "logs" / "stdout.log").exists()
+    assert "hello from sandbox" in (workspace / "logs" / "stdout.log").read_text()
+    # originals untouched: the flow ran only in the sandbox copy
+    assert not (src / "report.txt").exists()
+
+
+def test_sandbox_runner_refuses_disallowed_and_stop(tmp_path):
+    runner = SandboxRunner({"python": [sys.executable]}, workspace_root=str(tmp_path / "runs"))
+    blocked = runner.run("rm", ["-rf", "/"], mission_id="m2")
+    assert blocked["status"] == "blocked" and "allowlist" in blocked["reason"]
+    traversal = runner.run("python", ["../escape.py"], mission_id="m2")
+    assert traversal["status"] == "blocked"
+    runner.request_stop()
+    stopped = runner.run("python", ["x.py"], mission_id="m2")
+    assert stopped["status"] == "blocked" and "STOP" in stopped["reason"]
+    runner.clear_stop()
+
+
+def test_sandbox_runner_timeout(tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "slow.py").write_text("import time; time.sleep(10)\n")
+    runner = SandboxRunner({"python": [sys.executable]},
+                           workspace_root=str(tmp_path / "runs"), default_timeout=1)
+    result = runner.run("python", ["slow.py"], source_dir=str(src), mission_id="m3", timeout=1)
+    assert result["status"] == "blocked" and "timeout" in result["reason"]

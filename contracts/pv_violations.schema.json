@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pv_violations.schema.json",
+  "title": "Canonical PVViolations (DRC + LVS summaries)",
+  "type": "object",
+  "required": ["drc", "lvs"],
+  "properties": {
+    "drc": {
+      "type": "object",
+      "required": ["violations", "total"],
+      "properties": {
+        "violations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["rule", "count"],
+            "properties": {
+              "rule": {"type": "string"},
+              "count": {"type": "integer", "minimum": 0},
+              "examples": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        },
+        "total": {"type": "integer", "minimum": 0}
+      }
+    },
+    "lvs": {
+      "type": "object",
+      "required": ["result", "mismatches"],
+      "properties": {
+        "result": {"enum": ["CORRECT", "INCORRECT", "UNKNOWN"]},
+        "mismatches": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

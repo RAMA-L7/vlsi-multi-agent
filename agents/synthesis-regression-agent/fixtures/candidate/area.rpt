@@ -1,0 +1,15 @@
+********************************************************************************
+  Report : area
+  Design : block_A
+  Version: 2024.06
+********************************************************************************
+
+  Combinational area:  45300.00
+  Sequential area:     79200.00
+  Total cell area:    124500.00
+
+  Number of cells:     28400
+    - Combinational:   19850
+    - Sequential:       8550
+
+  Design area utilization: 68.5%

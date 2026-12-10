@@ -1,0 +1,34 @@
+# ECO Revalidation Agent — Configuration
+agent:
+  id: eco-revalidation-agent
+  version: "1.0.0"
+  name: "ECO Revalidation Agent"
+  description: >
+    Compute blast radius of a late change from manifest/SDC diffs and emit
+    the minimum rerun DAG instead of re-running the whole flow.
+  owner: "VLSI Agent Team"
+  status: "implemented"
+
+capabilities:
+  supported_tasks:
+    - eco-blast-radius
+    - rerun-planning
+  required_artifacts:
+    - baseline_manifest
+    - candidate_manifest
+  permissions:
+    - read
+    - execute_in_sandbox
+
+safety:
+  read_only_default: true
+  sandbox_execution: true
+  abstain_conditions:
+    - manifest_missing_or_unparseable
+  max_confidence_without_human: 0.9
+
+modes:
+  standalone:
+    entry_point: "adapters/agent.py"
+  orchestrated:
+    entry_point: "orchestration/workers/eco_worker.py"

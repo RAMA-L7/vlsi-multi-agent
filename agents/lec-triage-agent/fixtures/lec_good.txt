@@ -1,0 +1,4 @@
+﻿LEC report (fixture)
+Point u_cpu/alu: Equivalent
+Point u_cpu/pipeline: Equivalent
+Equivalent points: 2

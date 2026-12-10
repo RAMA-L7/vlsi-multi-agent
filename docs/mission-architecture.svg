@@ -1,0 +1,230 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 850" font-family="'SF Mono','Fira Code','Cascadia Code',monospace,sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="100%" stop-color="#0b1120"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+    <linearGradient id="greenGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#3b82f6"/>
+    </marker>
+    <marker id="arrowCyan" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#06b6d4"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#10b981"/>
+    </marker>
+    <marker id="arrowAmber" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#f59e0b"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="920" height="850" fill="url(#bg)"/>
+
+  <!-- Title -->
+  <text x="460" y="38" text-anchor="middle" fill="#e8edf5" font-size="18" font-weight="bold" letter-spacing="2">WEFT MISSION ORCHESTRATION ARCHITECTURE</text>
+  <text x="460" y="58" text-anchor="middle" fill="#5a6486" font-size="11">LangGraph Lifecycle · Mission Engine · Worker Registry · Evidence Aggregation</text>
+
+  <!-- ============================================================ -->
+  <!-- LAYER 1: USER / API -->
+  <!-- ============================================================ -->
+
+  <rect x="370" y="82" width="180" height="44" rx="6" fill="#131b30" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="460" y="108" text-anchor="middle" fill="#e8edf5" font-size="13" font-weight="bold">User / FastAPI</text>
+
+  <line x1="460" y1="126" x2="460" y2="148" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
+
+  <!-- ============================================================ -->
+  <!-- LAYER 2: MISSION ENGINE -->
+  <!-- ============================================================ -->
+
+  <!-- LangGraph Lifecycle Box -->
+  <rect x="120" y="150" width="680" height="260" rx="12" fill="#0a0e1a" stroke="#1e2a45" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <text x="140" y="175" fill="#5a6486" font-size="10" font-weight="bold">LANGGRAPH MISSION LIFECYCLE</text>
+
+  <!-- 4 nodes in the lifecycle -->
+  <!-- Node 1: Plan -->
+  <rect x="155" y="192" width="150" height="90" rx="8" fill="#131b30" stroke="#06b6d4" stroke-width="2"/>
+  <rect x="159" y="196" width="142" height="14" rx="5" fill="#1c2744"/>
+  <text x="230" y="208" text-anchor="middle" fill="#06b6d4" font-size="9" font-weight="bold">1. PLAN</text>
+  <text x="230" y="226" text-anchor="middle" fill="#e8edf5" font-size="11">Supervisor Planner</text>
+  <text x="230" y="240" text-anchor="middle" fill="#8892b0" font-size="8">Supervisor selects workers,</text>
+  <text x="230" y="252" text-anchor="middle" fill="#8892b0" font-size="8">creates task DAG, resolves deps</text>
+  <text x="230" y="272" text-anchor="middle" fill="#5a6486" font-size="8">supervisor.py</text>
+
+  <!-- Arrow 1→2 -->
+  <line x1="305" y1="237" x2="340" y2="237" stroke="#06b6d4" stroke-width="1.5" marker-end="url(#arrowCyan)"/>
+
+  <!-- Node 2: Execute -->
+  <rect x="345" y="192" width="150" height="90" rx="8" fill="#131b30" stroke="#10b981" stroke-width="2"/>
+  <rect x="349" y="196" width="142" height="14" rx="5" fill="#064e3b"/>
+  <text x="420" y="208" text-anchor="middle" fill="#10b981" font-size="9" font-weight="bold">2. EXECUTE</text>
+  <text x="420" y="226" text-anchor="middle" fill="#e8edf5" font-size="11">Worker Dispatcher</text>
+  <text x="420" y="240" text-anchor="middle" fill="#8892b0" font-size="8">ThreadPoolExecutor runs ready</text>
+  <text x="420" y="252" text-anchor="middle" fill="#8892b0" font-size="8">tasks in parallel waves</text>
+  <text x="420" y="272" text-anchor="middle" fill="#5a6486" font-size="8">graph.py:_execute_tasks</text>
+
+  <!-- Retry indicator -->
+  <rect x="360" y="278" width="120" height="16" rx="4" fill="none" stroke="#f59e0b" stroke-width="1" stroke-dasharray="2,2"/>
+  <text x="420" y="290" text-anchor="middle" fill="#f59e0b" font-size="8">Retry policy · Timeouts</text>
+
+  <!-- Arrow 2→3 -->
+  <line x1="495" y1="237" x2="530" y2="237" stroke="#10b981" stroke-width="1.5" marker-end="url(#arrowGreen)"/>
+
+  <!-- Node 3: Aggregate -->
+  <rect x="535" y="192" width="150" height="90" rx="8" fill="#131b30" stroke="#3b82f6" stroke-width="2"/>
+  <rect x="539" y="196" width="142" height="14" rx="5" fill="#1e293b"/>
+  <text x="610" y="208" text-anchor="middle" fill="#3b82f6" font-size="9" font-weight="bold">3. AGGREGATE</text>
+  <text x="610" y="226" text-anchor="middle" fill="#e8edf5" font-size="11">Evidence Aggregator</text>
+  <text x="610" y="240" text-anchor="middle" fill="#8892b0" font-size="8">Collect findings across all</text>
+  <text x="610" y="252" text-anchor="middle" fill="#8892b0" font-size="8">completed workers, dedup</text>
+  <text x="610" y="272" text-anchor="middle" fill="#5a6486" font-size="8">mission.py:aggregate_evidence</text>
+
+  <!-- Arrow 3→4 -->
+  <line x1="685" y1="237" x2="710" y2="237" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
+
+  <!-- Node 4: Summarize -->
+  <rect x="715" y="192" width="60" height="90" rx="8" fill="#131b30" stroke="#8b5cf6" stroke-width="2"/>
+  <rect x="719" y="196" width="52" height="14" rx="5" fill="#3b1f6e"/>
+  <text x="745" y="215" text-anchor="middle" fill="#8b5cf6" font-size="9" font-weight="bold">4. SUM</text>
+  <text x="745" y="235" text-anchor="middle" fill="#e8edf5" font-size="10">Confidence</text>
+  <text x="745" y="248" text-anchor="middle" fill="#e8edf5" font-size="10">Summary</text>
+  <text x="745" y="265" text-anchor="middle" fill="#5a6486" font-size="7">graph.py</text>
+
+  <!-- Events bar below lifecycle -->
+  <rect x="155" y="300" width="620" height="28" rx="6" fill="#0f172a" stroke="#1e2a45" stroke-width="1"/>
+  <text x="170" y="318" fill="#5a6486" font-size="9">Events emitted at every step:  mission.created → planned → task.started → task.completed → evidence.aggregated → mission.completed (8+ events per mission)</text>
+
+  <!-- Timeline below events -->
+  <rect x="155" y="335" width="620" height="20" rx="4" fill="#0f172a" stroke="none"/>
+  <rect x="157" y="337" width="70" height="16" rx="3" fill="#1e293b"/>
+  <text x="192" y="349" text-anchor="middle" fill="#8892b0" font-size="7">created</text>
+  <rect x="235" y="337" width="70" height="16" rx="3" fill="#1e293b"/>
+  <text x="270" y="349" text-anchor="middle" fill="#8892b0" font-size="7">planning</text>
+  <rect x="313" y="337" width="70" height="16" rx="3" fill="#1e293b"/>
+  <text x="348" y="349" text-anchor="middle" fill="#8892b0" font-size="7">in_progress</text>
+  <rect x="391" y="337" width="70" height="16" rx="3" fill="#1e293b"/>
+  <text x="426" y="349" text-anchor="middle" fill="#8892b0" font-size="7">executing</text>
+  <rect x="469" y="337" width="70" height="16" rx="3" fill="#1e293b"/>
+  <text x="504" y="349" text-anchor="middle" fill="#8892b0" font-size="7">aggregating</text>
+  <rect x="547" y="337" width="70" height="16" rx="3" fill="#1e293b"/>
+  <text x="582" y="349" text-anchor="middle" fill="#8892b0" font-size="7">completed</text>
+
+  <!-- ============================================================ -->
+  <!-- LAYER 3: WORKER REGISTRY -->
+  <!-- ============================================================ -->
+
+  <line x1="230" y1="380" x2="230" y2="410" stroke="#06b6d4" stroke-width="1.5" marker-end="url(#arrowCyan)"/>
+  <text x="240" y="398" fill="#5a6486" font-size="8">lookup worker by ID</text>
+
+  <rect x="140" y="412" width="180" height="50" rx="8" fill="#0f172a" stroke="#06b6d4" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="230" y="432" text-anchor="middle" fill="#e8edf5" font-size="11" font-weight="bold">Worker Registry</text>
+  <text x="230" y="450" text-anchor="middle" fill="#5a6486" font-size="8">register() · can_handle() · health</text>
+
+  <!-- ============================================================ -->
+  <!-- LAYER 4: WORKERS -->
+  <!-- ============================================================ -->
+
+  <line x1="230" y1="462" x2="230" y2="482" stroke="#06b6d4" stroke-width="1.5" marker-end="url(#arrowCyan)"/>
+
+  <!-- Workers row -->
+  <rect x="75" y="485" width="200" height="65" rx="8" fill="#131b30" stroke="#10b981" stroke-width="2"/>
+  <rect x="79" y="489" width="192" height="14" rx="5" fill="#064e3b"/>
+  <text x="175" y="501" text-anchor="middle" fill="#10b981" font-size="9" font-weight="bold">ACTIVE</text>
+  <text x="175" y="518" text-anchor="middle" fill="#e8edf5" font-size="10" font-weight="bold">Synthesis Regression</text>
+  <text x="175" y="534" text-anchor="middle" fill="#8892b0" font-size="8">synthesis_worker.py</text>
+  <text x="175" y="546" text-anchor="middle" fill="#5a6486" font-size="7">Wraps existing agent</text>
+
+  <rect x="295" y="485" width="200" height="65" rx="8" fill="#131b30" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,2"/>
+  <rect x="299" y="489" width="192" height="14" rx="5" fill="#451a03"/>
+  <text x="395" y="501" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="bold">STUB</text>
+  <text x="395" y="518" text-anchor="middle" fill="#e8edf5" font-size="10" font-weight="bold">Constraint Intent</text>
+  <text x="395" y="534" text-anchor="middle" fill="#8892b0" font-size="8">constraint_worker.py</text>
+  <text x="395" y="546" text-anchor="middle" fill="#f59e0b" font-size="7">Extension point</text>
+
+  <rect x="515" y="485" width="200" height="65" rx="8" fill="#131b30" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,2"/>
+  <rect x="519" y="489" width="192" height="14" rx="5" fill="#451a03"/>
+  <text x="615" y="501" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="bold">STUB</text>
+  <text x="615" y="518" text-anchor="middle" fill="#e8edf5" font-size="10" font-weight="bold">STA Closure</text>
+  <text x="615" y="534" text-anchor="middle" fill="#8892b0" font-size="8">sta_worker.py</text>
+  <text x="615" y="546" text-anchor="middle" fill="#f59e0b" font-size="7">Extension point</text>
+
+  <!-- Future workers -->
+  <rect x="735" y="485" width="140" height="65" rx="8" fill="#131b30" stroke="#5a6486" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="805" y="518" text-anchor="middle" fill="#5a6486" font-size="10">7 more workers</text>
+  <text x="805" y="534" text-anchor="middle" fill="#5a6486" font-size="8">Planned</text>
+
+  <!-- ============================================================ -->
+  <!-- LAYER 5: OUTPUT -->
+  <!-- ============================================================ -->
+
+  <line x1="175" y1="550" x2="175" y2="575" stroke="#10b981" stroke-width="1.5" marker-end="url(#arrowGreen)"/>
+
+  <rect x="95" y="578" width="730" height="70" rx="8" fill="#0f172a" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="460" y="598" text-anchor="middle" fill="#e8edf5" font-size="11" font-weight="bold">Mission Output</text>
+
+  <rect x="110" y="605" width="170" height="36" rx="5" fill="#131b30" stroke="#1e2a45" stroke-width="1"/>
+  <text x="195" y="620" text-anchor="middle" fill="#8892b0" font-size="8">Evidence Bundle</text>
+  <text x="195" y="633" text-anchor="middle" fill="#5a6486" font-size="7">Findings · Metrics</text>
+
+  <rect x="295" y="605" width="170" height="36" rx="5" fill="#131b30" stroke="#1e2a45" stroke-width="1"/>
+  <text x="380" y="620" text-anchor="middle" fill="#8892b0" font-size="8">Mission Summary</text>
+  <text x="380" y="633" text-anchor="middle" fill="#5a6486" font-size="7">Workflow + result</text>
+
+  <rect x="480" y="605" width="170" height="36" rx="5" fill="#131b30" stroke="#1e2a45" stroke-width="1"/>
+  <text x="565" y="620" text-anchor="middle" fill="#8892b0" font-size="8">Confidence Score</text>
+  <text x="565" y="633" text-anchor="middle" fill="#5a6486" font-size="7">0.0 – 1.0</text>
+
+  <rect x="665" y="605" width="145" height="36" rx="5" fill="#131b30" stroke="#1e2a45" stroke-width="1"/>
+  <text x="737" y="620" text-anchor="middle" fill="#8892b0" font-size="8">Event Log</text>
+  <text x="737" y="633" text-anchor="middle" fill="#5a6486" font-size="7">8+ events</text>
+
+  <line x1="460" y1="648" x2="460" y2="668" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
+
+  <!-- SQLite -->
+  <rect x="340" y="670" width="240" height="44" rx="8" fill="#131b30" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="460" y="690" text-anchor="middle" fill="#e8edf5" font-size="11" font-weight="bold">SQLite (missions + all existing tables)</text>
+  <text x="460" y="706" text-anchor="middle" fill="#5a6486" font-size="8">missions · mission_events · agents · runs · findings · evidence</text>
+
+  <line x1="460" y1="714" x2="460" y2="735" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
+
+  <!-- Dashboard endpoints -->
+  <rect x="320" y="738" width="280" height="44" rx="8" fill="#0f172a" stroke="#06b6d4" stroke-width="1.5"/>
+  <text x="460" y="758" text-anchor="middle" fill="#e8edf5" font-size="11" font-weight="bold">Dashboard API</text>
+  <text x="460" y="774" text-anchor="middle" fill="#5a6486" font-size="9">GET /api/missions · POST /api/missions · GET /api/missions/{id} · GET /api/missions-stats</text>
+
+  <!-- Legend -->
+  <rect x="35" y="650" width="170" height="130" rx="8" fill="#0f172a" stroke="#1e2a45" stroke-width="1"/>
+  <text x="120" y="670" text-anchor="middle" fill="#8892b0" font-size="10" font-weight="bold">KEY</text>
+
+  <rect x="50" y="680" width="12" height="12" rx="3" fill="none" stroke="#10b981" stroke-width="2"/>
+  <text x="70" y="691" fill="#10b981" font-size="9">Active worker</text>
+
+  <rect x="50" y="700" width="12" height="12" rx="3" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3,2"/>
+  <text x="70" y="711" fill="#f59e0b" font-size="9">Stub / extension point</text>
+
+  <rect x="50" y="720" width="12" height="12" rx="3" fill="none" stroke="#06b6d4" stroke-width="2"/>
+  <text x="70" y="731" fill="#06b6d4" font-size="9">LangGraph lifecycle</text>
+
+  <rect x="50" y="740" width="12" height="12" rx="3" fill="none" stroke="#5a6486" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="70" y="751" fill="#5a6486" font-size="9">Future extension</text>
+
+  <rect x="50" y="760" width="12" height="12" rx="3" fill="none" stroke="#1e2a45" stroke-width="1" stroke-dasharray="6,3"/>
+  <text x="70" y="771" fill="#5a6486" font-size="9">Lifecycle boundary</text>
+</svg>

@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ManifestPreflightInput",
+  "description": "Input for the manifest-preflight skill — two synthesis run manifests to validate",
+  "type": "object",
+  "properties": {
+    "baseline_manifest_path": {
+      "type": "string",
+      "description": "Path to the baseline run manifest file (JSON or YAML)"
+    },
+    "candidate_manifest_path": {
+      "type": "string",
+      "description": "Path to the candidate run manifest file (JSON or YAML)"
+    },
+    "work_dir": {
+      "type": "string",
+      "description": "Working directory for resolving relative paths in the manifest"
+    }
+  },
+  "required": ["baseline_manifest_path", "candidate_manifest_path"]
+}

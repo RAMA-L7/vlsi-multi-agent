@@ -1,0 +1,19 @@
+# DFT Handoff Agent — Configuration
+agent:
+  id: dft-handoff-agent
+  version: "1.0.0"
+  name: "DFT Handoff Agent"
+  description: "Check scan chains and fault coverage against target; flag broken/empty chains."
+  owner: "VLSI Agent Team"
+  status: "implemented"
+capabilities:
+  supported_tasks: [scan-chain-check, coverage-check]
+  required_artifacts: [scan_report]
+  permissions: [read, execute_in_sandbox]
+safety:
+  read_only_default: true
+  sandbox_execution: true
+  abstain_conditions: [report_missing, nothing_parsed]
+modes:
+  standalone: {entry_point: "adapters/agent.py"}
+  orchestrated: {entry_point: "orchestration/workers/dft_worker.py"}

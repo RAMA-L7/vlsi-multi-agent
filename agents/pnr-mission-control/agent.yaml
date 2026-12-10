@@ -1,0 +1,20 @@
+# PnR Mission Control — Configuration
+agent:
+  id: pnr-mission-control
+  version: "1.0.0"
+  name: "PnR Mission Control"
+  description: "Analyze PnR logs (area/utilization/wirelength/slack/DRC) candidate vs baseline."
+  owner: "VLSI Agent Team"
+  status: "implemented"
+capabilities:
+  supported_tasks: [pnr-analysis, congestion-check]
+  required_artifacts: [candidate_log]
+  optional_artifacts: [baseline_log]
+  permissions: [read, execute_in_sandbox]
+safety:
+  read_only_default: true
+  sandbox_execution: true
+  abstain_conditions: [log_missing, no_parsable_metrics]
+modes:
+  standalone: {entry_point: "adapters/agent.py"}
+  orchestrated: {entry_point: "orchestration/workers/pnr_worker.py"}

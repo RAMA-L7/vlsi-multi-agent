@@ -1,0 +1,10 @@
+{
+  "task_id": "test-syn-reg-003",
+  "caller": "engineer",
+  "execution_mode": "standalone",
+  "design_id": "block_A",
+  "baseline_revision": {
+    "version": "v5.2"
+  },
+  "requested_outcome": "investigation"
+}

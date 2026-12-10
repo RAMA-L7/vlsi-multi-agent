@@ -1,0 +1,48 @@
+# Per-design project configuration (blueprint Phase 1).
+# Filled by `weft init` at onboarding; this sample targets the block_A fixtures
+# with open-source tools. At a licensed site, replace tool commands/env here —
+# agents and canonical schemas do not change (blueprint §5).
+design:
+  name: block_A
+  golden_baseline: agents/synthesis-regression-agent/fixtures/baseline
+
+tools:
+  yosys:
+    binary: yosys
+  openroad:
+    binary: openroad
+  opensta:
+    binary: sta
+  # Licensed tools (activate at a licensed site by setting binary + allowlist):
+  # design_compiler: {binary: dc_shell}
+  # primetime:       {binary: pt_shell}
+  # genus:           {binary: genus}
+  # tempus:          {binary: tempus}
+
+pdk:
+  name: sky130  # or nangate45; liberty/def paths are site-specific
+  liberty: ""
+
+corners:
+  - name: typical
+    liberty: ""
+
+# Autonomy envelope (blueprint §6): only these argv prefixes may be executed,
+# only inside runs/<mission_id>/workspace sandbox copies.
+autonomy:
+  allowlist:
+    yosys: ["yosys"]
+    openroad: ["openroad"]
+    sta: ["sta"]
+    python: ["python3"]
+  budgets:
+    max_seconds_per_job: 1800
+    max_jobs_per_mission: 20
+
+thresholds:
+  constraint:
+    min_exception_coverage_pct: 80
+  dft:
+    target_coverage_pct: 90
+  power:
+    max_ir_drop_pct_of_vdd: 10

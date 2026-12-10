@@ -1,0 +1,39 @@
+# Physical Verification Agent — Configuration
+agent:
+  id: physical-verification-agent
+  version: "1.0.0"
+  name: "Physical Verification Agent"
+  description: >
+    Normalize DRC/LVS results into one violation list with waiver governance
+    (justification + owner + expiry) and signoff-style evidence.
+  owner: "VLSI Agent Team"
+  status: "implemented"
+
+capabilities:
+  supported_tasks:
+    - drc-analysis
+    - lvs-analysis
+    - waiver-governance
+  required_artifacts:
+    - drc_report or lvs_report
+  tool_adapters:
+    - klayout
+    - netgen
+    - calibre      # sample_verified parser
+    - pegasus      # sample_verified parser
+  permissions:
+    - read
+    - execute_in_sandbox
+
+safety:
+  read_only_default: true
+  sandbox_execution: true
+  abstain_conditions:
+    - no_drc_or_lvs_report
+  max_confidence_without_human: 0.9
+
+modes:
+  standalone:
+    entry_point: "adapters/agent.py"
+  orchestrated:
+    entry_point: "orchestration/workers/physverif_worker.py"

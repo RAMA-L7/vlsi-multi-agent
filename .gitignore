@@ -1,0 +1,29 @@
+# Dependencies / build output
+node_modules/
+.next/
+dist/
+build/
+*.egg-info/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Runtime / autonomous-run artifacts
+runs/
+result.json
+result2.json
+*.log
+
+# Local dashboard database
+weft-dashboard/data/*.db
+dashboard/*.db
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

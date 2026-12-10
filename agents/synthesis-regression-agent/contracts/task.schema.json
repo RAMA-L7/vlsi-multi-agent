@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SynthesisRegressionTask",
+  "description": "Task contract for the Synthesis Regression Agent — defines what the agent receives",
+  "type": "object",
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "description": "Stable unique identifier for this task"
+    },
+    "caller": {
+      "type": "string",
+      "enum": ["engineer", "api", "orchestrator"],
+      "description": "Who invoked this agent"
+    },
+    "execution_mode": {
+      "type": "string",
+      "enum": ["standalone", "orchestrated"],
+      "description": "Whether running standalone or under orchestrator"
+    },
+    "design_id": {
+      "type": "string",
+      "description": "Project/block identity"
+    },
+    "baseline_revision": {
+      "type": "object",
+      "properties": {
+        "version": { "type": "string" },
+        "manifest_path": { "type": "string" }
+      },
+      "required": ["version", "manifest_path"],
+      "description": "Baseline synthesis run manifest path and version"
+    },
+    "candidate_revision": {
+      "type": "object",
+      "properties": {
+        "version": { "type": "string" },
+        "manifest_path": { "type": "string" }
+      },
+      "required": ["version", "manifest_path"],
+      "description": "Candidate synthesis run manifest path and version"
+    },
+    "requested_outcome": {
+      "type": "string",
+      "enum": ["investigation", "preflight", "revalidation", "package"],
+      "description": "What the caller expects from this agent"
+    },
+    "work_dir": {
+      "type": "string",
+      "description": "Working directory for resolving relative paths"
+    },
+    "permissions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": ["read"],
+      "description": "Permissions granted for this task"
+    },
+    "resource_budget": {
+      "type": "object",
+      "properties": {
+        "runtime_seconds": { "type": "integer", "default": 300 },
+        "licenses": { "type": "integer", "default": 0 },
+        "retries": { "type": "integer", "default": 2 }
+      }
+    }
+  },
+  "required": ["task_id", "caller", "baseline_revision", "candidate_revision"]
+}

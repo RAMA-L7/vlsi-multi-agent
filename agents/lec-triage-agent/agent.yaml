@@ -1,0 +1,19 @@
+# LEC Triage Agent — Configuration
+agent:
+  id: lec-triage-agent
+  version: "1.0.0"
+  name: "LEC Triage Agent"
+  description: "Triage equivalence results: inequivalent points are critical, aborted points inconclusive."
+  owner: "VLSI Agent Team"
+  status: "implemented"
+capabilities:
+  supported_tasks: [lec-analysis]
+  required_artifacts: [lec_report]
+  permissions: [read, execute_in_sandbox]
+safety:
+  read_only_default: true
+  sandbox_execution: true
+  abstain_conditions: [report_missing, no_points_parsed]
+modes:
+  standalone: {entry_point: "adapters/agent.py"}
+  orchestrated: {entry_point: "orchestration/workers/lec_worker.py"}

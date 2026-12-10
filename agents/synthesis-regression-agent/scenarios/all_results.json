@@ -1,0 +1,62 @@
+[
+  {
+    "key": "A",
+    "name": "Clock Period Change",
+    "story": "Engineer relaxed CPU_CLK from 2.0ns to 2.1ns. This should have HELPED timing (more margin), but TNS got WORSE because more paths became violators when the clock domain grouping changed.",
+    "verdict": "regression_detected",
+    "expected": "regression_detected",
+    "correct": true,
+    "confidence": 0.95,
+    "findings_count": 2,
+    "trajectory_score": 100.0,
+    "duration_ms": 14
+  },
+  {
+    "key": "B",
+    "name": "RTL Addition \u2014 More Logic Added",
+    "story": "Engineer added a new pipeline stage with 500 extra cells. Area increased, timing paths got longer, WNS degraded.",
+    "verdict": "regression_detected",
+    "expected": "regression_detected",
+    "correct": true,
+    "confidence": 0.3,
+    "findings_count": 3,
+    "trajectory_score": 85.7,
+    "duration_ms": 16
+  },
+  {
+    "key": "C",
+    "name": "Library Swap \u2014 Different Tech Library",
+    "story": "Team switched from 'typical' to 'slow' library corner. All timing got worse across the board.",
+    "verdict": "regression_detected",
+    "expected": "regression_detected",
+    "correct": true,
+    "confidence": 0.3,
+    "findings_count": 2,
+    "trajectory_score": 85.7,
+    "duration_ms": 23
+  },
+  {
+    "key": "D",
+    "name": "Power Regression \u2014 Clock Gating Disabled",
+    "story": "Engineer disabled clock gating to debug an issue and forgot to re-enable it. Power jumped 35%.",
+    "verdict": "regression_detected",
+    "expected": "regression_detected",
+    "correct": true,
+    "confidence": 0.3,
+    "findings_count": 2,
+    "trajectory_score": 85.7,
+    "duration_ms": 15
+  },
+  {
+    "key": "E",
+    "name": "Clean Run \u2014 No Significant Changes",
+    "story": "Both runs used identical inputs. No regressions expected.",
+    "verdict": "no_significant_change",
+    "expected": "no_significant_change",
+    "correct": true,
+    "confidence": 0.95,
+    "findings_count": 0,
+    "trajectory_score": 100.0,
+    "duration_ms": 24
+  }
+]

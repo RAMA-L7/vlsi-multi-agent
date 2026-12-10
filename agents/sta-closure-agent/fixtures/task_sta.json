@@ -1,0 +1,5 @@
+{
+  "task_id": "sta-demo-001",
+  "baseline_report": "agents/sta-closure-agent/fixtures/baseline_loose.timing.rpt",
+  "candidate_report": "agents/sta-closure-agent/fixtures/candidate_tight.timing.rpt"
+}

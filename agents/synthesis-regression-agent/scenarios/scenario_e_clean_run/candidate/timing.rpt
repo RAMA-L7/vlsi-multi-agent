@@ -1,0 +1,73 @@
+********************************************************************************
+  Report : timing
+          -path full
+          -delay max
+          -max_paths 10
+          -nworst 5
+  Design : block_A
+  Version: 2024.06
+********************************************************************************
+
+  Operating Conditions: typical_1v0_25c
+  Library: typical.db
+
+  Startpoint: cpu_reg_0 (rising edge-triggered flip-flop clocked by CPU_CLK)
+  Endpoint:   alu_out_reg_0 (rising edge-triggered flip-flop clocked by CPU_CLK)
+  Path Group: CPU_CLK
+  Path Type: max
+
+  Point                                                   Incr     Path
+  --------------------------------------------------------------- ---------
+  clock CPU_CLK (rise edge)                               0.00     0.00
+  clock network delay (propagated)                        0.35     0.35
+  cpu_reg_0/CK (DFFQXL)                                   0.00     0.35
+  cpu_reg_0/Q (DFFQXL)                                    0.12     0.47
+  U3456/Z (BUFX16)                                        0.08     0.55
+  U3457/Z (NAND2X8)                                       0.15     0.70
+  U3458/Z (AOI22X4)                                       0.22     0.92
+  U3459/Z (INVX32)                                        0.18     1.10
+  U3460/Z (NOR2X4)                                        0.14     1.24
+  U3461/Z (OAI21X2)                                       0.11     1.35
+  U3462/Z (BUFX12)                                        0.09     1.44
+  alu_out_reg_0/D (DFFQXL)                                0.06     1.50
+  data arrival time                                                1.50
+
+  clock CPU_CLK (rise edge)                               2.00     2.00
+  clock network delay (propagated)                        0.35     2.35
+  clock uncertainty                                       -0.10    2.25
+  alu_out_reg_0/CK (DFFQXL)                                        2.25
+  library setup time                                      -0.20    2.05
+  data required time                                               2.05
+  ---------------------------------------------------------------
+  data required time                                       2.05
+  data arrival time                                        1.50
+  ---------------------------------------------------------------
+  slack (MET)                                              0.55
+
+  Startpoint: data_in_reg_0 (rising edge-triggered flip-flop clocked by CPU_CLK)
+  Endpoint:   exec_pipe_reg (rising edge-triggered flip-flop clocked by CPU_CLK)
+  Path Group: CPU_CLK
+
+  Point                                                   Incr     Path
+  --------------------------------------------------------------- ---------
+  ...
+  slack (MET)                                              0.42
+
+  Startpoint: clk_gate_reg (rising edge-triggered flip-flop clocked by CPU_CLK)
+  Endpoint:   clk_gate_ctrl (falling edge-triggered flip-flop clocked by CPU_CLK)
+  Path Group: CPU_CLK
+  Path Type: max
+
+  Point                                                   Incr     Path
+  --------------------------------------------------------------- ---------
+  ...
+  slack (VIOLATED)                                        -0.05
+
+********************************************************************************
+  Timing Summary
+********************************************************************************
+  WNS: -0.05
+  TNS: -12.50
+  Number of Violated Paths: 8
+  Total Paths: 452
+  Timing MET Ratio: 98.2%

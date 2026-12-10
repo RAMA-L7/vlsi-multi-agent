@@ -1,0 +1,56 @@
+********************************************************************************
+  Report : timing
+          -path full
+          -delay max
+          -max_paths 10
+          -nworst 5
+  Design : block_A
+  Version: 2024.06
+********************************************************************************
+
+  Operating Conditions: typical_1v0_25c
+  Library: typical.db
+
+  Startpoint: cpu_reg_0 (rising edge-triggered flip-flop clocked by CPU_CLK)
+  Endpoint:   alu_out_reg_0 (rising edge-triggered flip-flop clocked by CPU_CLK)
+  Path Group: CPU_CLK
+  Path Type: max
+
+  Point                                                   Incr     Path
+  --------------------------------------------------------------- ---------
+  clock CPU_CLK (rise edge)                               0.00     0.00
+  clock network delay (propagated)                        0.38     0.38
+  cpu_reg_0/CK (DFFQXL)                                   0.00     0.38
+  cpu_reg_0/Q (DFFQXL)                                    0.12     0.50
+  U3476/Z (BUFX16)                                        0.08     0.58
+  U3477/Z (NAND2X8)                                       0.15     0.73
+  U3478/Z (AOI22X4)                                       0.22     0.95
+  U3479/Z (INVX32)                                        0.18     1.13
+  U3480/Z (NOR2X4)                                        0.14     1.27
+  U3481/Z (OAI21X2)                                       0.11     1.38
+  U3482/Z (BUFX12)                                        0.09     1.47
+  alu_out_reg_0/D (DFFQXL)                                0.07     1.54
+  data arrival time                                                1.54
+
+  clock CPU_CLK (rise edge)                               2.00     2.00
+  clock network delay (propagated)                        0.38     2.38
+  clock uncertainty                                       -0.10    2.28
+  alu_out_reg_0/CK (DFFQXL)                                        2.28
+  library setup time                                      -0.22    2.06
+  data required time                                               2.06
+  ---------------------------------------------------------------
+  data required time                                       2.06
+  data arrival time                                        1.54
+  ---------------------------------------------------------------
+  slack (MET)                                              0.52
+
+  ...
+
+********************************************************************************
+  Timing Summary
+********************************************************************************
+  WNS: -0.12
+  TNS: -28.40
+  Number of Violated Paths: 15
+  Total Paths: 452
+  Timing MET Ratio: 96.7%

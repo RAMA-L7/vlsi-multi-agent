@@ -1,0 +1,20 @@
+# Power Integrity & Reliability Agent — Configuration
+agent:
+  id: power-integrity-agent
+  version: "1.0.0"
+  name: "Power Integrity & Reliability Agent"
+  description: "Analyze power reports and IR/EM summaries: growth vs baseline, leakage share, IR budget, EM violations."
+  owner: "VLSI Agent Team"
+  status: "implemented"
+capabilities:
+  supported_tasks: [power-analysis, ir-drop-check, em-check]
+  required_artifacts: [power_report]
+  optional_artifacts: [baseline_power_report, ir_report]
+  permissions: [read, execute_in_sandbox]
+safety:
+  read_only_default: true
+  sandbox_execution: true
+  abstain_conditions: [report_missing, no_metrics_parsed]
+modes:
+  standalone: {entry_point: "adapters/agent.py"}
+  orchestrated: {entry_point: "orchestration/workers/power_worker.py"}

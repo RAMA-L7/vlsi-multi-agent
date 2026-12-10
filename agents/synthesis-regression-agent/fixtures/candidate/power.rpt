@@ -1,0 +1,20 @@
+********************************************************************************
+  Report : power
+  Design : block_A
+  Version: 2024.06
+********************************************************************************
+
+  Operating Conditions: typical_1v0_25c
+
+  Internal Power:     22.8 mW
+  Switching Power:    16.1 mW
+  Leakage Power:      7.0  mW
+
+  Total Power:        45.9 mW
+
+  Power Group Summary:
+    Register:         18.5 mW
+    Combinational:    15.6 mW
+    Clock:            8.6  mW
+    Memory:           2.1  mW
+    IO:               1.1  mW

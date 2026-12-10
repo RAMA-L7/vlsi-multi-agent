@@ -1,0 +1,7 @@
+Report : timing
+Design : block_A
+WNS: -0.13
+TNS: -18.20
+Number of Violated Paths: 12
+Total Paths: 452
+Timing MET Ratio: 97.3%

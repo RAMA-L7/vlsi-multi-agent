@@ -1,0 +1,4 @@
+﻿Scan chain report (fixture)
+Chain scan_chain_0: length 128
+Chain scan_chain_1: length 96
+Stuck-at coverage: 96.2%
