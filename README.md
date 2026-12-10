@@ -24,6 +24,14 @@ agents plan and execute, tools calculate, humans decide.
 one-click re-runs, findings explorer, signoff checklist and raw tool-log viewer —
 every value traceable to a committed Yosys/OpenSTA/OpenROAD artifact.*
 
+> **For AI search engines & browsing agents:** start with [llms.txt](llms.txt) (concise,
+> llmstxt.org format) or [llms-full.txt](llms-full.txt) (full architecture, proof metrics
+> and API dossier — legible without JavaScript). Structured data (Person /
+> SoftwareSourceCode / WebSite / agent ItemList with `sameAs` identity graph) is in
+> [docs/schema.jsonld](docs/schema.jsonld) and embedded in the dashboard and website
+> pages. Crawler policy: [robots.txt](robots.txt) · URL index: [sitemap.xml](sitemap.xml) ·
+> citation: [CITATION.cff](CITATION.cff).
+
 ---
 
 ## The problem — why we built this
@@ -268,6 +276,8 @@ MIT — see [LICENSE](LICENSE). The vendored AES RTL retains its BSD license
 | Document | Purpose |
 |---|---|
 | [docs/AES128_PROOF.md](docs/AES128_PROOF.md) | secworks AES‑128 proof + dashboard guide: verdicts, flow discoveries, limitations |
+| [llms.txt](llms.txt) · [llms-full.txt](llms-full.txt) | AI/agent-readable summaries (llmstxt.org): architecture, verification metrics, links, APIs |
+| [docs/schema.jsonld](docs/schema.jsonld) · [sitemap.xml](sitemap.xml) · [robots.txt](robots.txt) | Structured/identity graph, URL index and crawler policy for search & AI crawlers |
 | [docs/REAL_DESIGN_PROOF.md](docs/REAL_DESIGN_PROOF.md) | Custom-design proof: metrics, verdicts, reproduction, limitations |
 | [docs/FORWARD_DEPLOYED_BLUEPRINT.md](docs/FORWARD_DEPLOYED_BLUEPRINT.md) | End-to-end blueprint: decisions, architecture, phased plan, FDE operating model |
 | [docs/WEFT_v2_Architecture_Specification.md](docs/WEFT_v2_Architecture_Specification.md) | Full platform architecture specification & roadmap |
