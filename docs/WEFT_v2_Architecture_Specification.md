@@ -3310,8 +3310,9 @@ This appendix maps existing code to the architecture sections, confirming which 
 | Worker Registry | ✅ Existing | `orchestration/worker_registry.py` |
 | Base Worker interface | ✅ Existing | `orchestration/workers/base_worker.py` |
 | Synthesis Worker | ✅ Existing | `orchestration/workers/synthesis_worker.py` |
-| Constraint Worker | ⚠️ Stub | `orchestration/workers/constraint_worker.py` |
-| STA Worker | ⚠️ Stub | `orchestration/workers/sta_worker.py` |
+| Constraint Worker | ✅ Existing (implemented 2026-12-10) | `orchestration/workers/constraint_worker.py` |
+| STA Worker | ✅ Existing (implemented 2026-12-10) | `orchestration/workers/sta_worker.py` |
+| Remaining 8 Workers | ✅ Existing (implemented 2026-12-10) | `orchestration/workers/{synthesis,physverif,eco,pnr,dft,lec,power,signoff}_worker.py` |
 | Event system | ✅ Existing | `orchestration/events.py` |
 | SQLite persistence | ✅ Existing | `orchestration/persistence.py` |
 | Mission Schema | ✅ Existing | `orchestration/schemas.py` |
@@ -3325,7 +3326,7 @@ This appendix maps existing code to the architecture sections, confirming which 
 | Agent skills | ✅ Existing | `agents/*/skills/*/` |
 | Worker plugin discovery | 🔮 Phase 2 | — |
 | Skill Platform | 🔮 Phase 3 | — |
-| Tool Gateway | 🔮 Phase 4 | — |
+| Tool Gateway | ✅ Existing (canonical parsers + adapters + sandbox runner, 2026-12-10) | `tool_adapters/` |
 | LLM Gateway | 🔮 Phase 5 | — |
 | Event streaming (SSE/WS) | 🔮 Phase 6 | — |
 | React SPA | 🔮 Phase 7 | — |

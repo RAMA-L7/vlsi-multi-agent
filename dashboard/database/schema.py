@@ -140,7 +140,7 @@ def seed_initial_agents(conn):
          "skills": '["pv-manifest-preflight","drc-root-family-clustering","lvs-mismatch-dependency-tree","erc-perc-intent-audit","antenna-fill-impact","waiver-governance","deck-delta-analysis"]',
          "permissions": '["read","execute_in_sandbox"]',
          "safety_boundary": "Must not modify layout or decks, accept LVS, waive markers, or declare physical verification clean."},
-        {"id": "power-reliability-agent", "name": "Power Integrity & Reliability Agent",
+        {"id": "power-integrity-agent", "name": "Power Integrity & Reliability Agent",
          "description": "Static/dynamic IR, EM, thermal, aging, and multi-voltage coverage.",
          "version": "1.0.0", "status": "active",
          "skills": '["pg-model-preflight","activity-mapping-audit","dynamic-ir-coverage","em-violation-normalization","thermal-model-synchronization","aging-mission-profile","multi-voltage-crossing-coverage"]',
@@ -153,6 +153,11 @@ def seed_initial_agents(conn):
          "permissions": '["read","execute_in_sandbox"]',
          "safety_boundary": "Must not select the tapeout baseline or grant signoff."},
     ]
+    # Align legacy dashboard id with the worker_id used by orchestration/ECO.
+    try:
+        conn.execute("UPDATE agents SET id='power-integrity-agent' WHERE id='power-reliability-agent'")
+    except Exception:
+        pass
     for a in agents:
         conn.execute("""INSERT OR IGNORE INTO agents (id, name, description, version, status, skills, permissions, safety_boundary)
             VALUES (:id, :name, :description, :version, :status, :skills, :permissions, :safety_boundary)""", a)

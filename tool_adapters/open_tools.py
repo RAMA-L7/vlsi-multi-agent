@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Open-source tool adapters: Yosys, OpenROAD, OpenSTA.
 
-These are the adapters validated in this environment (WSL/Linux):
-yosys 0.33 and OpenSTA 2.2.0 were exercised for real during development
-(see agents/sta-closure-agent/fixtures/ — genuine OpenSTA output).
+Validation status in this environment (WSL/Linux), stated precisely:
+  * Yosys 0.33 — synthesis executed for real (mapped netlist produced).
+  * OpenSTA 2.2.0 — executed for real; committed fixtures are its genuine
+    output and are reproducible via agents/sta-closure-agent/fixtures/generate_opensta_reports.sh.
+  * OpenROAD — binary present in WSL, but no full ORFS PnR flow was run in
+    this sprint; its adapter is therefore only *sample_verified* (parser
+    validated on canonical-format logs), NOT site_verified.
 
 Each adapter is thin by design: probe() locates the binary, parse() delegates
 to canonical.py, run() goes through the SandboxRunner allowlist.
@@ -37,7 +41,7 @@ class OpenSTAAdapter(ToolAdapter):
 
 class OpenROADAdapter(ToolAdapter):
     name = "openroad"
-    maturity = "site_verified"
+    maturity = "sample_verified"  # binary probed in WSL; no full ORFS flow run yet
 
     def probe(self):
         return probe_binary(["openroad"], version_args=("-version", "--version"))

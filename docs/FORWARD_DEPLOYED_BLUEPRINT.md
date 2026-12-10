@@ -367,10 +367,10 @@ sprint at the owner's direction ("complete everything"):
 |---|---|---|
 | P0 Stabilize | ✅ Done | Synthesis tests 12/12 (real skill scripts `extract_qor.py`/`compare_qor.py`/`normalize_log.py` implemented; fixture hashes corrected; `verdict` alias added); root `pyproject.toml`+`requirements.txt`; autonomy amendment in `safety-boundaries.md`/`agent.yaml`; `.gitignore`; misplaced trajectories relocated |
 | P1 Tool Gateway | ✅ Done | `tool_adapters/` (canonical parsers for timing/SDC/power/area/DRC/LVS/PnR/scan/LEC/IR, `ToolAdapter` contract, `SandboxRunner` with allowlist/sandbox/STOP/timeout); 5 canonical schemas in `contracts/`; `project.yaml`; `weft.py` CLI (init/agents/tools/run/stop) |
-| P2 STA Closure | ✅ Done | Real worker (stub replaced); validated on **genuine OpenSTA 2.2.0 reports** generated in WSL (sky130hd): baseline WNS +8.58 → candidate −0.22 `regression_detected` with correct closure queue. Fixtures committed under `agents/sta-closure-agent/fixtures/` |
+| P2 STA Closure | ✅ Done | Real worker (stub replaced); validated on **genuine OpenSTA 2.2.0 reports** generated in WSL (sky130hd): baseline WNS +8.58 → candidate −0.22 `regression_detected` with correct closure queue. Fixtures + reproducible generation script committed under `agents/sta-closure-agent/fixtures/` (see its README.md) |
 | P3 Constraint Intent | ✅ Done | Real worker (stub replaced); SDC parser + 10 deterministic checks + baseline diff; clean/seeded-defect fixtures verified |
 | P4 Physical Verification | ✅ Done | DRC/LVS canonicalization + waiver governance (justification/owner/expiry) |
-| P5 ECO + autonomous missions | ✅ Done | Blast-radius → `rerun_plan`; sandbox capstone test: allowlisted flow runs in copy, STA agent analyzes its report, originals untouched (hash/path verified in test) |
+| P5 ECO + autonomous missions | ✅ Done | Blast-radius → `rerun_plan`; sandbox loop test: allowlisted stand-in flow script runs in a copy and writes a timing report, STA agent analyzes it, originals untouched (asserted in test). A live autonomous run of a real EDA binary on a sample design remains a pilot-step (§7), not claimed here |
 | §9 Remaining agents | ✅ Done | PnR Mission Control, DFT Handoff, LEC Triage, Power Integrity, Signoff Evidence — all real deterministic workers registered (10 total, no stubs remain) |
 | Orchestrator | ✅ Done | Existing LangGraph engine documented as the flow orchestrator (`orchestrator/README.md`) |
 
