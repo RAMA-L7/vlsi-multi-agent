@@ -44,3 +44,4 @@ User-agent: DuckDuckBot
 Allow: /
 
 Sitemap: https://raw.githubusercontent.com/RAMA-L7/vlsi-multi-agent/main/sitemap.xml
+Sitemap: https://rama-l7.github.io/vlsi-multi-agent/sitemap.xml

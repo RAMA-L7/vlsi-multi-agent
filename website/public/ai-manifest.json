@@ -1,0 +1,70 @@
+{
+  "project": {
+    "name": "WEFT — VLSI Multi-Agent System",
+    "repository": "https://github.com/RAMA-L7/vlsi-multi-agent",
+    "website": "https://rama-l7.github.io/vlsi-multi-agent/",
+    "license": "MIT",
+    "author": "RAMA-L7",
+    "version": "1.0.0",
+    "llm_in_analysis_path": false,
+    "summary": "Evidence-first deterministic multi-agent system for VLSI physical design flows (synthesis, STA, constraints, PnR, PV, ECO, power, signoff) with a LangGraph orchestrator and canonical Tool Gateway."
+  },
+  "agents": [
+    {"id": "synthesis-regression-agent", "name": "Synthesis Regression Agent", "mission": "QoR comparison and regression attribution"},
+    {"id": "sta-closure-agent", "name": "STA Closure Agent", "mission": "Timing path clustering, closure queue, WNS/TNS delta"},
+    {"id": "constraint-intent-agent", "name": "Constraint Intent Agent", "mission": "SDC audit and baseline diff"},
+    {"id": "physical-verification-agent", "name": "Physical Verification Agent", "mission": "DRC/LVS normalization and waiver governance"},
+    {"id": "eco-revalidation-agent", "name": "ECO Revalidation Agent", "mission": "Blast radius and minimum rerun planning"},
+    {"id": "pnr-mission-control", "name": "PnR Mission Control", "mission": "Utilization, wirelength growth, post-route slack/DRC"},
+    {"id": "dft-handoff-agent", "name": "DFT Handoff Agent", "mission": "Scan-chain integrity and fault coverage"},
+    {"id": "lec-triage-agent", "name": "LEC Triage Agent", "mission": "Equivalence failure classification"},
+    {"id": "power-integrity-agent", "name": "Power Integrity Agent", "mission": "Power growth, leakage, IR-drop budget, EM"},
+    {"id": "signoff-evidence-agent", "name": "Signoff Evidence Agent", "mission": "Tapeout checklist assembly (advisory)"},
+    {"id": "vlsi-flow-orchestrator", "name": "Flow Orchestrator", "mission": "LangGraph mission planning, DAG execution, evidence aggregation", "location": "orchestration/"}
+  ],
+  "proofs": {
+    "aes128_secworks": {
+      "design": "secworks/aes AES-128 (BSD), 15162 cells, sky130hd",
+      "baseline": {"clock_ns": 32.0, "wns_ns": 1.63, "violated_reported": 0, "reported_paths": 50, "power_mw": 5.71},
+      "candidate_eco": {"clock_ns": 28.0, "wns_ns": -2.37, "violated_reported": 25, "power_mw": 6.53},
+      "verdicts": {"synthesis": "regression_detected", "sta": "regression_detected", "constraint": "clean", "eco": "eco_plan_ready", "power": "power_regression", "signoff": "not_ready"},
+      "results": "https://raw.githubusercontent.com/RAMA-L7/vlsi-multi-agent/main/examples/aes128/proof_results.json"
+    },
+    "alu_custom": {
+      "design": "custom 8-bit ALU pipeline, sky130hd",
+      "baseline": {"clock_ns": 5.0, "wns_ns": 0.35, "cells": 174, "area_um2": 1599.03, "power_mw": 0.278, "wirelength_um": 3645, "drc_violations": 0},
+      "candidate_eco": {"wns_ns": -1.67, "cells": 425, "area_um2": 3687.29, "power_mw": 0.714, "wirelength_um": 8254, "drc_violations": 0},
+      "verdicts": {"synthesis": "regression_detected", "sta": "regression_detected", "pv": "pv_clean", "signoff": "not_ready"},
+      "results": "https://raw.githubusercontent.com/RAMA-L7/vlsi-multi-agent/main/examples/real_design/proof_results.json"
+    }
+  },
+  "verification": {
+    "tests": 100,
+    "ci": "GitHub Actions on Python 3.10/3.11/3.12 (green)",
+    "tools_validated": ["Yosys 0.33", "OpenSTA 2.2.0", "OpenROAD (PnR executed; AES detailed route timeboxed, documented)"],
+    "tools_sample_verified": ["Synopsys Design Compiler", "Synopsys PrimeTime", "Cadence Genus", "Cadence Tempus", "Cadence Calibre/Pegasus"]
+  },
+  "apis_local_dashboard": {
+    "base": "http://localhost:8080 (run: py weft-dashboard/server.py)",
+    "endpoints": [
+      "GET /api/health",
+      "GET /api/agents",
+      "GET /api/real-project",
+      "GET /api/proof-findings",
+      "GET /api/signoff",
+      "GET /api/logs?path=<repo-relative>",
+      "POST /api/run-agent/{agent_id}",
+      "POST /api/missions"
+    ],
+    "hosted_demo": "https://rama-l7.github.io/vlsi-multi-agent/dashboard.html (static snapshot; live runs require the local server)"
+  },
+  "documents": {
+    "readme": "https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/README.md",
+    "llms_txt": "https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/llms.txt",
+    "llms_full_txt": "https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/llms-full.txt",
+    "aes_proof": "https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/docs/AES128_PROOF.md",
+    "alu_proof": "https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/docs/REAL_DESIGN_PROOF.md",
+    "schema_jsonld": "https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/docs/schema.jsonld",
+    "citation": "https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/CITATION.cff"
+  }
+}

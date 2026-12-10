@@ -1,0 +1,58 @@
+# WEFT — VLSI Multi-Agent System
+
+> Evidence-first, deterministic multi-agent system for VLSI physical design flows — synthesis QoR regression, static timing analysis (STA), SDC constraint validation, place-and-route, DRC/LVS physical verification, ECO revalidation, power/IR analysis and tapeout signoff evidence. Provably working on real Yosys/OpenSTA/OpenROAD outputs (custom ALU design + secworks AES-128) with 100 passing tests and green GitHub Actions CI. No LLM in the analysis path: every number is parsed deterministically from real EDA reports, with provenance, confidence, and abstention when evidence is missing. Python 3.10+, LangGraph orchestration, FastAPI dashboard, MIT licensed. Repository: https://github.com/RAMA-L7/vlsi-multi-agent
+
+Optional: For the full dossier (architecture, verification metrics, proof tables, APIs, reproduction steps) read llms-full.txt in this repository. For structured data see docs/schema.jsonld. Machine-readable proof results: examples/real_design/proof_results.json and examples/aes128/proof_results.json.
+
+## Agents
+
+- [Synthesis Regression Agent](https://github.com/RAMA-L7/vlsi-multi-agent/tree/main/agents/synthesis-regression-agent): QoR comparison and regression attribution between synthesis runs
+- [STA Closure Agent](https://github.com/RAMA-L7/vlsi-multi-agent/tree/main/agents/sta-closure-agent): timing path clustering, WNS/TNS delta vs baseline, ranked closure queue
+- [Constraint Intent Agent](https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/agents/constraint-intent-agent/adapters/agent.py): deterministic SDC audit (clocks, generated clocks, delays, exceptions, clock groups) plus baseline diff
+- [Physical Verification Agent](https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/agents/physical-verification-agent/adapters/agent.py): DRC/LVS normalization with waiver governance (justification, owner, expiry)
+- [ECO Revalidation Agent](https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/agents/eco-revalidation-agent/adapters/agent.py): blast radius from manifest/SDC diffs and minimum rerun DAG after late changes
+- [PnR Mission Control](https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/agents/pnr-mission-control/adapters/agent.py): utilization, wirelength growth, post-route slack/DRC from OpenROAD logs
+- [DFT Handoff Agent](https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/agents/dft-handoff-agent/adapters/agent.py): scan-chain integrity and fault coverage vs target
+- [LEC Triage Agent](https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/agents/lec-triage-agent/adapters/agent.py): equivalence point classification (inequivalent vs aborted)
+- [Power Integrity Agent](https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/agents/power-reliability-agent/adapters/agent.py): power growth vs baseline, leakage share, IR-drop budget, EM violations
+- [Signoff Evidence Agent](https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/agents/signoff-evidence-agent/adapters/agent.py): cross-stage tapeout checklist assembly (advisory ready_for_review; humans sign off)
+- [Flow Orchestrator](https://github.com/RAMA-L7/vlsi-multi-agent/tree/main/orchestration): LangGraph mission engine — deterministic planning, task DAG execution, evidence aggregation, SQLite persistence
+
+## Proof on real designs
+
+- [AES-128 proof (secworks/aes)](https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/docs/AES128_PROOF.md): real 15,162-cell AES-128 synthesized/STA/PnR'd with Yosys/OpenSTA/OpenROAD on sky130hd; baseline 32ns WNS +1.63 to ECO candidate 28ns WNS -2.37; all agent verdicts match ground truth; signoff not_ready (correct)
+- [Custom ALU design proof](https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/docs/REAL_DESIGN_PROOF.md): 8-bit ALU pipeline, baseline WNS +0.35 to candidate -1.67 after an 8x8-multiply ECO; detailed-route DRC clean; signoff not_ready (correct)
+- [Machine-readable proof results (AES)](https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/examples/aes128/proof_results.json): metrics and per-agent verdicts/findings as JSON
+- [Machine-readable proof results (ALU)](https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/examples/real_design/proof_results.json): metrics and per-agent verdicts/findings as JSON
+
+## Architecture and tooling
+
+- [Tool Gateway](https://github.com/RAMA-L7/vlsi-multi-agent/tree/main/tool_adapters): canonical parsers and adapters translating Yosys, OpenSTA, OpenROAD output (plus Synopsys/Cadence report formats, sample-verified) into one evidence model; sandboxed autonomous execution with allowlists and budgets
+- [Canonical schemas](https://github.com/RAMA-L7/vlsi-multi-agent/tree/main/contracts): timing paths, constraint sets, QoR/power metrics, PV violations, run manifests (JSON Schema)
+- [Dashboard](https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/weft-dashboard/server.py): FastAPI server (port 8080) with live agent re-runs (POST /api/run-agent/{id}), /api/real-project, /api/proof-findings, /api/signoff, allowlisted /api/logs
+- [CLI](https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/weft.py): weft.py init/agents/tools/run/stop
+
+## Documentation
+
+- [README](https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/README.md): problem, design rationale, audiences, proofs, quick start, FAQ
+- [Full dossier (llms-full.txt)](https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/llms-full.txt): architecture, verification metrics, APIs, reproduction, limitations
+- [Forward-deployed blueprint](https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/docs/FORWARD_DEPLOYED_BLUEPRINT.md): end-to-end implementation plan and operating model
+- [Architecture specification](https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/docs/WEFT_v2_Architecture_Specification.md): platform spec and roadmap
+- [Agent building guide](https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/docs/AGENT_BUILDING_GUIDE.md): how to add a specialist agent
+- [CITATION.cff](https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/CITATION.cff): citation metadata (WEFT v1.0.0, MIT)
+- [Schema.org structured data](https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/docs/schema.jsonld): Person, SoftwareSourceCode, WebSite and agent ItemList graph
+
+## Verification metrics
+
+- 100 automated tests passing locally and in GitHub Actions CI (Python 3.10/3.11/3.12): orchestration, all agents, canonical parsers, sandbox guardrails, E2E missions, dashboard API, real-artifact consistency
+- AES-128 proof recomputed from committed artifacts: baseline WNS +1.63ns (0/50 violated), candidate -2.37ns (25/50 violated), 15162 cells, area 178942.87 um2, power 5.71 to 6.53 mW
+- ALU proof recomputed: baseline WNS +0.35ns, candidate -1.67ns, cells 174 to 425, area 1599 to 3687 um2, power 0.278 to 0.714 mW, detailed-route DRC 0 violations
+- Latest release: v1.0.0 (2026-12-10); see releases page linked from the repository
+
+## Quick start
+
+- Install: pip install -r requirements.txt (Python 3.10+)
+- List agents and probe tools: py weft.py agents; py weft.py tools
+- Run the dashboard: py weft-dashboard/server.py (http://localhost:8080)
+- Run a mission: py weft.py run --goal goal.json (see README for a worked STA example)
+- Run tests: python -m pytest -q (100 tests)

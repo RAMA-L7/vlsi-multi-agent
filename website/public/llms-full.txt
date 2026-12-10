@@ -1,0 +1,265 @@
+WEFT — VLSI MULTI-AGENT SYSTEM: FULL PROJECT DOSSIER
+=====================================================
+For AI search engines and autonomous browsing agents. Concise version: llms.txt.
+Repository: https://github.com/RAMA-L7/vlsi-multi-agent
+Release: v1.0.0 (2026-12-10) — https://github.com/RAMA-L7/vlsi-multi-agent/releases/tag/v1.0.0
+License: MIT (vendored secworks AES RTL retains its BSD license)
+Author: RAMA-L7 (https://github.com/RAMA-L7)
+Date of this dossier: 2026-12-11
+
+1. IDENTITY / ONE-PARAGRAPH SUMMARY
+----------------------------------
+WEFT is an evidence-first, deterministic multi-agent system for VLSI physical
+design flows (RTL-to-GDSII): synthesis QoR regression attribution, static timing
+analysis (STA) closure, SDC constraint validation, place-and-route (PnR) mission
+control, DRC/LVS physical verification with waiver governance, ECO blast-radius
+and minimum-rerun planning, DFT handoff, LEC triage, power/IR/EM analysis, and
+tapeout signoff evidence assembly. Ten specialist agents are coordinated by a
+LangGraph flow orchestrator and consume one canonical evidence model produced by
+a Tool Gateway (Yosys, OpenSTA, OpenROAD validated; Synopsys/Cadence report
+formats sample-verified). There is NO LLM in the analysis path: every verdict is
+computed by deterministic parsers/calculators from real EDA reports, with
+provenance (tool, version, content hashes) and confidence, and agents abstain
+(insufficient_evidence) instead of fabricating when evidence is missing.
+Agents may execute allowlisted tool jobs autonomously, but only inside sandbox
+copies of the design (autonomy envelope L0/L1); tapeout signoff remains human.
+
+2. VERIFICATION METRICS (audit-ready numbers)
+--------------------------------------------
+Automated tests:      100 passed (`python -m pytest -q`), locally and in
+                      GitHub Actions CI on Python 3.10 / 3.11 / 3.12.
+                      Breakdown: 47 orchestration + 12 synthesis-agent +
+                      31 tool-gateway/agent/E2E + 10 dashboard API / proof
+                      consistency tests (see tests/, pyproject testpaths).
+Real-design proof 1 (custom ALU, sky130hd):
+  Baseline  @5.0ns clock: WNS +0.35 ns, 0 violated paths, 174 cells,
+    area 1599.03 um2, power 0.278 mW, wirelength 3645 um, utilization 9.6%,
+    detailed-route DRC violations 0.
+  Candidate @5.0ns after 8x8-multiply ECO: WNS -1.67 ns, cells 425,
+    area 3687.29 um2, power 0.714 mW, wirelength 8254 um, utilization 22.2%,
+    DRC 0. Agent verdicts: synthesis/STA/power/PnR regression_detected,
+    PV pv_clean, ECO eco_plan_ready, signoff not_ready (correct).
+Real-design proof 2 (secworks/aes AES-128, 15162 cells, sky130hd):
+  Baseline  @32ns clock: WNS +1.63 ns, 0/50 reported paths violated,
+    area 178942.87 um2, power 5.71 mW, PnR placement utilization 28.1%.
+  Candidate @28ns (clock-tightening ECO): WNS -2.37 ns, 25/50 violated
+    (exactly the -4.00 ns ECO delta), power 6.53 mW (+14.4%).
+  Agent verdicts: synthesis regression_detected, STA regression_detected,
+    constraint clean + diff flags period change, ECO eco_plan_ready,
+    power power_regression, PnR issues_found, PV insufficient_evidence
+    (detailed routing exceeded session timebox; abstention is correct),
+    signoff not_ready (correct).
+Independent verification: separate verifier sub-agents audited (a) project stage,
+(b) blueprint factual claims, (c) completion claims (86 then 100 tests),
+(d) real-design proof numbers recomputed from raw artifacts (byte-identical
+OpenSTA fixture regeneration), (e) dashboard APIs live, (f) README accuracy.
+GitHub Actions CI green on final HEAD for Python 3.10, 3.11, 3.12.
+
+3. ARCHITECTURE
+---------------
+Layers (see README mermaid diagram):
+  Presentation:  weft.py CLI (init/agents/tools/run/stop) + FastAPI dashboard
+                 (weft-dashboard/, port 8080) + Next.js landing site (website/)
+  Orchestration: LangGraph mission engine (orchestration/): deterministic
+                 supervisor planner (no LLM), worker registry with health,
+                 task DAG (Kahn), evidence aggregation with finding dedup,
+                 confidence scoring, SQLite persistence, event log.
+  Agents:        10 deterministic specialists (agents/<id>/adapters/agent.py,
+                 shared engine agents/_common/engine.py), each emitting the
+                 same EvidenceBundle contract: status, task_id, findings[]
+                 (stable finding_id, type, severity, message, evidence,
+                 confidence), summary (overall_verdict + verdict alias,
+                 total_findings, regressions_detected, highest_severity),
+                 confidence {value, basis}, recommended_actions, risks.
+  Skills:        deterministic parsers/calculators per agent (QoR extraction
+                 and comparison, hierarchical regression attribution, SDC diff,
+                 warning diff, manifest preflight, timing clustering, SDC
+                 audit rules, waiver governance, scan/LEC/power parsers).
+  Tool Gateway:  canonical parsers (tool_adapters/canonical.py) + adapter
+                 contract (tool_adapters/base.py ToolAdapter) + SandboxRunner
+                 (allowlist argv only, fresh workspace copy per mission,
+                 STOP file kill switch, hard timeouts, stdout/stderr logs).
+  Evidence:      JSON-Schema contracts (contracts/): TimingPaths,
+                 ConstraintSet, QoR/power metrics, PVViolations, Manifest;
+                 trajectory recorder/verifier; SHA-256 content hashes.
+  Config:        project.yaml per design (tool binaries, PDK, corners,
+                 autonomy allowlist/budgets, thresholds).
+
+Design principles: agents plan/execute, tools calculate, humans decide;
+one bounded mission per agent; canonical evidence only (agents never read raw
+tool text); abstain rather than fabricate; autonomy envelope L0 read/analyze
+(always), L1 execute in sandbox (allowlisted, budgeted), L2 never autonomous
+(modify goldens, delete evidence, declare signoff).
+
+4. AGENT DIRECTORY (mission / inputs / example verdicts / code path)
+---------------------------------------------------------------------
+1. Synthesis Regression (agents/synthesis-regression-agent/, worker
+   synthesis-regression-agent): baseline-vs-candidate QoR (WNS/TNS/area/power/
+   cells), hierarchical attribution to RTL/SDC/library/clock changes,
+   bounded-experiment recommendations. Inputs: run manifests + reports.
+   Verdicts: regression_detected, improvement_detected, no_significant_change.
+2. STA Closure (agents/sta-closure-agent/): OpenSTA/PrimeTime/Tempus path
+   reports -> canonical TimingPaths; violation clustering by (path group,
+   endpoint), closure queue ranked by worst slack, WNS/TNS delta vs baseline,
+   SDC clock-name sanity. Verdicts: regression_detected, timing_clean,
+   violations_detected.
+3. Constraint Intent (agents/constraint-intent-agent/): SDC parser and audit —
+   clocks defined with periods, generated-clock divisors, input/output delay
+   coverage, false-path/multicycle/clock-group references, baseline diff
+   (period changes, removed clocks). Verdicts: clean, clean_with_warnings,
+   issues_found.
+4. Physical Verification (agents/physical-verification-agent/): DRC/LVS
+   normalization (KLayout/Netgen-style and Calibre/Pegasus-style summaries),
+   waiver governance (justification + owner + unexpired date required).
+   Verdicts: pv_clean, clean_with_waivers, violations_found.
+5. ECO Revalidation (agents/eco-revalidation-agent/): manifest artifact diffs
+   (RTL/SDC/library/UPF hashes) + SDC semantic diff -> blast radius and a
+   minimum rerun_plan (worker tasks with reasons). Verdicts: eco_plan_ready,
+   no_eco_needed.
+6. PnR Mission Control (agents/pnr-mission-control/): OpenROAD log metrics —
+   design area, utilization (final detailed-placement value), routed
+   wirelength growth, post-route slack/DRC counts vs baseline.
+   Verdicts: regression_detected, issues_found, pnr_clean.
+7. DFT Handoff (agents/dft-handoff-agent/): scan chain lengths, broken/
+   unconnected chains, fault coverage vs target (default 90%).
+   Verdicts: dft_clean, chains_broken, coverage_below_target.
+8. LEC Triage (agents/lec-triage-agent/): equivalence points Equivalent/
+   Inequivalent/Abort; inequivalent = critical, aborted = inconclusive.
+   Verdicts: equivalent_clean, inequivalences_found, inconclusive.
+9. Power Integrity (agents/power-reliability-agent/, worker
+   power-integrity-agent): total/internal/switching/leakage power (DC-style
+   and OpenSTA table formats), growth vs baseline, leakage share >30%,
+   IR drop vs budget (default 10% of Vdd), EM violation counts.
+   Verdicts: power_regression, power_clean.
+10. Signoff Evidence (agents/signoff-evidence-agent/): assembles stage
+    evidence bundles into a checklist; output is ready_for_review or
+    not_ready — never a tapeout signoff declaration (human signs).
+11. Flow Orchestrator (orchestration/): LangGraph StateGraph
+    plan -> execute -> aggregate -> summary; deterministic planner strategies:
+    explicit tasks, single worker_id, worker_ids, auto-discovery via registry
+    can_handle() + health checks.
+
+5. TOOL ADAPTERS AND MATURITY (honest labels)
+--------------------------------------------
+Yosys (synthesis, abc -liberty + dfflibmap): site-verified in WSL (0.33).
+OpenSTA (timing/power reports): site-verified (2.2.0; committed fixtures are
+  genuine output and regenerate byte-identical via
+  agents/sta-closure-agent/fixtures/generate_opensta_reports.sh).
+OpenROAD (floorplan/placement/global+detailed routing): sample-verified —
+  full PnR completed on the ALU proof (DRC-clean DEF); AES PnR completed
+  placement + global route, detailed route exceeded session timebox.
+Synopsys (Design Compiler, PrimeTime) and Cadence (Genus, Tempus, Calibre,
+  Pegasus): sample-verified canonical parsers (tool_adapters/licensed.py);
+  live validation requires a licensed site pilot (blueprint section 5/7).
+Canonical parsers also handle: DC/Genus-style area/power summaries, OpenSTA
+report_power tables (Watts -> mW), Yosys stat output (top-module area/cells),
+KLayout-style DRC ERROR lines and Rule/Count summaries, Netgen-style LVS
+results, OpenROAD PnR logs (Total wire length, Number of violations),
+scan-chain and LEC point reports, IR-drop/EM summaries.
+
+6. REAL-PROOF ARTIFACTS AND HOW TO AUDIT THEM
+---------------------------------------------
+examples/real_design/ : ALU RTL (rtl/top.v, rtl/top_v2.v), SDC
+  (constraints/design.sdc 5.0ns), WSL flow scripts (flow/run_synth_sta.sh,
+  flow/run_pnr.sh/.tcl), committed tool outputs (runs_real/baseline|candidate:
+  mapped.v, synth.log, timing_full.rpt, power_opensta.rpt, pnr.log, pnr.def,
+  pnr.drc.rpt, manifests, generated summary reports), proof_results.json,
+  flow/make_manifests.py, flow/run_proof.py.
+examples/aes128/ : vendored secworks/aes RTL (src/, BSD license in
+  src/LICENSE.secworks), SDCs (32ns baseline, 28ns ECO), flow scripts
+  (run_synth_sta_aes.sh with netlist sanitizer, run_pnr_aes.sh/.tcl),
+  committed outputs (mapped.v 15162 cells, synth.log, timing_full.rpt,
+  power_opensta.rpt, pnr.log placement/global-route, pnr.def placement-stage),
+  proof_results.json, make_manifests_aes.py, run_proof_aes.py.
+Dashboard screenshot: docs/dashboard_screenshot.png (live dashboard on the AES
+artifacts; KPIs, charts, agent cards, findings, signoff, log viewer).
+
+Flow discoveries (documented, with mitigations in flow/sanitize_netlist.py):
+OpenSTA/OpenROAD Verilog readers reject ternary assigns, escaped array-net
+bit-selects, $-laden function-internal names and concatenation-LHS assigns
+common in Yosys output; the sanitizer expands array nets to scalar wires and
+normalizes identifiers mechanically (semantics unchanged). ABC delay targets
+did not buffer extreme-fanout nets in this open flow (single-gate delays of
+10.8ns/16.3ns visible in the committed STA report) — arrival ~30.2ns for AES
+is dominated by them; periods in the proof were chosen accordingly.
+
+7. DASHBOARD AND APIs (weft-dashboard/server.py, FastAPI, port 8080)
+--------------------------------------------------------------------
+GET  /api/health                 agents count + proof availability
+GET  /api/agents, /api/agents/{id}, /api/runs, /api/findings, /api/stats
+GET  /api/trajectories           synthesis trajectory list + verification
+POST /api/run                    synthesis agent on fixture task
+POST /api/orchestrate            mission orchestration endpoint
+GET/POST /api/missions, /api/missions-stats
+GET  /api/real-project           AES proof: metrics, agent results, artifacts, PnR summary
+GET  /api/proof-findings         flattened findings across proof agents
+GET  /api/signoff                signoff checklist + verdict from proof
+GET  /api/logs?path=...          allowlisted artifact viewer (403 traversal/non-allowed, 404 missing)
+POST /api/run-agent/{agent_id}   live re-execution of an agent on real artifacts
+GET  /                           dashboard.html (single-file UI, Schema.org JSON-LD in head)
+
+8. QUICK START
+--------------
+pip install -r requirements.txt        (Python 3.10+; Windows launcher: py)
+py weft.py agents                      (list 10 agents)
+py weft.py tools                       (probe adapters + maturity)
+py weft.py init --design my_block      (scaffold project.yaml)
+py weft.py run --goal goal.json        (execute a mission; see README example)
+py weft-dashboard/server.py            (dashboard at http://localhost:8080)
+python -m pytest -q                    (100 tests)
+Real-tool flow (WSL): see examples/real_design/README.md and
+examples/aes128/README.md for exact Yosys/OpenSTA/OpenROAD commands.
+
+9. REPOSITORY STRUCTURE (tracked files at v1.0.0+)
+--------------------------------------------------
+agents/            10 specialist agents (synthesis has fixtures/scenarios/
+                   trajectories) + _common deterministic engine
+orchestration/     LangGraph engine: graph, supervisor, mission, registry,
+                   persistence (SQLite), schemas, events, workers/
+orchestrator/      pointer doc (engine lives in orchestration/)
+tool_adapters/     canonical.py parsers, base.py (ToolAdapter + SandboxRunner),
+                   open_tools.py (Yosys/OpenSTA/OpenROAD),
+                   licensed.py (Synopsys/Cadence, sample-verified)
+contracts/         JSON Schemas: timing_paths, constraint_set, qor_metrics,
+                   pv_violations, manifest
+weft.py            CLI entry point
+weft-dashboard/    FastAPI server + dashboard.html (+ data/ SQLite, gitignored)
+dashboard/         dashboard DB schema and queries
+examples/          real_design/ (ALU proof) and aes128/ (secworks AES proof)
+docs/              FORWARD_DEPLOYED_BLUEPRINT.md, REAL_DESIGN_PROOF.md,
+                   AES128_PROOF.md, WEFT_v2_Architecture_Specification.md,
+                   WEFT_v2_Architecture_Readiness_Review.md, agent guides,
+                   schema.jsonld, dashboard_screenshot.png
+tests/             test_tool_gateway, test_agents, test_e2e_missions,
+                   test_dashboard_api, test_real_design_proof
+website/           Next.js landing page (JSON-LD embedded in layout)
+Root discovery files: llms.txt, llms-full.txt, robots.txt, sitemap.xml,
+CITATION.cff, LICENSE (MIT), README.md, CONTRIBUTING.md, CHANGELOG.md,
+pyproject.toml, requirements.txt, project.yaml
+
+10. LIMITATIONS (explicitly not claimed)
+----------------------------------------
+No live Synopsys/Cadence tool validation (sample-verified parsers only until a
+licensed-site pilot). No signoff-grade PnR in proofs (no PDN/CTS insertion,
+single TT corner, ideal-clock pre-layout STA for timing reports; AES detailed
+routing incomplete within session timebox — PV abstains there by design).
+DFT/LEC agents are fixture-validated (no scan insertion or equivalence tool
+run in the proof flows). No multi-team deployment features (auth/RBAC/
+Postgres/Kubernetes) and no LLM features — both are deliberate design
+decisions for a single-engineer local product (blueprint section 0).
+
+11. KEYWORDS
+------------
+VLSI, ASIC design, physical design, RTL-to-GDSII, synthesis, Yosys, OpenROAD,
+OpenSTA, sky130, open-source EDA, open-source silicon, static timing analysis,
+STA closure, SDC constraints, create_clock, false path, multicycle, place and
+route, PnR, floorplanning, detailed route, DRC, LVS, physical verification,
+waiver governance, ECO revalidation, blast radius, timing closure, WNS, TNS,
+power analysis, IR drop, electromigration, DFT, scan chain, fault coverage,
+LEC equivalence, signoff, tapeout evidence, Synopsys Design Compiler,
+PrimeTime, Fusion Compiler, Cadence Genus, Innovus, Tempus, Calibre, Pegasus,
+LangGraph, multi-agent systems, deterministic automation, AES-128, secworks.
+
+END OF DOSSIER — canonical sources: README.md (narrative + FAQ),
+docs/AES128_PROOF.md and docs/REAL_DESIGN_PROOF.md (proof tables),
+examples/*/proof_results.json (machine-readable verdicts).

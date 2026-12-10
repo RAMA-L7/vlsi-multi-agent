@@ -1,0 +1,47 @@
+# WEFT — VLSI Multi-Agent System
+# AI search engines and browsing agents are explicitly welcome: this project
+# is designed to be legible without JavaScript (see llms.txt / llms-full.txt).
+# Canonical project: https://github.com/RAMA-L7/vlsi-multi-agent
+
+User-agent: *
+Allow: /
+
+# Explicit AI crawlers
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+Sitemap: https://raw.githubusercontent.com/RAMA-L7/vlsi-multi-agent/main/sitemap.xml
+Sitemap: https://rama-l7.github.io/vlsi-multi-agent/sitemap.xml
