@@ -324,6 +324,14 @@ all agents on the real artifacts. Candidate (8×8-multiply ECO) correctly
 flagged: synthesis/STA/power/PnR `regression_detected`, constraint clean/diff
 correct, PV clean, signoff `not_ready`. See proof doc §6 for limitations.
 
+**Addendum 2026-12-10 (AES-128 + dashboard):** the same flow was demonstrated on the
+real secworks/aes AES-128 core (15,162 sky130hd cells; baseline @32 ns WNS +1.63 →
+ECO @28 ns −2.37, agents reproduce identically) and a reviewer dashboard
+(`weft-dashboard/`, `/api/real-project`, live `/api/run-agent/{id}`) now serves
+those artifacts. AES detailed routing exceeded the session timebox after
+placement/global-route (documented in `docs/AES128_PROOF.md` §6); PV abstains
+there by design. See `docs/AES128_PROOF.md`.
+
 ## 10. Testing & validation strategy (applies to every phase)
 
 1. **Unit** — deterministic skills on crafted inputs (ground-truth fixtures).
@@ -381,8 +389,8 @@ sprint at the owner's direction ("complete everything"):
 | §9 Remaining agents | ✅ Done | PnR Mission Control, DFT Handoff, LEC Triage, Power Integrity, Signoff Evidence — all real deterministic workers registered (10 total, no stubs remain) |
 | Orchestrator | ✅ Done | Existing LangGraph engine documented as the flow orchestrator (`orchestrator/README.md`) |
 
-**Test gate:** `py -m pytest -q` → **90 passed** (47 orchestration + 12 synthesis +
-31 new tool-gateway/agent/E2E/real-design-proof tests). Dashboard smoke-tested via FastAPI
+**Test gate:** `py -m pytest -q` → **100 passed** (47 orchestration + 12 synthesis +
+41 new tool-gateway/agent/E2E/real-design-proof/dashboard-API tests). Dashboard smoke-tested via FastAPI
 TestClient: `/api/agents` returns all 10 agents `active` v1.0.0; `/` serves the UI.
 
 **Real-tool validation (honest scope):** Yosys synthesis and OpenSTA timing were

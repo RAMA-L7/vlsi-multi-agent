@@ -3,7 +3,7 @@
 [![CI](https://github.com/RAMA-L7/vlsi-multi-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/RAMA-L7/vlsi-multi-agent/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)
-![Tests](https://img.shields.io/badge/Tests-90%20passed-brightgreen.svg)
+![Tests](https://img.shields.io/badge/Tests-100%20passed-brightgreen.svg)
 ![LLM](https://img.shields.io/badge/LLM-none%20(deterministic)-lightgrey.svg)
 
 > **Evidence-first, deterministic multi-agent system for the VLSI design flow** —
@@ -23,8 +23,9 @@ engineer decides — agents never overwrite golden files or declare tapeout sign
 
 - **10 specialist agents + flow orchestrator**, all implemented, deterministic (no LLM), zero stubs
 - **Tool Gateway** — agents consume one canonical evidence model; Yosys/OpenROAD/OpenSTA adapters validated, Synopsys/Cadence adapters drop-in
-- **Proven on a real design** — Yosys → OpenSTA → OpenROAD PnR on an open-PDK (sky130hd) RTL design, with before/after agent verdicts matching ground truth (see [Real-design proof](#real-design-proof))
-- **Tested** — 90 tests (`pytest -q`): orchestration, every agent, parsers, sandbox guardrails, E2E missions, real-artifact consistency
+- **Proven on real designs** — Yosys → OpenSTA → OpenROAD PnR on an open-PDK (sky130hd) RTL design *and* on the real **secworks AES-128** core, with before/after agent verdicts matching ground truth (see [Real-design proof](#real-design-proof))
+- **Reviewer dashboard** — live agent cards with one-click re-runs, baseline-vs-ECO metrics/charts, findings explorer, signoff checklist and raw tool-log viewer over the AES artifacts (screenshot in [Dashboard](#4-dashboard))
+- **Tested** — 100 tests (`pytest -q`): orchestration, every agent, parsers, sandbox guardrails, E2E missions, dashboard API, real-artifact consistency
 - **Autonomous execution, safely** — allowlisted tool runs in sandbox copies only, with budgets, timeouts and a kill switch
 
 ## Real-design proof
@@ -45,6 +46,18 @@ tool outputs:
 
 Full artifacts, reproduction steps and limitations: **[docs/REAL_DESIGN_PROOF.md](docs/REAL_DESIGN_PROOF.md)** ·
 design & flow: [`examples/real_design/`](examples/real_design/README.md)
+
+### Also proven on AES-128 (secworks/aes, BSD)
+
+The same agents were run on the real [secworks/aes](https://github.com/secworks/aes)
+AES-128 core (15,162 sky130hd cells): baseline @32 ns **WNS +1.63** → ECO candidate
+@28 ns **WNS −2.37** (exactly the 4 ns ECO delta; 25 violated paths), power
+5.71 → 6.53 mW, PnR placement 28.1% utilization. Agents correctly return
+`regression_detected` (synthesis/STA), `power_regression`, `eco_plan_ready`,
+`clean` + period-change diff (constraint), `not_ready` (signoff), and PV honestly
+abstains (detailed route exceeded the session timebox — see proof doc).
+Details: **[docs/AES128_PROOF.md](docs/AES128_PROOF.md)** · design & flow: [`examples/aes128/`](examples/aes128/README.md) ·
+live in the [dashboard](#4-dashboard).
 
 ## Architecture
 
@@ -150,10 +163,20 @@ py adapters/agent.py --mode standalone \
 py weft-dashboard/server.py    # http://localhost:8080  (PORT env overrides)
 ```
 
+The dashboard is the fastest way to see the system working on a real project:
+AES-128 KPI cards (WNS/area/power/wirelength, baseline vs ECO), charts, one card
+per agent with **live re-run buttons** (`POST /api/run-agent/{id}` re-executes the
+agent on the server against the real AES artifacts), a filterable findings
+explorer, the signoff checklist, and an allowlisted raw tool-log viewer
+(GET `/api/logs?path=…`, traversal-protected). Data APIs: `/api/health`,
+`/api/real-project`, `/api/proof-findings`, `/api/signoff`.
+
+![WEFT dashboard on the AES-128 proof](docs/dashboard_screenshot.png)
+
 ### 5. Tests
 
 ```bash
-python -m pytest -q    # 90 tests: orchestration, agents, tool gateway, E2E, real-design proof
+python -m pytest -q    # 100 tests: orchestration, agents, tool gateway, E2E, real-design + dashboard API
 ```
 
 ## Tool adapters & maturity
@@ -162,7 +185,7 @@ python -m pytest -q    # 90 tests: orchestration, agents, tool gateway, E2E, rea
 |---|---|---|
 | OpenSTA | `tool_adapters/open_tools.py` | **site-verified** — real reports committed & byte-reproducible |
 | Yosys | `tool_adapters/open_tools.py` | **site-verified** — real synthesis executed (WSL) |
-| OpenROAD | `tool_adapters/open_tools.py` | sample-verified — full PnR executed for the real-design proof; ORFS flow integration is future work |
+| OpenROAD | `tool_adapters/open_tools.py` | sample-verified — PnR executed in both real proofs (ALU detailed-route clean; AES placement/global-route, detailed route timeboxed); ORFS signoff flow (PDN/CTS) is future work |
 | Synopsys DC / PrimeTime · Cadence Genus / Tempus / Calibre / Pegasus | `tool_adapters/licensed.py` | sample-verified parsers — validated on canonical-format reports; live validation at a licensed site (blueprint §5/§7) |
 
 Canonical schemas live in [`contracts/`](contracts/): timing paths, constraint sets,
@@ -187,6 +210,7 @@ vlsi-multi-agent-system/
 ├── weft-dashboard/          # FastAPI dashboard server + UI
 ├── dashboard/               # Dashboard DB schema + queries (used by weft-dashboard/)
 ├── examples/real_design/    # Real RTL design: flow scripts, real artifacts, proof runner
+├── examples/aes128/         # secworks AES-128: synth/STA/PnR artifacts + proof runner + dashboard data
 ├── docs/                    # Blueprint, proof, architecture spec, guides (below)
 ├── tests/                   # Tool-gateway, agent, E2E-mission and proof tests
 ├── project.yaml             # Per-design config (tools, autonomy allowlist, budgets)
@@ -197,18 +221,21 @@ vlsi-multi-agent-system/
 
 | Document | Purpose |
 |---|---|
-| [docs/REAL_DESIGN_PROOF.md](docs/REAL_DESIGN_PROOF.md) | Real Yosys/OpenSTA/OpenROAD proof: metrics, verdicts, reproduction, limitations |
+| [docs/REAL_DESIGN_PROOF.md](docs/REAL_DESIGN_PROOF.md) | Real Yosys/OpenSTA/OpenROAD proof (ALU design): metrics, verdicts, reproduction, limitations |
+| [docs/AES128_PROOF.md](docs/AES128_PROOF.md) | secworks AES-128 proof + dashboard guide: baseline-vs-ECO verdicts, flow discoveries, limitations |
 | [docs/FORWARD_DEPLOYED_BLUEPRINT.md](docs/FORWARD_DEPLOYED_BLUEPRINT.md) | End-to-end implementation blueprint: decisions, architecture, phased plan, FDE operating model |
 | [docs/WEFT_v2_Architecture_Specification.md](docs/WEFT_v2_Architecture_Specification.md) | Full platform architecture specification & roadmap |
 | [docs/WEFT_v2_Architecture_Readiness_Review.md](docs/WEFT_v2_Architecture_Readiness_Review.md) | Independent architecture readiness review (68/100, risks & debt) |
 | [docs/AGENT_BUILDING_GUIDE.md](docs/AGENT_BUILDING_GUIDE.md) | How to build a new specialist agent |
 | [docs/AGENT_BUILDING_QUICK_REFERENCE.md](docs/AGENT_BUILDING_QUICK_REFERENCE.md) | One-page agent-building cheat sheet |
 | [examples/real_design/README.md](examples/real_design/README.md) | Real-design experiment: reproduce the flow in WSL |
+| [examples/aes128/README.md](examples/aes128/README.md) | AES-128 experiment: reproduce synth/STA/PnR + proof runner |
 
 ## Status & honest scope
 
 **Implemented:** all 10 agents, orchestrator, Tool Gateway, sandbox autonomy,
-CLI, dashboard, 90 passing tests, and a real-tool proof on an open-PDK design.
+CLI, reviewer dashboard (live agent re-runs over real AES artifacts), 100 passing
+tests, and real-tool proofs on two open-PDK designs (ALU + secworks AES-128).
 
 **Explicitly not claimed:**
 

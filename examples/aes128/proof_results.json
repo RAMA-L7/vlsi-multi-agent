@@ -1,0 +1,553 @@
+{
+  "real_metrics": [
+    {
+      "side": "baseline",
+      "wns": 1.63,
+      "tns_reported_paths": 0,
+      "violated_reported": 0,
+      "reported_paths": 50,
+      "area_um2": 178942.8704,
+      "cells": 15162,
+      "total_power_mw": 5.71
+    },
+    {
+      "side": "candidate",
+      "wns": -2.37,
+      "tns_reported_paths": -59.25,
+      "violated_reported": 25,
+      "reported_paths": 50,
+      "area_um2": 178942.8704,
+      "cells": 15162,
+      "total_power_mw": 6.53
+    }
+  ],
+  "agent_results": {
+    "synthesis": {
+      "status": "completed",
+      "verdict": "regression_detected",
+      "findings": [
+        {
+          "type": "wns",
+          "severity": "high",
+          "message": "WNS degraded by 4.000 (245.4%)"
+        },
+        {
+          "type": "tns",
+          "severity": "medium",
+          "message": "TNS degraded by 59.250 (0.0%)"
+        },
+        {
+          "type": "power",
+          "severity": "high",
+          "message": "POWER degraded by 0.820 (14.4%)"
+        }
+      ],
+      "summary": {
+        "total_findings": 3,
+        "regressions_detected": 3,
+        "improvements_detected": 0,
+        "no_change": 0,
+        "overall_verdict": "regression_detected",
+        "verdict": "regression_detected",
+        "highest_severity": "high"
+      }
+    },
+    "sta": {
+      "status": "completed",
+      "verdict": "regression_detected",
+      "findings": [
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10370_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10371_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10372_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10373_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10374_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10375_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10376_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10377_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10378_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10379_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10380_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10381_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10382_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10383_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10384_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10385_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10386_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10387_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10388_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10389_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10390_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10391_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10392_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10393_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "timing_violation_cluster",
+          "severity": "critical",
+          "message": "1 violating path(s) into core/keymem/_10394_ [clk], worst slack -2.370"
+        },
+        {
+          "type": "wns_regression",
+          "severity": "high",
+          "message": "WNS degraded by 4.000 (1.630 -> -2.370)"
+        }
+      ],
+      "summary": {
+        "total_findings": 26,
+        "regressions_detected": 1,
+        "improvements_detected": 0,
+        "no_change": 0,
+        "overall_verdict": "regression_detected",
+        "verdict": "regression_detected",
+        "highest_severity": "critical"
+      },
+      "timing": {
+        "wns": -2.37,
+        "tns": -59.25,
+        "violated_count": 25,
+        "total_paths": 50,
+        "closure_queue": [
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10370_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10371_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10372_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10373_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10374_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10375_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10376_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10377_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10378_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10379_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10380_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10381_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10382_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10383_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10384_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10385_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10386_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10387_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10388_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10389_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10390_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10391_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10392_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10393_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          },
+          {
+            "path_group": "clk",
+            "endpoint": "core/keymem/_10394_",
+            "worst_slack": -2.37,
+            "violating_paths": 1
+          }
+        ]
+      }
+    },
+    "constraint_clean": {
+      "status": "completed",
+      "verdict": "clean",
+      "findings": [],
+      "summary": {
+        "total_findings": 0,
+        "regressions_detected": 0,
+        "improvements_detected": 0,
+        "no_change": 0,
+        "overall_verdict": "clean",
+        "verdict": "clean",
+        "highest_severity": "none"
+      }
+    },
+    "constraint_diff": {
+      "status": "completed",
+      "verdict": "issues_found",
+      "findings": [
+        {
+          "type": "clock_period_changed",
+          "severity": "high",
+          "message": "Clock 'clk' period changed 32.0 -> 28.0 ns vs baseline"
+        }
+      ],
+      "summary": {
+        "total_findings": 1,
+        "regressions_detected": 0,
+        "improvements_detected": 0,
+        "no_change": 0,
+        "overall_verdict": "issues_found",
+        "verdict": "issues_found",
+        "highest_severity": "high"
+      }
+    },
+    "eco": {
+      "status": "completed",
+      "verdict": "eco_plan_ready",
+      "findings": [
+        {
+          "type": "artifact_changed",
+          "severity": "high",
+          "message": "SDC changed between baseline and candidate \u2014 downstream evidence is stale"
+        },
+        {
+          "type": "clock_period_changed",
+          "severity": "high",
+          "message": "Clock 'clk' period changed 32.0 -> 28.0 ns \u2014 STA rerun required on affected corners"
+        }
+      ],
+      "summary": {
+        "total_findings": 2,
+        "regressions_detected": 0,
+        "improvements_detected": 0,
+        "no_change": 0,
+        "overall_verdict": "eco_plan_ready",
+        "verdict": "eco_plan_ready",
+        "highest_severity": "high"
+      },
+      "rerun_plan": [
+        {
+          "worker_id": "constraint-intent-agent",
+          "reason": "sdc changed",
+          "depends_on": []
+        },
+        {
+          "worker_id": "sta-closure-agent",
+          "reason": "clock clk period changed; sdc changed",
+          "depends_on": []
+        },
+        {
+          "worker_id": "synthesis-regression-agent",
+          "reason": "sdc changed",
+          "depends_on": []
+        }
+      ]
+    },
+    "power": {
+      "status": "completed",
+      "verdict": "power_regression",
+      "findings": [
+        {
+          "type": "power_regression",
+          "severity": "high",
+          "message": "Total power grew 14.4% vs baseline (5.71 -> 6.53 mW)"
+        }
+      ],
+      "summary": {
+        "total_findings": 1,
+        "regressions_detected": 1,
+        "improvements_detected": 0,
+        "no_change": 0,
+        "overall_verdict": "power_regression",
+        "verdict": "power_regression",
+        "highest_severity": "high"
+      }
+    },
+    "pnr": {
+      "status": "completed",
+      "verdict": "issues_found",
+      "findings": [
+        {
+          "type": "post_route_drc",
+          "severity": "high",
+          "message": "PnR log reports 20943 DRC violation(s) after routing"
+        }
+      ],
+      "summary": {
+        "total_findings": 1,
+        "regressions_detected": 0,
+        "improvements_detected": 0,
+        "no_change": 0,
+        "overall_verdict": "issues_found",
+        "verdict": "issues_found",
+        "highest_severity": "high"
+      }
+    },
+    "pv": {
+      "status": "insufficient_evidence",
+      "verdict": "inconclusive",
+      "findings": [],
+      "summary": {
+        "total_findings": 0,
+        "overall_verdict": "inconclusive",
+        "verdict": "inconclusive",
+        "highest_severity": "none"
+      },
+      "note": "detailed-route DRC report not produced (see README limitations)"
+    },
+    "signoff": {
+      "status": "completed",
+      "verdict": "not_ready",
+      "findings": [
+        {
+          "type": "signoff_stage_failing",
+          "severity": "critical",
+          "message": "Stage 'synthesis-regression-agent' did not pass (status=completed, verdict=regression_detected)"
+        },
+        {
+          "type": "signoff_stage_failing",
+          "severity": "critical",
+          "message": "Stage 'sta-closure-agent' did not pass (status=completed, verdict=regression_detected)"
+        },
+        {
+          "type": "signoff_stage_failing",
+          "severity": "critical",
+          "message": "Stage 'physical-verification-agent' did not pass (status=insufficient_evidence, verdict=inconclusive)"
+        }
+      ],
+      "summary": {
+        "total_findings": 3,
+        "regressions_detected": 3,
+        "improvements_detected": 0,
+        "no_change": 0,
+        "overall_verdict": "not_ready",
+        "verdict": "not_ready",
+        "highest_severity": "critical"
+      },
+      "signoff_checklist": [
+        {
+          "stage": "synthesis-regression-agent",
+          "present": true,
+          "verdict": "regression_detected",
+          "status": "completed",
+          "passed": false
+        },
+        {
+          "stage": "sta-closure-agent",
+          "present": true,
+          "verdict": "regression_detected",
+          "status": "completed",
+          "passed": false
+        },
+        {
+          "stage": "constraint-intent-agent",
+          "present": true,
+          "verdict": "clean",
+          "status": "completed",
+          "passed": true
+        },
+        {
+          "stage": "physical-verification-agent",
+          "present": true,
+          "verdict": "inconclusive",
+          "status": "insufficient_evidence",
+          "passed": false
+        }
+      ],
+      "required_checks": [
+        "synthesis-regression-agent",
+        "sta-closure-agent",
+        "constraint-intent-agent",
+        "physical-verification-agent"
+      ]
+    }
+  }
+}

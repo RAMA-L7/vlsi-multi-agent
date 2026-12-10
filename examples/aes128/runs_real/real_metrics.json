@@ -1,0 +1,22 @@
+[
+  {
+    "side": "baseline",
+    "wns": 1.63,
+    "tns_reported_paths": 0,
+    "violated_reported": 0,
+    "reported_paths": 50,
+    "area_um2": 178942.8704,
+    "cells": 15162,
+    "total_power_mw": 5.71
+  },
+  {
+    "side": "candidate",
+    "wns": -2.37,
+    "tns_reported_paths": -59.25,
+    "violated_reported": 25,
+    "reported_paths": 50,
+    "area_um2": 178942.8704,
+    "cells": 15162,
+    "total_power_mw": 6.53
+  }
+]

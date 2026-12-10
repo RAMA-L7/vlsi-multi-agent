@@ -1,0 +1,60 @@
+{
+  "run_id": "aes_baseline_aes128-secworks-32ns",
+  "tool": "yosys_opensta",
+  "tool_version": "yosys-0.33/opensta-2.2.0",
+  "design": {
+    "block": "aes",
+    "hierarchy": [
+      "aes"
+    ],
+    "revision": "aes128-secworks-32ns"
+  },
+  "artifacts": {
+    "sdc": {
+      "path": "examples/aes128/constraints/baseline.sdc",
+      "content_hash": "sha256:8c2d2946db11e5aa14f2bea9eb4b6ed9b5a478141bf7ba7f1a4caa7aecdb78f3"
+    },
+    "rtl": {
+      "paths": [
+        "examples/aes128/src/aes.v",
+        "examples/aes128/src/aes_core.v",
+        "examples/aes128/src/aes_decipher_block.v",
+        "examples/aes128/src/aes_encipher_block.v",
+        "examples/aes128/src/aes_inv_sbox.v",
+        "examples/aes128/src/aes_key_mem.v",
+        "examples/aes128/src/aes_sbox.v"
+      ],
+      "content_hash": "sha256:be8a81ac98ce21a69a2ad2570596096bead46ca6b90cdc6aabbeac09345a370d"
+    },
+    "library": {
+      "path": "examples/real_design/constraints/sky130hd_tt.lib.stub",
+      "content_hash": "sha256:6d2295e9dda8c6e9834271ec9551963b0a8e579411674d77accdbc3eb1f58d34"
+    },
+    "reports": {
+      "timing": "examples/aes128/runs_real/baseline/timing.rpt",
+      "area": "examples/aes128/runs_real/baseline/area.rpt",
+      "power": "examples/aes128/runs_real/baseline/power.rpt",
+      "warnings": "examples/aes128/runs_real/baseline/warnings.log"
+    },
+    "mapped_netlist": {
+      "path": "examples/aes128/runs_real/baseline/mapped.v",
+      "content_hash": "sha256:f288baeead0962a90c1de033cb00c70f261fb888b71d5802817086c61c31cdad"
+    }
+  },
+  "options": {
+    "effort": "medium",
+    "optimization_goal": "timing"
+  },
+  "result": {
+    "status": "completed",
+    "exit_code": 0
+  },
+  "real_flow": {
+    "project": "secworks/aes (BSD, see src/LICENSE.secworks)",
+    "liberty": "sky130_fd_sc_hd__tt_025C_1v80.lib (Volare sky130 PDK, WSL)",
+    "synth_log": "examples/aes128/runs_real/baseline/synth.log",
+    "timing_full_report": "examples/aes128/runs_real/baseline/timing_full.rpt",
+    "power_report": "examples/aes128/runs_real/baseline/power_opensta.rpt",
+    "sdc": "examples/aes128/constraints/baseline.sdc"
+  }
+}

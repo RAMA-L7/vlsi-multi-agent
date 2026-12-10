@@ -298,10 +298,17 @@ def parse_area_report(text):
         return {"area": None, "cell_count": None}
     area = _first_float(r"Total\s+cell\s+area\s*[:=]\s*([\d.]+)", text)
     if area is None:
-        # Yosys stat: "Chip area for module '\top': 1599.033600"
-        area = _first_float(r"(?:Chip|Design)\s+area[^:\n]*[:=]\s*([\d.]+)", text)
-    cells = _first_float(r"Number\s+of\s+cells?\s*[:=]\s*(\d+)", text)
-    return {"area": area, "cell_count": int(cells) if cells is not None else None}
+        # Yosys stat prints per-module sections; prefer the top-module line,
+        # otherwise take the LAST chip-area / cell-count (final top stat).
+        top = _first_float(r"Chip\s+area\s+for\s+top\s+module[^:\n]*[:=]\s*([\d.]+)", text)
+        if top is not None:
+            area = top
+        else:
+            hits = re.findall(r"(?:Chip|Design)\s+area[^:\n]*[:=]\s*([\d.]+)", text)
+            area = float(hits[-1]) if hits else None
+    cell_hits = re.findall(r"Number\s+of\s+cells?\s*[:=]\s*(\d+)", text)
+    cells = int(cell_hits[-1]) if cell_hits else None
+    return {"area": area, "cell_count": cells}
 
 
 def parse_power_report(text):

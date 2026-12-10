@@ -6,6 +6,17 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **AES-128 real-project proof** (`examples/aes128/`, `docs/AES128_PROOF.md`):
+  secworks/aes synthesized (Yosys), timed/powered (OpenSTA), placed &
+  global-routed (OpenROAD) on sky130hd; baseline @32 ns vs clock-ECO @28 ns
+  evaluated by all agents on genuine artifacts.
+- **Reviewer dashboard** (`weft-dashboard/`): KPI/chart views over the AES
+  proof, live agent re-runs (`POST /api/run-agent/{id}`), findings explorer,
+  signoff checklist and allowlisted log viewer
+  (`/api/real-project`, `/api/proof-findings`, `/api/signoff`, `/api/logs`).
+
 ### Fixed
 
 - CI portability: fixture/test paths are now repo-root-relative (no longer

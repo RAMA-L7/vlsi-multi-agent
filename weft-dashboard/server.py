@@ -362,6 +362,182 @@ def get_missions_statistics():
     return get_mission_stats()
 
 
+# ── Real-project proof + live agent runs (AES-128 showcase) ─────────────────
+
+_REAL_AES = PROJECT_ROOT / "examples" / "aes128"
+_REAL_RUNS = _REAL_AES / "runs_real"
+_ALLOWED_LOG_ROOTS = [
+    (PROJECT_ROOT / "examples" / "aes128" / "runs_real").resolve(),
+    (PROJECT_ROOT / "examples" / "real_design" / "runs_real").resolve(),
+    (PROJECT_ROOT / "agents" / "sta-closure-agent" / "fixtures").resolve(),
+]
+
+
+def _load_proof():
+    path = _REAL_AES / "proof_results.json"
+    if not path.exists():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _rel(path: Path) -> str:
+    return path.relative_to(PROJECT_ROOT).as_posix()
+
+
+@app.get("/api/health")
+def health():
+    from orchestration.worker_registry import ensure_default_workers, get_registry
+    ensure_default_workers()
+    return {"status": "ok", "agents": len(get_registry().list_workers()),
+            "real_project_available": _load_proof() is not None}
+
+
+@app.get("/api/real-project")
+def real_project():
+    """Secworks AES-128 real-tool proof: metrics, agent verdicts, artifacts."""
+    proof = _load_proof()
+    if proof is None:
+        return JSONResponse({"error": "real-project proof not generated "
+                                       "(run examples/aes128/flow/run_proof_aes.py)"}, status_code=404)
+    artifacts = []
+    for label, rel_path in [
+        ("Baseline timing (OpenSTA)", "runs_real/baseline/timing_full.rpt"),
+        ("Candidate timing (OpenSTA)", "runs_real/candidate/timing_full.rpt"),
+        ("Baseline power (OpenSTA)", "runs_real/baseline/power_opensta.rpt"),
+        ("Candidate power (OpenSTA)", "runs_real/candidate/power_opensta.rpt"),
+        ("Baseline synthesis log (Yosys)", "runs_real/baseline/synth.log"),
+        ("Candidate synthesis log (Yosys)", "runs_real/candidate/synth.log"),
+        ("Baseline PnR log (OpenROAD)", "runs_real/baseline/pnr.log"),
+        ("Baseline DEF post-global-route (OpenROAD)", "runs_real/baseline/pnr.def"),
+        ("Baseline mapped netlist", "runs_real/baseline/mapped.v"),
+    ]:
+        full = _REAL_AES / rel_path
+        if full.exists():
+            artifacts.append({"label": label, "path": _rel(full), "bytes": full.stat().st_size})
+    pnr_summary = None
+    pnr_log = _REAL_RUNS / "baseline" / "pnr.log"
+    if pnr_log.exists():
+        try:
+            from tool_adapters.canonical import parse_pnr_log
+            pnr_summary = parse_pnr_log(pnr_log.read_text(encoding="utf-8", errors="replace"))
+        except Exception:
+            pnr_summary = None
+    return {
+        "project": {"name": "secworks/aes (AES-128)", "license": "BSD (Secworks Sweden AB)",
+                    "top": "aes", "pdk": "sky130hd TT (open PDK)",
+                    "tools": "Yosys 0.33 · OpenSTA 2.2.0 · OpenROAD (WSL)",
+                    "experiment": "Baseline @32ns clock vs ECO candidate @28ns clock-tightening"},
+        "real_metrics": proof.get("real_metrics", []),
+        "agent_results": proof.get("agent_results", {}),
+        "pnr_summary": pnr_summary,
+        "artifacts": artifacts,
+    }
+
+
+@app.get("/api/proof-findings")
+def proof_findings():
+    proof = _load_proof()
+    if proof is None:
+        return JSONResponse({"error": "proof not generated"}, status_code=404)
+    rows = []
+    for agent_key, entry in (proof.get("agent_results") or {}).items():
+        for f in entry.get("findings", []):
+            rows.append({"agent": agent_key,
+                         "verdict": entry.get("verdict"),
+                         "type": f.get("type"), "severity": f.get("severity"),
+                         "message": f.get("message")})
+    rows.sort(key=lambda r: ({"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}.get(r["severity"], 5), r["agent"]))
+    return {"findings": rows, "total": len(rows)}
+
+
+@app.get("/api/signoff")
+def signoff_status():
+    proof = _load_proof()
+    if proof is None:
+        return JSONResponse({"error": "proof not generated"}, status_code=404)
+    entry = (proof.get("agent_results") or {}).get("signoff")
+    if not entry:
+        return JSONResponse({"error": "no signoff result in proof"}, status_code=404)
+    return {"verdict": entry.get("verdict"), "status": entry.get("status"),
+            "checklist": entry.get("signoff_checklist"),
+            "required_checks": entry.get("required_checks"),
+            "findings": entry.get("findings", [])}
+
+
+@app.get("/api/logs")
+def get_log(path: str = Query(..., description="repo-relative artifact path")):
+    target = (PROJECT_ROOT / path).resolve()
+    if not any(target == root or root in target.parents for root in _ALLOWED_LOG_ROOTS):
+        return JSONResponse({"error": "path not in allowed artifact roots"}, status_code=403)
+    if not target.is_file():
+        return JSONResponse({"error": "artifact not found"}, status_code=404)
+    text = target.read_text(encoding="utf-8", errors="replace")
+    truncated = len(text) > 200_000
+    return {"path": _rel(target), "bytes": target.stat().st_size,
+            "truncated": truncated, "text": text[:200_000]}
+
+
+def _live_presets():
+    runs = _REAL_RUNS
+    aes = _REAL_AES
+    def R(p): return _rel(p)
+    presets = {}
+    if (runs / "baseline" / "manifest.json").exists():
+        presets["synthesis-regression-agent"] = {"task_id": "dash-synthesis", "baseline_revision": {"manifest_path": R(runs / "baseline" / "manifest.json")}, "candidate_revision": {"manifest_path": R(runs / "candidate" / "manifest.json")}}
+        presets["eco-revalidation-agent"] = {"task_id": "dash-eco", "baseline_manifest": R(runs / "baseline" / "manifest.json"), "candidate_manifest": R(runs / "candidate" / "manifest.json")}
+    if (runs / "baseline" / "timing_full.rpt").exists():
+        presets["sta-closure-agent"] = {"task_id": "dash-sta", "baseline_report": R(runs / "baseline" / "timing_full.rpt"), "candidate_report": R(runs / "candidate" / "timing_full.rpt")}
+    presets["constraint-intent-agent"] = {"task_id": "dash-constraint", "candidate_sdc": R(aes / "constraints" / "baseline.sdc")}
+    drc = runs / "baseline" / "pnr.drc.rpt"
+    presets["physical-verification-agent"] = (
+        {"task_id": "dash-pv", "drc_report": R(drc), "today": "2026-12-10"}
+        if drc.exists() else
+        {"task_id": "dash-pv", "drc_report": "agents/physical-verification-agent/fixtures/drc_sample.txt",
+         "lvs_report": "agents/physical-verification-agent/fixtures/lvs_sample.txt", "today": "2026-12-10"})
+    if (runs / "baseline" / "pnr.log").exists():
+        presets["pnr-mission-control"] = {"task_id": "dash-pnr", "candidate_log": R(runs / "baseline" / "pnr.log")}
+    presets["dft-handoff-agent"] = {"task_id": "dash-dft", "scan_report": "agents/dft-handoff-agent/fixtures/scan_bad.txt"}
+    presets["lec-triage-agent"] = {"task_id": "dash-lec", "lec_report": "agents/lec-triage-agent/fixtures/lec_bad.txt"}
+    if (runs / "candidate" / "power_opensta.rpt").exists():
+        presets["power-integrity-agent"] = {"task_id": "dash-power", "power_report": R(runs / "candidate" / "power_opensta.rpt"), "baseline_power_report": R(runs / "baseline" / "power_opensta.rpt")}
+    proof = _load_proof()
+    if proof:
+        bundles = []
+        mapping = {"synthesis": "synthesis-regression-agent", "sta": "sta-closure-agent",
+                   "constraint_clean": "constraint-intent-agent", "pv": "physical-verification-agent"}
+        for key, wid in mapping.items():
+            entry = (proof.get("agent_results") or {}).get(key)
+            if entry:
+                bundles.append({"worker_id": wid, "status": entry.get("status"),
+                                "summary": entry.get("summary", {})})
+        presets["signoff-evidence-agent"] = {"task_id": "dash-signoff", "evidence_bundles": bundles}
+    return presets
+
+
+@app.post("/api/run-agent/{agent_id}")
+def run_agent_live(agent_id: str):
+    """Execute one agent live on the real-project artifacts (fast parsing agents)."""
+    from orchestration.worker_registry import ensure_default_workers, get_registry
+    ensure_default_workers()
+    registry = get_registry()
+    if not registry.has_worker(agent_id):
+        return JSONResponse({"error": f"unknown agent {agent_id}"}, status_code=404)
+    presets = _live_presets()
+    if agent_id not in presets:
+        return JSONResponse({"error": f"no live preset for {agent_id} (artifacts missing)"}, status_code=404)
+    try:
+        worker_cls = registry.get_worker(agent_id)
+        result = worker_cls(presets[agent_id], str(PROJECT_ROOT)).run()
+    except Exception as e:
+        return JSONResponse({"error": str(e)[:500]}, status_code=500)
+    summary = result.get("summary", {})
+    return {"agent_id": agent_id, "status": result.get("status"),
+            "verdict": summary.get("overall_verdict") or summary.get("verdict"),
+            "findings_count": summary.get("total_findings", len(result.get("findings", []))),
+            "findings": result.get("findings", [])[:20],
+            "summary": summary}
+
+
 # ── Serve Dashboard HTML ────────────────────────────────────────────────────
 
 HTML_PATH = Path(__file__).parent / "dashboard.html"

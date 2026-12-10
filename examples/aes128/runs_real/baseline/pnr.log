@@ -1,0 +1,480 @@
+OpenROAD bazel-nostamp 
+Features included (+) or not (-): -GPU -GUI
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ODB-0227] LEF file: /root/.volare/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.ref/sky130_fd_sc_hd/techlef/sky130_fd_sc_hd__nom.tlef, created 14 layers, 25 vias
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /root/.volare/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef at line 2.
+
+[INFO ODB-0227] LEF file: /root/.volare/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef, created 437 library cells
+[WARNING IFP-0028] Core area lower left (25.000, 25.000) snapped to (25.300, 27.200).
+[INFO IFP-0001] Added 293 rows of 1738 site unithd.
+[INFO IFP-0100] Die BBox:  (  0.000  0.000 ) ( 850.000 850.000 ) um
+[INFO IFP-0101] Core BBox: ( 25.300 27.200 ) ( 824.780 824.160 ) um
+[INFO IFP-0102] Core area:                       637153.581 um^2
+[INFO IFP-0103] Total instances area:            178942.870 um^2
+[INFO IFP-0104] Effective utilization:                0.281
+[INFO IFP-0105] Number of instances:                  15162
+Found 0 macro blocks.
+Using 2 tracks default min distance between IO pins.
+[INFO PPL-0001] Number of available slots 4332
+[INFO PPL-0002] Number of I/O             76
+[INFO PPL-0003] Number of I/O w/sink      76
+[INFO PPL-0004] Number of I/O w/o sink    0
+[INFO PPL-0005] Slots per section         200
+[INFO PPL-0008] Successfully assigned pins to sections.
+[INFO PPL-0012] I/O nets HPWL: 33628.48 um.
+[INFO GPL-0190] Using 4 of 8 threads for placement: one per core, SMT siblings idle.
+[INFO GPL-0001] ---- Initialize GPL Main Data Structures
+[INFO GPL-0002] DBU: 1000
+[INFO GPL-0003] SiteSize: (  0.460  2.720 ) um
+[INFO GPL-0004] CoreBBox: ( 25.300 27.200 ) ( 824.780 824.160 ) um
+[INFO GPL-0016] Core area:                  637153.581 um^2
+[INFO GPL-0036] Movable instances area:     178942.870 um^2
+[INFO GPL-0037] Total instances area:       178942.870 um^2
+[INFO GPL-0035] Pin density area adjust:     10360.807 um^2
+[INFO GPL-0032] ---- Initialize Region: Top-level
+[INFO GPL-0006] Number of instances:             15162
+[INFO GPL-0007] Movable instances:               15162
+[INFO GPL-0008] Fixed instances:                     0
+[INFO GPL-0009] Dummy instances:                     0
+[INFO GPL-0010] Number of nets:                  15206
+[INFO GPL-0011] Number of pins:                  60925
+[INFO GPL-0012] Die BBox:       (  0.000  0.000 ) ( 850.000 850.000 ) um
+[INFO GPL-0013] Placement BBox: ( 25.300 27.200 ) ( 824.780 824.160 ) um
+[INFO GPL-0014] Region name: top-level.
+[INFO GPL-0015] Region area:                637153.581 um^2
+[INFO GPL-0017] Fixed instances area:            0.000 um^2
+[INFO GPL-0018] Movable instances area:     189303.677 um^2
+[INFO GPL-0019] Utilization:                    29.711 %
+[INFO GPL-0020] Standard cells area:        189303.677 um^2
+[INFO GPL-0021] Large instances area:            0.000 um^2
+[INFO GPL-0005] ---- Execute Conjugate Gradient Initial Placement.
+[INFO GPL-0051] Source of initial instance position counters:
+	Odb location = 0	Core center = 15162	Region center = 0
+[InitialPlace]  Iter: 1 conjugate gradient residual: 0.01483995 HPWL: 165761600
+[InitialPlace]  Iter: 2 conjugate gradient residual: 0.00039763 HPWL: 148614560
+[InitialPlace]  Iter: 3 conjugate gradient residual: 0.00014691 HPWL: 144324458
+[InitialPlace]  Iter: 4 conjugate gradient residual: 0.00014691 HPWL: 144810397
+[InitialPlace]  Iter: 5 conjugate gradient residual: 0.00014691 HPWL: 144712955
+[InitialPlace]  Iter: 6 conjugate gradient residual: 0.00014691 HPWL: 144973376
+[InitialPlace]  Iter: 7 conjugate gradient residual: 0.00014691 HPWL: 144772733
+[InitialPlace]  Iter: 8 conjugate gradient residual: 0.00014691 HPWL: 145003311
+[InitialPlace]  Iter: 9 conjugate gradient residual: 0.00014691 HPWL: 144796211
+[InitialPlace]  Iter: 10 conjugate gradient residual: 0.00014691 HPWL: 145018799
+[InitialPlace]  Iter: 11 conjugate gradient residual: 0.00014691 HPWL: 144815855
+[InitialPlace]  Iter: 12 conjugate gradient residual: 0.00014691 HPWL: 145032719
+[InitialPlace]  Iter: 13 conjugate gradient residual: 0.00014691 HPWL: 144849187
+[InitialPlace]  Iter: 14 conjugate gradient residual: 0.00014691 HPWL: 145062045
+[InitialPlace]  Iter: 15 conjugate gradient residual: 0.00014691 HPWL: 144847302
+[InitialPlace]  Iter: 16 conjugate gradient residual: 0.00014691 HPWL: 145070583
+[InitialPlace]  Iter: 17 conjugate gradient residual: 0.00014691 HPWL: 144869296
+[InitialPlace]  Iter: 18 conjugate gradient residual: 0.00014691 HPWL: 145084954
+[InitialPlace]  Iter: 19 conjugate gradient residual: 0.00014691 HPWL: 144866461
+[InitialPlace]  Iter: 20 conjugate gradient residual: 0.00014691 HPWL: 145084379
+[INFO GPL-0033] ---- Initialize Nesterov Region: Top-level
+[INFO GPL-0023] Placement target density:       0.7000
+[INFO GPL-0024] Movable insts average area:     12.485 um^2
+[INFO GPL-0025] Ideal bin area:                 17.836 um^2
+[INFO GPL-0026] Ideal bin count:                 35722
+[INFO GPL-0027] Total bin area:             637153.581 um^2
+[INFO GPL-0028] Bin count (X, Y):         128 ,    128
+[INFO GPL-0029] Bin size (W * H):       6.246 *  6.226 um
+[INFO GPL-0030] Number of bins:                  16384
+[INFO GPL-0084] ---- Execute Nesterov Global Placement.
+[INFO GPL-0031] HPWL: Half-Perimeter Wirelength
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+        0 |   0.9982 |  3.309832e+04 |   +0.00% |  3.11e-17 |      
+       10 |   0.9980 |  3.233025e+04 |   -2.32% |  5.06e-17 |      
+       20 |   0.9980 |  3.225482e+04 |   -0.23% |  8.24e-17 |      
+       30 |   0.9980 |  3.224590e+04 |   -0.03% |  1.34e-16 |      
+       40 |   0.9979 |  3.226049e+04 |   +0.05% |  2.19e-16 |      
+       50 |   0.9980 |  3.226720e+04 |   +0.02% |  3.56e-16 |      
+       60 |   0.9980 |  3.226493e+04 |   -0.01% |  5.80e-16 |      
+       70 |   0.9980 |  3.226108e+04 |   -0.01% |  9.45e-16 |      
+       80 |   0.9980 |  3.226081e+04 |   -0.00% |  1.54e-15 |      
+       90 |   0.9980 |  3.226701e+04 |   +0.02% |  2.51e-15 |      
+      100 |   0.9979 |  3.229051e+04 |   +0.07% |  4.08e-15 |      
+      110 |   0.9979 |  3.234811e+04 |   +0.18% |  6.65e-15 |      
+      120 |   0.9979 |  3.245611e+04 |   +0.33% |  1.08e-14 |      
+      130 |   0.9979 |  3.267077e+04 |   +0.66% |  1.76e-14 |      
+      140 |   0.9979 |  3.309834e+04 |   +1.31% |  2.87e-14 |      
+      150 |   0.9973 |  3.382834e+04 |   +2.21% |  4.68e-14 |      
+      160 |   0.9972 |  3.516143e+04 |   +3.94% |  7.63e-14 |      
+      170 |   0.9965 |  3.750821e+04 |   +6.67% |  1.24e-13 |      
+      180 |   0.9953 |  4.141473e+04 |  +10.42% |  2.02e-13 |      
+      190 |   0.9936 |  4.654158e+04 |  +12.38% |  3.29e-13 |      
+      200 |   0.9906 |  5.278198e+04 |  +13.41% |  5.36e-13 |      
+      210 |   0.9862 |  6.075948e+04 |  +15.11% |  8.72e-13 |      
+      220 |   0.9800 |  7.182933e+04 |  +18.22% |  1.42e-12 |      
+      230 |   0.9704 |  8.668447e+04 |  +20.68% |  2.31e-12 |      
+      240 |   0.9580 |  1.059813e+05 |  +22.26% |  3.75e-12 |      
+      250 |   0.9422 |  1.283633e+05 |  +21.12% |  6.09e-12 |      
+      260 |   0.9246 |  1.509221e+05 |  +17.57% |  9.90e-12 |      
+      270 |   0.9037 |  1.716211e+05 |  +13.72% |  1.61e-11 |      
+      280 |   0.8763 |  1.899720e+05 |  +10.69% |  2.62e-11 |      
+      290 |   0.8463 |  2.163058e+05 |  +13.86% |  4.25e-11 |      
+      300 |   0.8105 |  2.470102e+05 |  +14.19% |  6.90e-11 |      
+      310 |   0.7733 |  2.679078e+05 |   +8.46% |  1.12e-10 |      
+      320 |   0.7330 |  2.962632e+05 |  +10.58% |  1.82e-10 |      
+      330 |   0.6879 |  3.015725e+05 |   +1.79% |  2.96e-10 |      
+      340 |   0.6467 |  3.235433e+05 |   +7.29% |  4.82e-10 |      
+      350 |   0.6116 |  3.314336e+05 |   +2.44% |  7.84e-10 |      
+      360 |   0.5732 |  3.443597e+05 |   +3.90% |  1.27e-09 |      
+      370 |   0.5388 |  3.469534e+05 |   +0.75% |  2.07e-09 |      
+      380 |   0.4986 |  3.504966e+05 |   +1.02% |  3.38e-09 |      
+      390 |   0.4518 |  3.531957e+05 |   +0.77% |  5.50e-09 |      
+      400 |   0.4061 |  3.588867e+05 |   +1.61% |  8.95e-09 |      
+      410 |   0.3681 |  3.613272e+05 |   +0.68% |  1.46e-08 |      
+      420 |   0.3322 |  3.621500e+05 |   +0.23% |  2.26e-08 |      
+      430 |   0.2987 |  3.627176e+05 |   +0.16% |  3.33e-08 |      
+      440 |   0.2636 |  3.641460e+05 |   +0.39% |  4.90e-08 |      
+      450 |   0.2280 |  3.657130e+05 |   +0.43% |  7.22e-08 |      
+      460 |   0.1979 |  3.673340e+05 |   +0.44% |  1.06e-07 |      
+      470 |   0.1698 |  3.685638e+05 |   +0.33% |  1.57e-07 |      
+      480 |   0.1461 |  3.693079e+05 |   +0.20% |  2.31e-07 |      
+      490 |   0.1262 |  3.700890e+05 |   +0.21% |  3.40e-07 |      
+      500 |   0.1066 |  3.708873e+05 |   +0.22% |  5.00e-07 |      
+      505 |   0.1000 |  3.714251e+05 |          |  6.31e-07 |      
+---------------------------------------------------------------
+[INFO GPL-1001] Global placement finished at iteration 505
+[INFO GPL-1002] Placed Cell Area            189303.6775
+[INFO GPL-1003] Available Free Area         637153.5808
+[INFO GPL-1004] Minimum Feasible Density        0.3000 (cell_area / free_area)
+[INFO GPL-1006]   Suggested Target Densities:
+[INFO GPL-1007]     - For 90% usage of free space: 0.3301
+[INFO GPL-1008]     - For 80% usage of free space: 0.3714
+[INFO GPL-1009]     - For 50% usage of free space: 0.5942
+[INFO GPL-1014] Final placement area: 189303.68 (+0.00%)
+[INFO GPL-1018] Final HPWL (um): 371626.06
+[INFO DPL-0006] Core area: 637153.58 um^2
+[INFO DPL-0007] Movable instances area: 178942.87 um^2
+[INFO DPL-0008] Fixed instances area within core: 0.00 um^2
+[INFO DPL-0009] Utilization: 28.1%
+[INFO DPL-0005] Diamond search max displacement: +/- 500 sites horizontally, +/- 100 rows vertically.
+[INFO DPL-1102] Legalizing using negotiation legalizer.
+[INFO DPL-1103] Negotiation base search window: +/-20 sites horizontally, +/-5 rows vertically 
+	Automatic search window extension enabled.
+	Search window extendable up to the max displacement cap of +/-500 sites, +/-100 rows near walls.
+[INFO DPL-1104] NegotiationLegalizer DRC penalty: 5.
+[INFO DPL-0392] Negotiation cell height distribution (1 unique row-count(s)):
+[INFO DPL-0393]   height 1 row(s): 15162 cells
+          |      Total |  Illegal |  Illegal
+Iteration | Violations |    Cells |    Sites
+---------------------------------------------
+        0 |       6078 |      1452 |      4611
+        1 |         56 |        10 |        46
+        2 |         30 |         2 |        28
+        3 |          0 |         0 |         0
+Negotiation phase 1 converged at iteration 3.
+[INFO DPL-0500] Runtime: 0.65s
+Detailed Placement Analysis
+---------------------------------
+legalizer            negotiation
+total moves               15906
+total displacement      44475.5 u
+average displacement        2.9 u
+max displacement           14.2 u
+original HPWL          371626.1 u
+legalized HPWL         405000.6 u
+delta HPWL                    9 %
+
+Design area 178943 um^2 28% utilization.
+report_design_area: 
+[WARNING EST-0018] wire capacitance for corner default is zero. Use the set_wire_rc command to set wire resistance and capacitance.
+[WARNING GRT-0281] Net clk has a large fanout of 2988 terminals.
+[WARNING GRT-0281] Net reset_n has a large fanout of 2988 terminals.
+global_route result: 
+--- PnR METRICS ---
+delete_net one_: 
+delete_net zero_: 
+delete_net core/one_: 
+delete_net core/zero_: 
+delete_net core/enc_block/one_: 
+delete_net core/enc_block/zero_: 
+delete_net core/keymem/one_: 
+delete_net core/keymem/zero_: 
+delete_net core/dec_block/one_: 
+delete_net core/dec_block/zero_: 
+[INFO DRT-0149] Reading tech and libs.
+[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer mcon
+[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer mcon
+[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer via
+[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer via
+[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer via2
+[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer via2
+[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer via3
+[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer via3
+[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer via4
+[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer via4
+
+Units:                1000
+Number of layers:     13
+Number of macros:     437
+Number of vias:       25
+Number of viarulegen: 25
+
+[INFO DRT-0150] Reading design.
+[WARNING DRT-0120] Large net clk has 2988 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net encdec_reg has 138 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net keylen_reg has 347 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net reset_n has 2988 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/muxed_sboxw[11] has 110 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/muxed_sboxw[19] has 111 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/muxed_sboxw[27] has 111 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/muxed_sboxw[3] has 111 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/dec_block/_1168_ has 132 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/dec_block/_1249_ has 126 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/dec_block/_1250_ has 130 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/dec_block/_1252_ has 115 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/dec_block/tmp_sboxw[11] has 108 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/dec_block/tmp_sboxw[19] has 108 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/dec_block/tmp_sboxw[27] has 108 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/dec_block/tmp_sboxw[3] has 108 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_00000_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_00001_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_00002_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_00003_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_00004_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_00005_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_00006_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_00007_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_00008_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_00009_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_00010_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_00011_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_00012_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_00013_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_00014_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_00018_ has 265 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_00025_ has 154 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_00026_ has 386 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_00028_ has 387 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_01355_ has 130 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_01618_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_01621_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_01622_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_01624_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_01625_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_01627_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_01628_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_01629_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_01630_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_01631_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_01632_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_01633_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_01634_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_01635_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/_01637_ has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/prev_key0_we has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net core/keymem/prev_key1_we has 129 pins which may impact routing performance. Consider optimization.
+
+Design:                   aes
+Die area:                 ( 0 0 ) ( 850000 850000 )
+Number of track patterns: 12
+Number of DEF vias:       0
+Number of components:     15162
+Number of terminals:      76
+Number of snets:          0
+Number of nets:           15206
+
+[INFO DRT-0167] List of default vias:
+  Layer via
+    default via: M1M2_PR
+  Layer via2
+    default via: M2M3_PR
+  Layer via3
+    default via: M3M4_PR
+  Layer via4
+    default via: M4M5_PR
+[INFO DRT-0162] Library cell analysis.
+[INFO DRT-0163] Instance analysis.
+[INFO DRT-0164] Number of unique instances = 128.
+[INFO DRT-0168] Init region query.
+[INFO DRT-0024]   Complete FR_MASTERSLICE.
+[INFO DRT-0024]   Complete licon.
+[INFO DRT-0024]   Complete li1.
+[INFO DRT-0024]   Complete mcon.
+[INFO DRT-0024]   Complete met1.
+[INFO DRT-0024]   Complete via.
+[INFO DRT-0024]   Complete met2.
+[INFO DRT-0024]   Complete via2.
+[INFO DRT-0024]   Complete met3.
+[INFO DRT-0024]   Complete via3.
+[INFO DRT-0024]   Complete met4.
+[INFO DRT-0024]   Complete via4.
+[INFO DRT-0024]   Complete met5.
+[INFO DRT-0033] FR_MASTERSLICE shape region query size = 0.
+[INFO DRT-0033] licon shape region query size = 0.
+[INFO DRT-0033] li1 shape region query size = 584025.
+[INFO DRT-0033] mcon shape region query size = 0.
+[INFO DRT-0033] met1 shape region query size = 79844.
+[INFO DRT-0033] via shape region query size = 0.
+[INFO DRT-0033] met2 shape region query size = 76.
+[INFO DRT-0033] via2 shape region query size = 0.
+[INFO DRT-0033] met3 shape region query size = 0.
+[INFO DRT-0033] via3 shape region query size = 0.
+[INFO DRT-0033] met4 shape region query size = 0.
+[INFO DRT-0033] via4 shape region query size = 0.
+[INFO DRT-0033] met5 shape region query size = 0.
+[INFO DRT-0165] Start pin access.
+[INFO DRT-0076]   Complete 1000 pins.
+[INFO DRT-0078]   Complete 1106 pins.
+[INFO DRT-0079]   Complete 100 unique inst patterns.
+[INFO DRT-0081]   Complete 128 unique inst patterns.
+[INFO DRT-0084]   Complete 9163 groups.
+#scanned instances     = 15162
+#unique  instances     = 128
+#stdCellGenAp          = 4418
+#stdCellValidPlanarAp  = 46
+#stdCellValidViaAp     = 3611
+#stdCellPinNoAp        = 0
+#stdCellPinCnt         = 60849
+#instTermValidViaApCnt = 0
+#macroGenAp            = 0
+#macroValidPlanarAp    = 0
+#macroValidViaAp       = 0
+#macroNoAp             = 0
+[INFO DRT-0166] Complete pin access.
+[INFO DRT-0267] cpu time = 00:03:50, elapsed time = 00:00:33, memory = 341.04 (MB), peak = 348.07 (MB)
+[INFO DRT-0156] guideIn read 100000 guides.
+
+[INFO DRT-0157] Number of guides:     134800
+
+[INFO DRT-0169] Post process guides.
+[INFO DRT-0176] GCELLGRID X 0 DO 123 STEP 6900 ;
+[INFO DRT-0177] GCELLGRID Y 0 DO 123 STEP 6900 ;
+[INFO DRT-0026]   Complete 100000 origin guides.
+[INFO DRT-0028]   Complete FR_MASTERSLICE.
+[INFO DRT-0028]   Complete licon.
+[INFO DRT-0028]   Complete li1.
+[INFO DRT-0028]   Complete mcon.
+[INFO DRT-0028]   Complete met1.
+[INFO DRT-0028]   Complete via.
+[INFO DRT-0028]   Complete met2.
+[INFO DRT-0028]   Complete via2.
+[INFO DRT-0028]   Complete met3.
+[INFO DRT-0028]   Complete via3.
+[INFO DRT-0028]   Complete met4.
+[INFO DRT-0028]   Complete via4.
+[INFO DRT-0028]   Complete met5.
+[INFO DRT-0178] Init guide query.
+[INFO DRT-0035]   Complete FR_MASTERSLICE (guide).
+[INFO DRT-0035]   Complete licon (guide).
+[INFO DRT-0035]   Complete li1 (guide).
+[INFO DRT-0035]   Complete mcon (guide).
+[INFO DRT-0035]   Complete met1 (guide).
+[INFO DRT-0035]   Complete via (guide).
+[INFO DRT-0035]   Complete met2 (guide).
+[INFO DRT-0035]   Complete via2 (guide).
+[INFO DRT-0035]   Complete met3 (guide).
+[INFO DRT-0035]   Complete via3 (guide).
+[INFO DRT-0035]   Complete met4 (guide).
+[INFO DRT-0035]   Complete via4 (guide).
+[INFO DRT-0035]   Complete met5 (guide).
+[INFO DRT-0036] FR_MASTERSLICE guide region query size = 0.
+[INFO DRT-0036] licon guide region query size = 0.
+[INFO DRT-0036] li1 guide region query size = 46681.
+[INFO DRT-0036] mcon guide region query size = 0.
+[INFO DRT-0036] met1 guide region query size = 42953.
+[INFO DRT-0036] via guide region query size = 0.
+[INFO DRT-0036] met2 guide region query size = 20444.
+[INFO DRT-0036] via2 guide region query size = 0.
+[INFO DRT-0036] met3 guide region query size = 597.
+[INFO DRT-0036] via3 guide region query size = 0.
+[INFO DRT-0036] met4 guide region query size = 154.
+[INFO DRT-0036] via4 guide region query size = 0.
+[INFO DRT-0036] met5 guide region query size = 0.
+[INFO DRT-0179] Init gr pin query.
+[INFO DRT-0267] cpu time = 00:00:09, elapsed time = 00:00:08, memory = 384.91 (MB), peak = 384.91 (MB)
+[INFO DRT-0245] skipped writing guide updates to database.
+[INFO DRT-0181] Start track assignment.
+[INFO DRT-0184] Done with 67279 vertical wires in 3 frboxes and 43550 horizontal wires in 3 frboxes.
+[INFO DRT-0186] Done with 9850 vertical wires in 3 frboxes and 20028 horizontal wires in 3 frboxes.
+[INFO DRT-0182] Complete track assignment.
+[INFO DRT-0267] cpu time = 00:00:13, elapsed time = 00:00:08, memory = 486.38 (MB), peak = 539.18 (MB)
+[INFO DRT-0187] Start routing data preparation.
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 486.38 (MB), peak = 539.18 (MB)
+[INFO DRT-0194] Start detail routing.
+[INFO DRT-0195] Start 0th optimization iteration.
+    Completing 10% with 0 violations.
+    elapsed time = 00:00:12, memory = 739.06 (MB).
+    Completing 20% with 0 violations.
+    elapsed time = 00:01:13, memory = 942.07 (MB).
+    Completing 30% with 7231 violations.
+    elapsed time = 00:02:26, memory = 845.61 (MB).
+    Completing 40% with 7231 violations.
+    elapsed time = 00:03:04, memory = 1152.67 (MB).
+    Completing 50% with 7231 violations.
+    elapsed time = 00:06:02, memory = 862.12 (MB).
+    Completing 60% with 14643 violations.
+    elapsed time = 00:06:03, memory = 1003.24 (MB).
+    Completing 70% with 14643 violations.
+    elapsed time = 00:08:00, memory = 1138.86 (MB).
+    Completing 80% with 22747 violations.
+    elapsed time = 00:09:07, memory = 906.79 (MB).
+    Completing 90% with 22747 violations.
+    elapsed time = 00:10:16, memory = 1288.21 (MB).
+    Completing 100% with 30845 violations.
+    elapsed time = 00:12:56, memory = 950.15 (MB).
+[INFO DRT-0199]   Number of violations = 35391.
+Viol/Layer         li1   mcon   met1    via   met2   met3   met4
+Cut Spacing          0     68      0      0      0      0      0
+Metal Spacing        0      0   3798      0    770     31      0
+Min Hole             0      0     22      0      0      0      0
+NS Metal             0      0      3      0      0      0      0
+Recheck             23      0   3046      0   1394     81      2
+Short                0      1  22707     37   3331     75      2
+[INFO DRT-0267] cpu time = 01:30:48, elapsed time = 00:13:02, memory = 979.69 (MB), peak = 1352.91 (MB)
+Total wire length = 700825 um.
+Total wire length on LAYER li1 = 0 um.
+Total wire length on LAYER met1 = 307373 um.
+Total wire length on LAYER met2 = 316023 um.
+Total wire length on LAYER met3 = 57408 um.
+Total wire length on LAYER met4 = 19979 um.
+Total wire length on LAYER met5 = 40 um.
+Total number of vias = 138163.
+Up-via summary (total 138163):
+
+-------------------------
+ FR_MASTERSLICE         0
+            li1     58492
+           met1     72516
+           met2      6362
+           met3       791
+           met4         2
+-------------------------
+               138163
+
+
+[INFO DRT-0195] Start 1st optimization iteration.
+    Completing 10% with 35391 violations.
+    elapsed time = 00:00:01, memory = 1174.06 (MB).
+    Completing 20% with 35391 violations.
+    elapsed time = 00:00:59, memory = 1195.27 (MB).
+    Completing 30% with 32177 violations.
+    elapsed time = 00:02:13, memory = 975.65 (MB).
+    Completing 40% with 32177 violations.
+    elapsed time = 00:02:41, memory = 1304.83 (MB).
+    Completing 50% with 32177 violations.
+    elapsed time = 00:04:51, memory = 976.38 (MB).
+    Completing 60% with 28020 violations.
+    elapsed time = 00:04:52, memory = 974.38 (MB).
+    Completing 70% with 28020 violations.
+    elapsed time = 00:05:52, memory = 1248.88 (MB).
+    Completing 80% with 25193 violations.
+    elapsed time = 00:06:36, memory = 987.35 (MB).
+    Completing 90% with 25193 violations.
+    elapsed time = 00:07:32, memory = 1350.57 (MB).
+    Completing 100% with 20943 violations.
+    elapsed time = 00:09:46, memory = 987.52 (MB).
+[INFO DRT-0199]   Number of violations = 20943.
+Viol/Layer        mcon   met1    via   met2   met3   met4
+Cut Spacing        102      0      0      0      0      0
+Metal Spacing        0   2972      0    293      5      1
+Short                0  15913      7   1564     85      1
+[INFO DRT-0267] cpu time = 01:03:44, elapsed time = 00:09:51, memory = 990.15 (MB), peak = 1392.30 (MB)
+Total wire length = 693995 um.
+Total wire length on LAYER li1 = 0 um.
+Total wire l

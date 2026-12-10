@@ -1,0 +1,6 @@
+# Generated from real OpenSTA report_power by flow/make_manifests_aes.py
+
+  Internal Power:     4.11 mW
+  Switching Power:    1.6 mW
+  Leakage Power:      6.53e-05 mW
+  Total Power:        5.71 mW

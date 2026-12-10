@@ -1,869 +1,332 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WEFT — Agent Command Center</title>
+<title>WEFT — VLSI Multi-Agent Dashboard</title>
 <style>
-/* ── Reset & Variables ── */
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg-deep:#070b14;--bg-page:#0b1120;--bg-surface:#0f172a;--bg-card:#131b30;
-  --bg-card-hover:#17213a;--bg-elevated:#1c2744;
-  --text-primary:#e8edf5;--text-secondary:#8892b0;--text-muted:#5a6486;
-  --border:#1e2a45;--border-light:#2a3a5c;
-  --accent:#3b82f6;--accent-glow:rgba(59,130,246,0.2);
-  --cyan:#06b6d4;--violet:#8b5cf6;--green:#10b981;--amber:#f59e0b;--red:#ef4444;--pink:#ec4899;
-  --green-bg:rgba(16,185,129,0.12);--amber-bg:rgba(245,158,11,0.12);
-  --red-bg:rgba(239,68,68,0.12);--violet-bg:rgba(139,92,246,0.12);
-  --gray:#6b7280;--gray-bg:rgba(107,114,128,0.1);
-  --shadow-card:0 2px 8px rgba(0,0,0,0.25),0 1px 3px rgba(0,0,0,0.15);
-  --radius-sm:8px;--radius-md:12px;--radius-lg:16px;
-  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,sans-serif;
-  --font-mono:'SF Mono','Fira Code','Cascadia Code',monospace;
-}
-html{font-family:var(--font);background:var(--bg-deep);color:var(--text-primary)}
-body{min-height:100vh;display:flex}
-a{color:var(--accent);text-decoration:none}
-::-webkit-scrollbar{width:4px;height:4px}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
-
-/* ── Layout ── */
-.sidebar{
-  width:220px;background:var(--bg-surface);border-right:1px solid var(--border);
-  display:flex;flex-direction:column;flex-shrink:0;height:100vh;position:sticky;top:0;
-  padding:0;overflow-y:auto;z-index:20;
-}
-.sidebar-brand{padding:1.25rem 1rem 1rem;border-bottom:1px solid var(--border)}
-.sidebar-brand .logo{
-  display:flex;align-items:center;gap:0.6rem;margin-bottom:0.25rem;
-}
-.sidebar-brand .logo-icon{
-  width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--violet));
-  display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:700;color:#fff;
-}
-.sidebar-brand h1{font-size:1rem;font-weight:700;color:var(--text-primary)}
-.sidebar-brand p{font-size:0.65rem;color:var(--text-muted);margin:0.15rem 0 0}
-.sidebar-nav{padding:1rem 0.5rem;flex:1}
-.nav-section{margin-bottom:1rem}
-.nav-section-label{
-  font-size:0.6rem;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;
-  color:var(--text-muted);padding:0 0.5rem;margin-bottom:0.25rem;
-}
-.nav-item{
-  display:flex;align-items:center;gap:0.5rem;padding:0.45rem 0.6rem;border-radius:var(--radius-sm);
-  color:var(--text-secondary);font-size:0.8rem;font-weight:500;cursor:pointer;transition:all 0.15s;
-  border:none;background:none;width:100%;text-align:left;font-family:var(--font);
-}
-.nav-item:hover{background:var(--bg-card);color:var(--text-primary)}
-.nav-item.active{background:var(--accent-glow);color:var(--accent)}
-.nav-item .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
-.nav-item .dot.active{background:var(--green);box-shadow:0 0 6px var(--green)}
-.nav-item .dot.planned{background:var(--gray)}
-.nav-item .dot.dev{background:var(--amber)}
-.nav-item .dot.running{background:var(--amber);animation:pulse 1s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
-
-.main{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden}
-.main-header{
-  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
-  padding:1rem 1.5rem;border-bottom:1px solid var(--border);
-  background:var(--bg-page);z-index:10;
-}
-.main-header h2{font-size:1.15rem;font-weight:700;color:var(--text-primary)}
-.main-header .subtitle{font-size:0.75rem;color:var(--text-secondary)}
-.main-content{flex:1;overflow-y:auto;padding:1.25rem 1.5rem}
-
-/* ── Execution Progress Bar ── */
-.exec-bar{display:none;align-items:center;gap:0.5rem;padding:0.5rem 1.5rem;background:var(--bg-surface);border-bottom:1px solid var(--border);font-size:0.75rem;color:var(--text-secondary)}
-.exec-bar.active{display:flex}
-.exec-bar .step{display:flex;align-items:center;gap:0.3rem;color:var(--text-muted)}
-.exec-bar .step.done{color:var(--green)}
-.exec-bar .step.active{color:var(--accent)}
-.exec-bar .step.fail{color:var(--red)}
-.exec-bar .step .icon{font-size:0.65rem}
-.exec-bar .arrow{color:var(--border-light);font-size:0.6rem}
-
-/* ── Metric Tiles ── */
-.metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:0.75rem;margin-bottom:1.5rem}
-.metric-tile{
-  background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);
-  padding:0.75rem 1rem;box-shadow:var(--shadow-card);
-}
-.metric-tile .value{font-size:1.3rem;font-weight:700;color:var(--text-primary);line-height:1.2}
-.metric-tile .label{font-size:0.6rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-top:0.1rem}
-.metric-tile .trend{font-size:0.7rem;margin-top:0.2rem}
-.trend.up{color:var(--green)}.trend.down{color:var(--red)}
-
-.section-title{
-  font-size:0.7rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;
-  margin:1.5rem 0 0.75rem;display:flex;align-items:center;gap:0.5rem;
-}
-.section-title-bar{flex:1;height:1px;background:var(--border)}
-
-.agent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0.75rem}
-.agent-card{
-  background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);
-  padding:1rem 1.1rem;box-shadow:var(--shadow-card);transition:all 0.25s cubic-bezier(0.4,0,0.2,1);
-  cursor:pointer;
-}
-.agent-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,0.35)}
-.agent-card.active{border-color:rgba(59,130,246,0.3)}
-.agent-card.top{display:flex;align-items:flex-start;gap:0.75rem;margin-bottom:0.6rem}
-.agent-avatar{
-  width:36px;height:36px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;
-  justify-content:center;font-size:0.7rem;font-weight:700;color:#fff;position:relative;
-}
-.agent-avatar .dot{
-  position:absolute;bottom:-1px;right:-1px;width:8px;height:8px;border-radius:50%;
-  border:2px solid var(--bg-card);
-}
-.agent-avatar .dot.active{background:var(--green);box-shadow:0 0 6px var(--green)}
-.agent-avatar .dot.planned{background:var(--gray)}
-.agent-info{flex:1;min-width:0}
-.agent-name{font-size:0.85rem;font-weight:600;color:var(--text-primary);display:flex;align-items:center;gap:0.4rem}
-.agent-id{font-size:0.6rem;color:var(--text-muted);font-family:var(--font-mono);margin-top:0.05rem}
-.agent-desc{font-size:0.68rem;color:var(--text-secondary);margin:0.25rem 0 0;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.agent-stats{display:flex;gap:0.35rem;margin-top:0.6rem;padding-top:0.6rem;border-top:1px solid var(--border)}
-.agent-stat{flex:1;text-align:center;padding:0.25rem 0.3rem;background:var(--bg-surface);border-radius:6px}
-.agent-stat .v{font-size:0.8rem;font-weight:700;color:var(--text-primary)}
-.agent-stat .l{font-size:0.5rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em}
-
-.badge{
-  display:inline-flex;align-items:center;gap:0.25rem;padding:0.15rem 0.45rem;
-  border-radius:12px;font-size:0.55rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;
-}
-.badge.active{background:var(--green-bg);color:var(--green)}
-.badge.planned{background:var(--gray-bg);color:var(--gray)}
-.badge.dev{background:var(--amber-bg);color:var(--amber)}
-.badge.high{background:var(--red-bg);color:var(--red)}
-.badge.medium{background:var(--amber-bg);color:var(--amber)}
-.badge.low{background:var(--accent-glow);color:var(--accent)}
-
-.activity-feed{display:flex;flex-direction:column;gap:0.35rem}
-.activity-item{
-  display:flex;align-items:center;justify-content:space-between;
-  background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-sm);
-  padding:0.55rem 0.85rem;font-size:0.78rem;cursor:pointer;transition:border-color 0.15s;
-}
-.activity-item:hover{border-color:var(--border-light)}
-.activity-item .left{display:flex;align-items:center;gap:0.5rem;min-width:0}
-.activity-item .right{font-size:0.68rem;color:var(--text-muted);white-space:nowrap}
-
-/* ── Expandable Run Detail ── */
-.run-detail{
-  background:var(--bg-elevated);border:1px solid var(--border);border-top:none;
-  border-radius:0 0 var(--radius-sm) var(--radius-sm);padding:0.75rem 1rem;
-  font-size:0.72rem;display:none;
-}
-.run-detail.open{display:block}
-.run-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem}
-.run-detail-item .l{font-size:0.55rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em}
-.run-detail-item .v{font-size:0.75rem;color:var(--text-primary);font-family:var(--font-mono);word-break:break-all}
-.run-detail pre{background:var(--bg-deep);padding:0.5rem;border-radius:6px;font-size:0.6rem;color:var(--text-secondary);max-height:150px;overflow:auto;margin-top:0.3rem}
-
-.view{display:none}
-.view.active{display:block}
-
-/* ── Agent Detail ── */
-.detail-header{
-  display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;
-  background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);
-  padding:1rem 1.25rem;box-shadow:var(--shadow-card);
-}
-.detail-header .avatar-big{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;color:#fff;position:relative}
-.detail-header .avatar-big .dot{position:absolute;bottom:0;right:0;width:12px;height:12px;border-radius:50%;border:3px solid var(--bg-card)}
-.detail-header h2{margin:0;font-size:1.1rem}
-.detail-meta{font-size:0.72rem;color:var(--text-muted);font-family:var(--font-mono)}
-.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:0.6rem;margin-bottom:1rem}
-.kpi-box{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:0.55rem 0.75rem;text-align:center}
-.kpi-box .v{font-size:1.1rem;font-weight:700;color:var(--text-primary)}
-.kpi-box .l{font-size:0.55rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-top:0.05rem}
-
-.tabs{display:flex;gap:2px;background:var(--bg-surface);border-radius:var(--radius-md);padding:3px;border:1px solid var(--border);margin-bottom:0.75rem}
-.tab{padding:0.35rem 0.75rem;border-radius:6px;font-size:0.75rem;color:var(--text-secondary);background:none;border:none;cursor:pointer;font-weight:500;font-family:var(--font);transition:all 0.15s}
-.tab:hover{color:var(--text-primary)}
-.tab.active{background:var(--bg-card);color:var(--text-primary)}
-
-.finding-item{
-  background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-sm);
-  padding:0.55rem 0.85rem;margin-bottom:0.35rem;
-}
-.finding-item .title{font-weight:600;font-size:0.78rem;color:var(--text-primary)}
-.finding-item .meta{font-size:0.65rem;color:var(--text-secondary);margin-top:0.15rem;display:flex;gap:0.5rem;flex-wrap:wrap}
-.evidence-chain{padding-left:0.6rem;border-left:2px solid var(--violet);margin:0.3rem 0 0}
-.evidence-node{padding:0.12rem 0 0.12rem 0.6rem;font-size:0.65rem;color:var(--text-secondary);position:relative}
-.evidence-node::before{content:'';position:absolute;left:-2px;top:50%;width:6px;height:2px;background:var(--violet)}
-
-.traj-card{
-  background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-sm);
-  padding:0.7rem 0.9rem;margin-bottom:0.4rem;
-}
-.traj-card .header{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.3rem}
-.traj-card .title{font-weight:600;font-size:0.78rem}
-.traj-card .status{font-size:0.65rem}
-.traj-step{display:flex;align-items:center;gap:0.4rem;padding:0.2rem 0;font-size:0.7rem;color:var(--text-secondary)}
-.traj-step .step-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
-.traj-step .step-dot.ok{background:var(--green)}
-.traj-step .step-dot.crit{background:var(--accent)}
-
-.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem}
-.chart-box{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:0.85rem;min-height:180px}
-.chart-box h4{font-size:0.7rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.5rem}
-.bar-chart{display:flex;gap:0.4rem;align-items:flex-end;height:120px;padding:0.5rem 0}
-.bar-group{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
-.bar{width:100%;border-radius:4px 4px 0 0;min-height:4px;transition:height 0.5s}
-.bar-label{font-size:0.55rem;color:var(--text-muted);margin-top:0.25rem;text-align:center;word-wrap:break-word;max-width:60px}
-
-.empty-state{text-align:center;padding:2rem;color:var(--text-muted)}
-.empty-state .icon{font-size:2rem;margin-bottom:0.5rem}
-.empty-state h3{font-size:1rem;color:var(--text-secondary);margin-bottom:0.25rem}
-.empty-state p{font-size:0.8rem}
-
-.loading{text-align:center;padding:2rem;color:var(--text-muted);font-size:0.85rem}
-.spinner{display:inline-block;width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;margin-bottom:0.5rem}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-.error-state{text-align:center;padding:2rem;color:var(--red)}
-.error-state .icon{font-size:2rem;margin-bottom:0.5rem}
-.error-state button{background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);padding:0.4rem 1rem;border-radius:var(--radius-sm);cursor:pointer;margin-top:0.5rem;font-family:var(--font)}
-.error-state button:hover{background:var(--bg-elevated)}
-
-@media(max-width:900px){.metrics-row{grid-template-columns:repeat(2,1fr)}.agent-grid{grid-template-columns:1fr}.chart-row{grid-template-columns:1fr}.kpi-row{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:600px){.sidebar{display:none}.main-header{padding:0.75rem 1rem}.main-content{padding:1rem}.run-detail-grid{grid-template-columns:1fr}}
+  :root{
+    --bg:#0b1220; --panel:#111a2b; --panel2:#16223a; --line:#22314d;
+    --text:#e6edf7; --muted:#8fa3bf; --teal:#2dd4bf; --amber:#f5a623;
+    --red:#f87171; --green:#34d399; --blue:#60a5fa; --violet:#a78bfa;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+  a{color:var(--teal);text-decoration:none} a:hover{text-decoration:underline}
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:18px 26px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .logo{font-size:24px;font-weight:800;letter-spacing:.5px}
+  .logo span{color:var(--teal)}
+  .subtitle{color:var(--muted);font-size:13px;width:100%}
+  .pill{margin-left:auto;font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .pill.on{color:var(--green);border-color:var(--green)}
+  main{max-width:1280px;margin:0 auto;padding:22px 26px 40px}
+  h2{font-size:17px;margin:26px 0 12px;color:var(--text)}
+  h2 .hint{font-size:12px;color:var(--muted);font-weight:400;margin-left:8px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .kpi .label{font-size:11px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+  .kpi .vals{font-size:20px;font-weight:700;margin-top:6px}
+  .kpi .vals small{font-size:12px;color:var(--muted);font-weight:400}
+  .kpi .delta{font-size:12px;margin-top:4px}
+  .up-bad{color:var(--amber)} .up-good{color:var(--green)} .bad{color:var(--red)} .good{color:var(--green)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .card h3{margin:0 0 4px;font-size:15px}
+  .card .desc{color:var(--muted);font-size:12px;min-height:28px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;margin:6px 0}
+  .b-pass{background:#0d2b21;color:var(--green);border:1px solid #14532d}
+  .b-fail{background:#2b1215;color:var(--red);border:1px solid #7f1d1d}
+  .b-warn{background:#2b2110;color:var(--amber);border:1px solid #92400e}
+  .b-info{background:#12233d;color:var(--blue);border:1px solid #1e3a5f}
+  .b-none{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+  .meta{font-size:12px;color:var(--muted)}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;
+    padding:7px 14px;font-size:13px;cursor:pointer;margin-top:10px}
+  button:hover{border-color:var(--teal);color:var(--teal)}
+  button:disabled{opacity:.5;cursor:wait}
+  .runbtn{width:100%}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th,td{padding:9px 12px;text-align:left;font-size:13px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;background:var(--panel2)}
+  tr:last-child td{border-bottom:none}
+  .bar-row{display:grid;grid-template-columns:150px 1fr 170px;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+  .bar-track{background:var(--panel2);border-radius:6px;height:16px;overflow:hidden}
+  .bar-fill{height:100%}
+  .fill-base{background:var(--blue)} .fill-cand{background:var(--amber)} .fill-bad{background:var(--red)} .fill-good{background:var(--green)}
+  select,input[type=text],input[type=search]{background:var(--panel2);color:var(--text);border:1px solid var(--line);
+    border-radius:8px;padding:8px 10px;font-size:13px}
+  .filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+  .signoff-banner{border-radius:12px;padding:16px 20px;font-size:18px;font-weight:800;border:1px solid}
+  .sb-ready{background:#0d2b21;color:var(--green);border-color:#14532d}
+  .sb-notready{background:#2b1215;color:var(--red);border-color:#7f1d1d}
+  .checkrow{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px}
+  .checkrow:last-child{border-bottom:none}
+  pre.log{background:#070d18;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:12px;
+    line-height:1.5;max-height:460px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+  .toast{position:fixed;right:18px;bottom:18px;background:var(--panel2);border:1px solid var(--teal);
+    color:var(--text);padding:12px 16px;border-radius:10px;font-size:13px;max-width:420px;display:none;z-index:50}
+  footer{color:var(--muted);font-size:12px;text-align:center;padding:18px;border-top:1px solid var(--line)}
+  .empty{color:var(--muted);padding:14px}
+  @media (max-width:700px){ .bar-row{grid-template-columns:110px 1fr 120px} }
 </style>
 </head>
 <body>
+<header>
+  <div class="logo">WEFT <span>·</span> VLSI Multi-Agent</div>
+  <span class="pill" id="health-pill">connecting…</span>
+  <div class="subtitle">Evidence-first deterministic agents for the VLSI flow — proven on the real secworks AES-128 core
+    (Yosys → OpenSTA → OpenROAD, sky130hd). Baseline @32 ns vs ECO candidate @28 ns below.</div>
+</header>
 
-<!-- SIDEBAR -->
-<nav class="sidebar">
-  <div class="sidebar-brand">
-    <div class="logo">
-      <div class="logo-icon">W</div>
-      <div><h1>WEFT</h1><p>Agent Command Center</p></div>
-    </div>
-  </div>
-  <div class="sidebar-nav">
-    <div class="nav-section"><div class="nav-section-label">Overview</div></div>
-    <button class="nav-item active" data-view="overview"><span class="dot active"></span>Control Center</button>
-    <button class="nav-item" data-view="agents"><span class="dot"></span>All Agents</button>
-    <button class="nav-item" data-view="runs"><span class="dot"></span>Run History</button>
-    <button class="nav-item" data-view="trajectories"><span class="dot"></span>Trajectories</button>
-    <button class="nav-item" data-view="findings"><span class="dot"></span>Findings</button>
-    <div class="nav-section" style="margin-top:1rem"><div class="nav-section-label">Actions</div></div>
-    <button class="nav-item" id="runBtn" style="background:var(--accent-glow);color:var(--accent);margin-top:0.25rem">▶ Run Agent</button>
-  </div>
-</nav>
+<main>
+  <h2>Real-project results <span class="hint">secworks/aes · parsed from genuine tool artifacts in <code>examples/aes128/runs_real/</code></span></h2>
+  <div class="kpis" id="kpis"><div class="empty">Loading real-project metrics…</div></div>
 
-<!-- MAIN -->
-<div class="main">
-  <div class="main-header">
-    <div>
-      <h2 id="pageTitle">Control Center</h2>
-      <div class="subtitle" id="pageSubtitle">System health and agent overview</div>
-    </div>
-    <div style="display:flex;align-items:center;gap:0.75rem;font-size:0.75rem;color:var(--text-muted)">
-      <span id="liveIndicator"><span style="width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;margin-right:0.3rem"></span>Live</span>
-      <span id="clock"></span>
-    </div>
-  </div>
+  <h2>Baseline vs ECO candidate <span class="hint">same netlist, clock tightened 32 ns → 28 ns</span></h2>
+  <div class="card" id="charts"><div class="empty">Loading charts…</div></div>
 
-  <!-- Execution Progress Bar -->
-  <div class="exec-bar" id="execBar">
-    <span class="step" data-step="queued"><span class="icon">○</span> Queued</span>
-    <span class="arrow">→</span>
-    <span class="step" data-step="running"><span class="icon">○</span> Running</span>
-    <span class="arrow">→</span>
-    <span class="step" data-step="processing"><span class="icon">○</span> Processing</span>
-    <span class="arrow">→</span>
-    <span class="step" data-step="findings"><span class="icon">○</span> Findings</span>
-    <span class="arrow">→</span>
-    <span class="step" data-step="trajectory"><span class="icon">○</span> Trajectory</span>
-    <span class="arrow">→</span>
-    <span class="step" data-step="done"><span class="icon">○</span> Done</span>
-  </div>
+  <h2>Agents <span class="hint">verdicts on the AES artifacts — press Run to re-execute live on the server</span></h2>
+  <div class="grid" id="agent-grid"><div class="empty">Loading agents…</div></div>
 
-  <div class="main-content" id="mainContent">
-    <!-- All views are rendered dynamically by JS -->
+  <h2>Findings explorer</h2>
+  <div class="filters">
+    <input type="search" id="f-search" placeholder="Search findings…" size="28">
+    <select id="f-severity">
+      <option value="">All severities</option><option>critical</option><option>high</option>
+      <option>medium</option><option>low</option><option>info</option>
+    </select>
+    <select id="f-agent"><option value="">All agents</option></select>
+    <span class="meta" id="f-count"></span>
   </div>
-</div>
+  <div style="overflow-x:auto"><table>
+    <thead><tr><th>Agent</th><th>Severity</th><th>Type</th><th>Finding</th></tr></thead>
+    <tbody id="findings-body"><tr><td class="empty" colspan="4">Loading findings…</td></tr></tbody>
+  </table></div>
+
+  <h2>Signoff checklist</h2>
+  <div id="signoff"><div class="empty">Loading signoff…</div></div>
+
+  <h2>Tool logs <span class="hint">raw artifacts behind every number above — audit anything</span></h2>
+  <div class="filters">
+    <select id="log-select" style="min-width:320px"></select>
+    <button id="log-refresh" style="margin-top:0">Reload</button>
+    <span class="meta" id="log-meta"></span>
+  </div>
+  <pre class="log" id="log-view">Select an artifact to view it.</pre>
+</main>
+
+<footer>
+  WEFT · deterministic — no LLM in the analysis path · every number traceable to a committed tool artifact ·
+  <a href="https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/docs/REAL_DESIGN_PROOF.md" target="_blank" rel="noopener">Real-design proof</a> ·
+  <a href="https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/examples/real_design/README.md" target="_blank" rel="noopener">ALU proof</a> ·
+  <a href="https://github.com/RAMA-L7/vlsi-multi-agent/blob/main/docs/FORWARD_DEPLOYED_BLUEPRINT.md" target="_blank" rel="noopener">Blueprint</a>
+</footer>
+<div class="toast" id="toast"></div>
 
 <script>
-// ═══════════════════════════════════════════════════════════════════════════════
-// WEFT Dashboard — State & Router
-// ═══════════════════════════════════════════════════════════════════════════════
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "");
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.style.display="block"; setTimeout(()=>t.style.display="none", 5200); }
+function badgeClass(verdict){
+  if(!verdict) return "b-none";
+  const v=String(verdict).toLowerCase();
+  if(v.includes("clean")||v.includes("ready_for_review")||v==="equivalent_clean"||v==="timing_clean") return "b-pass";
+  if(v.includes("not_ready")||v.includes("regression")||v.includes("violat")||v.includes("inequival")||v.includes("issues_found")||v.includes("broken")||v.includes("below")) return "b-fail";
+  if(v.includes("inconclusive")||v.includes("warning")||v.includes("waiver")) return "b-warn";
+  return "b-info";
+}
+function fmt(n, d=2){ return (n===null||n===undefined||isNaN(n)) ? "—" : Number(n).toLocaleString(undefined,{maximumFractionDigits:d}); }
 
-// ── State (single source of truth) ──
-const state = {
-  view: 'overview',
-  agentId: null,
-  detailTab: 'findings',
-  agents: [],
-  stats: null,
-  runs: [],
-  trajectories: [],
-  findings: [],
-  runInProgress: false,
-  execStep: null, // queued|running|processing|findings|trajectory|done|failed
-  error: null,
+let proof=null, proofFindings=[], agentResults={};
+
+async function init(){
+  try{
+    const h = await (await fetch("/api/health")).json();
+    const pill=$("#health-pill");
+    pill.textContent = `API live · ${h.agents} agents · AES proof ${h.real_project_available?"loaded":"missing"}`;
+    pill.classList.add("on");
+  }catch(e){ $("#health-pill").textContent="API unreachable"; }
+
+  let agents=[];
+  try{ agents=(await (await fetch("/api/agents")).json()).agents||[]; }catch(e){}
+  try{
+    proof = await (await fetch("/api/real-project")).json();
+    agentResults = proof.agent_results||{};
+    renderKpis(proof); renderCharts(proof); renderLogsSelect(proof);
+  }catch(e){ $("#kpis").innerHTML='<div class="empty">Real-project proof not generated yet (run examples/aes128/flow/run_proof_aes.py).</div>'; }
+  try{
+    const pf = await (await fetch("/api/proof-findings")).json();
+    proofFindings = pf.findings||[];
+  }catch(e){}
+  renderAgents(agents);
+  renderFindings();
+  renderSignoff();
+  bindFilters();
+}
+
+function renderKpis(p){
+  const m = Object.fromEntries((p.real_metrics||[]).map(r=>[r.side,r]));
+  const b=m.baseline||{}, c=m.candidate||{};
+  const pnr = p.pnr_summary||{};
+  const delta=(bv,cv,unit,goodWhenDown)=>{
+    if(bv==null||cv==null) return "";
+    const d=cv-bv, pct=bv? (d/Math.abs(bv)*100):0;
+    const cls = d===0 ? "" : ((d>0)!==goodWhenDown ? "up-bad" : "up-good");
+    return `<div class="delta ${cls}">${d>0?"+":""}${fmt(d)} ${unit} (${d>0?"+":""}${fmt(pct,1)}%)</div>`;
+  };
+  const card=(label,inner,deltaHtml)=>`<div class="kpi"><div class="label">${label}</div>${inner}${deltaHtml||""}</div>`;
+  $("#kpis").innerHTML = [
+    card("WNS baseline → candidate",
+      `<div class="vals">${fmt(b.wns)} <small>→</small> <span class="${(c.wns??1)<0?"bad":"good"}">${fmt(c.wns)} ns</span></div>`,
+      (b.wns!=null&&c.wns!=null) ? `<div class="delta bad">${fmt(c.wns-b.wns)} ns vs baseline</div>` : ""),
+    card("Violated paths (reported)",
+      `<div class="vals">${b.violated_reported??"—"} <small>→</small> <span class="${(c.violated_reported||0)>0?"bad":"good"}">${c.violated_reported??"—"}</span> <small>/ ${c.reported_paths??"—"}</small></div>`),
+    card("Cells (Yosys)",
+      `<div class="vals">${fmt(b.cells,0)} <small>→</small> ${fmt(c.cells,0)}</div>`, delta(b.cells,c.cells,"cells",true)),
+    card("Chip area",
+      `<div class="vals">${fmt(b.area_um2,0)} <small>→</small> ${fmt(c.area_um2,0)} <small>µm²</small></div>`, delta(b.area_um2,c.area_um2,"µm²",true)),
+    card("Total power (OpenSTA)",
+      `<div class="vals">${fmt(b.total_power_mw)} <small>→</small> ${fmt(c.total_power_mw)} <small>mW</small></div>`, delta(b.total_power_mw,c.total_power_mw,"mW",true)),
+    card("PnR (baseline log)",
+      `<div class="vals">${fmt(pnr.design_area,0)} <small>µm²</small></div><div class="delta">util ${fmt(pnr.utilization_pct,1)}% · wire ${fmt(pnr.routed_wirelength,0)} µm · DRC ${pnr.drc_violations??"—"}</div>`),
+  ].join("");
+}
+
+function barRow(label, bv, cv, unit, invert){
+  const max = Math.max(Math.abs(bv||0), Math.abs(cv||0), 1e-9);
+  const w = v => Math.max(2, Math.abs(v||0)/max*100);
+  const badC = (cv||0)<0;
+  return `<div class="bar-row"><div>${label}</div>
+    <div><div class="bar-track"><div class="bar-fill fill-base" style="width:${w(bv)}%"></div></div>
+    <div class="bar-track" style="margin-top:3px"><div class="bar-fill ${badC?"fill-bad":"fill-cand"}" style="width:${w(cv)}%"></div></div></div>
+    <div>${fmt(bv)} → ${fmt(cv)} ${unit}</div></div>`;
+}
+function renderCharts(p){
+  const m = Object.fromEntries((p.real_metrics||[]).map(r=>[r.side,r]));
+  const b=m.baseline||{}, c=m.candidate||{};
+  $("#charts").innerHTML =
+    '<div class="meta" style="margin-bottom:8px"><span style="color:var(--blue)">■</span> baseline &nbsp; <span style="color:var(--amber)">■</span> candidate (red = negative slack)</div>'
+    + barRow("WNS (ns)", b.wns, c.wns, "ns")
+    + barRow("Cells", b.cells, c.cells, "")
+    + barRow("Area (µm²)", b.area_um2, c.area_um2, "µm²")
+    + barRow("Power (mW)", b.total_power_mw, c.total_power_mw, "mW");
+}
+
+const PROOF_KEY_BY_AGENT = {
+  "synthesis-regression-agent":"synthesis", "sta-closure-agent":"sta",
+  "constraint-intent-agent":"constraint_clean", "physical-verification-agent":"pv",
+  "eco-revalidation-agent":"eco", "pnr-mission-control":"pnr",
+  "power-integrity-agent":"power", "signoff-evidence-agent":"signoff",
 };
-
-// ── Router (hash-based SPA, single render trigger) ──
-function parseHash(){
-  const hash = location.hash.slice(1) || '/overview';
-  const parts = hash.split('/').filter(Boolean);
-  const route = {view: parts[0] || 'overview', agentId: null};
-  if (route.view === 'agent-detail' && parts[1]) route.agentId = decodeURIComponent(parts[1]);
-  return route;
+function renderAgents(agents){
+  const grid=$("#agent-grid");
+  const list = agents.length? agents : [
+    "synthesis-regression-agent","sta-closure-agent","constraint-intent-agent",
+    "physical-verification-agent","eco-revalidation-agent","pnr-mission-control",
+    "dft-handoff-agent","lec-triage-agent","power-integrity-agent","signoff-evidence-agent"
+  ].map(id=>({id, name:id, status:"—", version:"—"}));
+  grid.innerHTML="";
+  for(const a of list){
+    const key = PROOF_KEY_BY_AGENT[a.id];
+    const pr = key? agentResults[key] : null;
+    const verdict = pr? pr.verdict : null;
+    const nfind = pr? (pr.findings||[]).length : 0;
+    const card=document.createElement("div"); card.className="card"; card.id="card-"+a.id;
+    card.innerHTML = `<h3></h3><div class="desc"></div>
+      <span class="badge ${badgeClass(verdict)}">${esc(verdict||"no AES verdict")}</span>
+      <div class="meta">${esc(a.status||"")} · v${esc(a.version||"")} · ${pr? nfind+" finding(s) on AES artifacts":"not run on AES (fixture/demo)"}</div>
+      <button class="runbtn" data-agent="${esc(a.id)}">▶ Run live on server</button>`;
+    card.querySelector("h3").textContent = a.name||a.id;
+    card.querySelector(".desc").textContent = a.description||"";
+    grid.appendChild(card);
+  }
+  grid.querySelectorAll("button.runbtn").forEach(btn=>{
+    btn.addEventListener("click", ()=>runAgentLive(btn));
+  });
+}
+async function runAgentLive(btn){
+  const id=btn.dataset.agent;
+  const card=btn.closest(".card");
+  const badge=card.querySelector(".badge");
+  btn.disabled=true; const old=btn.textContent; btn.textContent="Running…";
+  try{
+    const r=await fetch(`/api/run-agent/${encodeURIComponent(id)}`,{method:"POST"});
+    const data=await r.json();
+    if(!r.ok){ toast(`${id}: ${data.error||r.status}`); }
+    else{
+      badge.className="badge "+badgeClass(data.verdict);
+      badge.textContent=data.verdict||data.status;
+      const meta=card.querySelector(".meta");
+      meta.textContent=`live run just now · ${data.findings_count} finding(s)`;
+      toast(`${id} → ${data.verdict} (${data.findings_count} findings)`);
+    }
+  }catch(e){ toast(`${id}: request failed (${e})`); }
+  btn.disabled=false; btn.textContent=old;
 }
 
-function navigateTo(view, agentId){
-  const hash = agentId ? `#/${view}/${encodeURIComponent(agentId)}` : `#/${view}`;
-  if (location.hash !== hash) {
-    location.hash = hash; // triggers hashchange → onHashChange → render
+function renderFindings(){
+  const body=$("#findings-body");
+  const q=($("#f-search").value||"").toLowerCase();
+  const sev=$("#f-severity").value, ag=$("#f-agent").value;
+  const rows=proofFindings.filter(f=>
+    (!sev||f.severity===sev) && (!ag||f.agent===ag) &&
+    (!q||((f.message||"")+" "+(f.type||"")+" "+(f.agent||"")).toLowerCase().includes(q)));
+  $("#f-count").textContent = `${rows.length} of ${proofFindings.length} findings`;
+  if(!rows.length){ body.innerHTML='<tr><td class="empty" colspan="4">No findings match the filters.</td></tr>'; return; }
+  body.innerHTML = rows.map(f=>`<tr><td>${esc(f.agent)}</td><td><span class="badge ${badgeClass(f.severity==="critical"||f.severity==="high"?"regression_detected":f.severity==="medium"?"inconclusive":"clean")}">${esc(f.severity||"")}</span></td><td>${esc(f.type||"")}</td><td></td></tr>`).join("");
+  [...body.querySelectorAll("tr")].forEach((tr,i)=>{ tr.children[3].textContent = rows[i].message||""; });
+}
+function bindFilters(){
+  const agents=[...new Set(proofFindings.map(f=>f.agent))].sort();
+  const sel=$("#f-agent");
+  agents.forEach(a=>{ const o=document.createElement("option"); o.value=a; o.textContent=a; sel.appendChild(o); });
+  ["f-search","f-severity","f-agent"].forEach(id=>$("#"+id).addEventListener("input",renderFindings));
+}
+
+async function renderSignoff(){
+  const box=$("#signoff");
+  let data=null;
+  try{ data=await (await fetch("/api/signoff")).json(); }catch(e){}
+  const entry = data && data.verdict ? data : (agentResults.signoff||null);
+  if(!entry){ box.innerHTML='<div class="empty">No signoff proof yet (run examples/aes128/flow/run_proof_aes.py).</div>'; return; }
+  const ready = entry.verdict==="ready_for_review";
+  let html=`<div class="signoff-banner ${ready?"sb-ready":"sb-notready"}">${ready?"✓ READY FOR REVIEW":"✗ NOT READY — tapeout blocked by failing stages"}</div>`;
+  html+='<div class="card" style="margin-top:12px;padding:6px 14px">';
+  const checklist = entry.signoff_checklist || entry.checklist;
+  if(checklist && checklist.length){
+    html += checklist.map(c=>`<div class="checkrow"><span class="${c.passed?"good":"bad"}" style="font-weight:800">${c.passed?"✓":"✗"}</span><span>${esc(c.stage)}</span><span class="meta">${esc(c.verdict||"missing")}</span></div>`).join("");
   } else {
-    render(); // same hash, force re-render
+    html += (entry.findings||[]).map(f=>`<div class="checkrow"><span class="bad" style="font-weight:800">✗</span><span></span><span class="meta"></span></div>`).join("");
+    const rows=box; // fallback text set below via textContent-safe fill
+  }
+  html+='</div>';
+  box.innerHTML=html;
+  if(!checklist){
+    const rows=box.querySelectorAll(".checkrow");
+    (entry.findings||[]).forEach((f,i)=>{ if(rows[i]) rows[i].children[2].textContent=f.message||""; });
   }
 }
 
-function onHashChange(){
-  const route = parseHash();
-  state.view = route.view;
-  state.agentId = route.agentId;
-  render();
-}
-
-window.addEventListener('hashchange', onHashChange);
-
-// ── Sidebar navigation ──
-document.querySelectorAll('[data-view]').forEach(el => {
-  el.addEventListener('click', () => navigateTo(el.dataset.view));
-});
-
-document.getElementById('runBtn').addEventListener('click', runAgent);
-
-// ── Clock ──
-function updateClock(){
-  document.getElementById('clock').textContent = new Date().toLocaleTimeString();
-}
-setInterval(updateClock, 1000);
-updateClock();
-
-// ── Utilities ──
-function severityIcon(s){return {high:'🔴',medium:'🟡',low:'🔵',info:'⚪'}[s]||'⚪'}
-function verdictIcon(v){return {regression_detected:'🔴',improvement_detected:'🟢',no_significant_change:'⚪',inconclusive:'🟡'}[v]||'⚪'}
-function initCap(name){return name.replace(' Agent','').split(' ').map(w=>w.charAt(0).toUpperCase()).join('').slice(0,2)}
-const avatarColors = ['#3b82f6','#06b6d4','#8b5cf6','#10b981','#f59e0b','#ef4444','#6366f1','#84cc16','#ec4899','#0ea5e9'];
-function safeDiv(a,b){return b>0?Math.round(a/b*100):0}
-function safePct(v){return v?Math.round(v*100)+'%':'--'}
-function colorIdx(id){
-  return id.split('').reduce((n,c)=>n+c.charCodeAt(0),0) % avatarColors.length;
-}
-function ago(ts){
-  if(!ts)return '--';
-  const d = new Date(ts+'Z');
-  const sec = Math.floor((Date.now()-d)/1000);
-  if(sec<60)return 'just now';
-  if(sec<3600)return Math.floor(sec/60)+'m ago';
-  if(sec<86400)return Math.floor(sec/3600)+'h ago';
-  return d.toLocaleDateString();
-}
-
-// ── API helper with error handling ──
-async function api(path, opts={}){
-  const res = await fetch('/api'+path, opts);
-  if(!res.ok){
-    let msg = res.statusText;
-    try{ const e=await res.json(); msg=e.message||msg; }catch(_){}
-    throw new Error(msg);
-  }
-  return res.json();
-}
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// Main render — dispatches to view renderers
-// ═══════════════════════════════════════════════════════════════════════════════
-
-function render(){
-  const titles = {
-    overview:'Control Center', agents:'All Agents', 'agent-detail':'Agent Detail',
-    runs:'Run History', trajectories:'Trajectories', findings:'Findings'
-  };
-  const subtitles = {
-    overview:'System health and agent overview',
-    agents:'All specialist agents',
-    runs:'All agent run history',
-    trajectories:'Trajectory verification scores',
-    findings:'Findings across all agents'
-  };
-
-  document.getElementById('pageTitle').textContent = titles[state.view]||'WEFT';
-  document.getElementById('pageSubtitle').textContent = (state.view==='agent-detail' && state.agentId)
-    ? state.agentId : (subtitles[state.view]||'');
-
-  // Update sidebar
-  document.querySelectorAll('[data-view]').forEach(n => n.classList.remove('active'));
-  const activeNav = document.querySelector(`[data-view="${state.view}"]`);
-  if(activeNav) activeNav.classList.add('active');
-
-  // Render the view
-  const content = document.getElementById('mainContent');
-  switch(state.view){
-    case 'overview': renderOverview(); break;
-    case 'agents': renderAgents(); break;
-    case 'agent-detail':
-      if(state.agentId) renderAgentDetail(state.agentId);
-      else navigateTo('agents');
-      break;
-    case 'runs': renderRuns(); break;
-    case 'trajectories': renderTrajectories(); break;
-    case 'findings': renderFindings(); break;
-    default: renderOverview();
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// Execution Lifecycle
-// ═══════════════════════════════════════════════════════════════════════════════
-
-function setExecStep(step){
-  state.execStep = step;
-  const bar = document.getElementById('execBar');
-  bar.classList.toggle('active', !!step);
-  bar.querySelectorAll('.step').forEach(s => {
-    s.classList.remove('done','active','fail');
-    const st = s.dataset.step;
-    if(step === 'failed' && st === 'done') s.classList.add('fail');
-    else if(st === step) s.classList.add('active');
-    else if(['queued','running','processing','findings','trajectory','done'].indexOf(st) <=
-            ['queued','running','processing','findings','trajectory','done'].indexOf(step))
-      s.classList.add('done');
+function renderLogsSelect(p){
+  const sel=$("#log-select");
+  (p.artifacts||[]).forEach(a=>{
+    const o=document.createElement("option"); o.value=a.path;
+    o.textContent=`${a.label} (${a.path})`; sel.appendChild(o);
   });
+  sel.addEventListener("change", loadLog);
+  $("#log-refresh").addEventListener("click", loadLog);
+  if(sel.options.length) loadLog();
 }
-
-async function runAgent(){
-  if(state.runInProgress) return;
-  state.runInProgress = true;
-  state.execStep = null;
-  document.getElementById('runBtn').disabled = true;
-  navigateTo('overview');
-
-  try {
-    setExecStep('queued'); await sleep(400);
-    setExecStep('running'); await sleep(300);
-
-    const res = await fetch('/api/run', {method:'POST'});
-    if(!res.ok){
-      let msg = 'Run failed';
-      try{ const e=await res.json(); msg=e.message||msg; }catch(_){}
-      throw new Error(msg);
-    }
-
-    setExecStep('processing'); await sleep(200);
-    setExecStep('findings'); await sleep(200);
-    setExecStep('trajectory'); await sleep(200);
-    setExecStep('done');
-
-    // Refresh all data
-    await refreshAll();
-  } catch(e) {
-    setExecStep('failed');
-    showError(e.message);
-  } finally {
-    state.runInProgress = false;
-    document.getElementById('runBtn').disabled = false;
-    setTimeout(() => { if(!state.runInProgress) setExecStep(null); }, 3000);
-  }
+async function loadLog(){
+  const path=$("#log-select").value; if(!path) return;
+  $("#log-view").textContent="Loading…";
+  try{
+    const r=await (await fetch("/api/logs?path="+encodeURIComponent(path))).json();
+    $("#log-view").textContent = r.text || r.error || "(empty)";
+    $("#log-meta").textContent = r.bytes!=null ? `${r.path} · ${r.bytes} bytes${r.truncated?" · truncated to 200k chars":""}` : "";
+  }catch(e){ $("#log-view").textContent="Failed to load artifact."; }
 }
-
-function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
-
-async function refreshAll(){
-  // Parallel fetch all dashboard data
-  try {
-    const [agentsData, statsData, runsData] = await Promise.all([
-      api('/agents'), api('/stats'), api('/runs?limit=20')
-    ]);
-    state.agents = agentsData.agents;
-    state.stats = statsData;
-    state.runs = runsData.runs;
-  } catch(e) {
-    console.error('Refresh failed:', e);
-  }
-  render();
-}
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// View: Overview
-// ═══════════════════════════════════════════════════════════════════════════════
-
-async function renderOverview(){
-  const content = document.getElementById('mainContent');
-  content.innerHTML = `
-    <div class="metrics-row" id="overviewMetrics">
-      <div class="metric-tile"><div class="value loading-text">--</div><div class="label">Total Agents</div></div>
-      <div class="metric-tile"><div class="value loading-text">--</div><div class="label">Active</div></div>
-      <div class="metric-tile"><div class="value loading-text">--</div><div class="label">Total Runs</div></div>
-      <div class="metric-tile"><div class="value loading-text">--</div><div class="label">Regressions</div></div>
-    </div>
-    <div class="section-title">Specialist Agents <span class="section-title-bar"></span></div>
-    <div class="agent-grid" id="agentGrid"><div class="loading"><div class="spinner"></div></div></div>
-    <div class="section-title">Recent Activity <span class="section-title-bar"></span></div>
-    <div class="activity-feed" id="activityFeed"><div class="loading"><div class="spinner"></div></div></div>
-  `;
-
-  try {
-    const [statsData, agentsData, runsData] = await Promise.all([
-      api('/stats'), api('/agents'), api('/runs?limit=8')
-    ]);
-    state.stats = statsData;
-    state.agents = agentsData.agents;
-    state.runs = runsData.runs;
-
-    document.getElementById('overviewMetrics').innerHTML = `
-      <div class="metric-tile"><div class="value">${statsData.total_agents}</div><div class="label">Total Agents</div></div>
-      <div class="metric-tile"><div class="value">${statsData.active_agents}</div><div class="label">Active</div></div>
-      <div class="metric-tile"><div class="value">${statsData.total_runs}</div><div class="label">Total Runs</div></div>
-      <div class="metric-tile"><div class="value">${statsData.regressions_detected}</div><div class="label">Regressions</div></div>
-    `;
-
-    document.getElementById('agentGrid').innerHTML = agentsData.agents.map((a,i) => {
-      const sc = a.status==='active'?'active':a.status==='development'?'dev':'planned';
-      const si = {active:'🟢',development:'🟡',planned:'⚪'}[a.status];
-      return `<div class="agent-card ${a.status}" onclick="navigateTo('agent-detail','${a.id}')">
-        <div class="agent-card top">
-          <div class="agent-avatar" style="background:${avatarColors[i%10]}">
-            ${initCap(a.name)}<span class="dot ${sc}"></span>
-          </div>
-          <div class="agent-info">
-            <div class="agent-name">${a.name} <span class="badge ${sc}">${si} ${a.status}</span></div>
-            <div class="agent-id">${a.id}</div>
-            <div class="agent-desc">${a.description||''}</div>
-          </div>
-        </div>
-        <div class="agent-stats">
-          <div class="agent-stat"><div class="v">${a.total_runs||0}</div><div class="l">Runs</div></div>
-          <div class="agent-stat"><div class="v">${a.total_findings||0}</div><div class="l">Findings</div></div>
-          <div class="agent-stat"><div class="v">${a.last_run_at?ago(a.last_run_at):'--'}</div><div class="l">Last Run</div></div>
-        </div>
-      </div>`;
-    }).join('');
-
-    document.getElementById('activityFeed').innerHTML = runsData.runs.length
-      ? runsData.runs.map(r => `
-        <div class="activity-item" onclick="navigateTo('runs')">
-          <div class="left">${verdictIcon(r.verdict||'')} <strong>${r.agent_name||'?'}</strong> ${(r.verdict||'').replace(/_/g,' ')}</div>
-          <div class="right">${r.status} · ${ago(r.created_at)}</div>
-        </div>`).join('')
-      : '<div class="empty-state"><p>No runs yet.</p></div>';
-  } catch(e) {
-    document.getElementById('agentGrid').innerHTML = `<div class="error-state"><div class="icon">⚠</div><p>${e.message}</p><button onclick="renderOverview()">Retry</button></div>`;
-    document.getElementById('activityFeed').innerHTML = '';
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// View: All Agents
-// ═══════════════════════════════════════════════════════════════════════════════
-
-async function renderAgents(){
-  const content = document.getElementById('mainContent');
-  content.innerHTML = `<div class="agent-grid" id="agentGridAll"><div class="loading"><div class="spinner"></div>Loading agents...</div></div>`;
-
-  try {
-    const data = await api('/agents');
-    state.agents = data.agents;
-    document.getElementById('agentGridAll').innerHTML = data.agents.map((a,i) => {
-      const sc = a.status==='active'?'active':a.status==='development'?'dev':'planned';
-      const si = {active:'🟢',development:'🟡',planned:'⚪'}[a.status];
-      return `<div class="agent-card ${a.status}" onclick="navigateTo('agent-detail','${a.id}')">
-        <div class="agent-card top">
-          <div class="agent-avatar" style="background:${avatarColors[i%10]}">${initCap(a.name)}<span class="dot ${sc}"></span></div>
-          <div class="agent-info">
-            <div class="agent-name">${a.name} <span class="badge ${sc}">${si} ${a.status}</span></div>
-            <div class="agent-id">${a.id}</div>
-            <div class="agent-desc">${a.description||''}</div>
-          </div>
-        </div>
-        <div class="agent-stats">
-          <div class="agent-stat"><div class="v">${a.total_runs||0}</div><div class="l">Runs</div></div>
-          <div class="agent-stat"><div class="v">${a.total_findings||0}</div><div class="l">Findings</div></div>
-          <div class="agent-stat"><div class="v">${a.last_run_at?ago(a.last_run_at):'--'}</div><div class="l">Last Run</div></div>
-        </div>
-      </div>`;
-    }).join('');
-  } catch(e) {
-    document.getElementById('agentGridAll').innerHTML = `<div class="error-state"><div class="icon">⚠</div><p>${e.message}</p><button onclick="renderAgents()">Retry</button></div>`;
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// View: Agent Detail
-// ═══════════════════════════════════════════════════════════════════════════════
-
-async function renderAgentDetail(id){
-  const content = document.getElementById('mainContent');
-  content.innerHTML = `
-    <button onclick="navigateTo('agents')" class="back-btn" style="background:none;border:none;color:var(--accent);font-size:0.8rem;cursor:pointer;margin-bottom:0.75rem">← Back to Agents</button>
-    <div id="agentDetailContent"><div class="loading"><div class="spinner"></div>Loading agent...</div></div>
-  `;
-
-  try {
-    const data = await api('/agents/'+id);
-    const a = data.agent;
-    const s = data.stats||{};
-    const tr = s.total_runs||0;
-    const sr = s.successful_runs||0;
-    const ac = s.avg_confidence||0;
-    const rf = s.regression_found||0;
-    const idx = colorIdx(a.id);
-    const tfindings = s.total_findings||a.total_findings||0;
-
-    document.getElementById('agentDetailContent').innerHTML = `
-      <div class="detail-header">
-        <div class="avatar-big" style="background:${avatarColors[idx]}">
-          ${initCap(a.name)}<span class="dot ${a.status}"></span>
-        </div>
-        <div>
-          <h2>${a.name}</h2>
-          <div class="detail-meta">${a.id} · v${a.version||'0.1.0'} <span class="badge ${a.status}">${a.status}</span></div>
-          <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:0.2rem">${a.description||''}</div>
-        </div>
-      </div>
-      <div class="kpi-row">
-        <div class="kpi-box"><div class="v">${tr}</div><div class="l">Runs</div></div>
-        <div class="kpi-box"><div class="v">${safeDiv(sr,tr)}%</div><div class="l">Success</div></div>
-        <div class="kpi-box"><div class="v">${safePct(ac)}</div><div class="l">Confidence</div></div>
-        <div class="kpi-box"><div class="v">${s.avg_runtime_ms?Math.round(s.avg_runtime_ms)+'ms':'--'}</div><div class="l">Avg Time</div></div>
-        <div class="kpi-box"><div class="v">${rf}</div><div class="l">Regressions</div></div>
-      </div>
-      <div class="kpi-row">
-        <div class="kpi-box"><div class="v">${tfindings}</div><div class="l">Total Findings</div></div>
-        <div class="kpi-box"><div class="v">${s.avg_runtime_ms?Math.round(s.avg_runtime_ms)+'ms':'--'}</div><div class="l">Avg Runtime</div></div>
-        <div class="kpi-box"><div class="v">${s.abstained_runs||0}</div><div class="l">Abstained</div></div>
-        <div class="kpi-box"><div class="v">${s.error_runs||0}</div><div class="l">Errors</div></div>
-        <div class="kpi-box"><div class="v">${s.last_run_at?ago(s.last_run_at):'--'}</div><div class="l">Last Active</div></div>
-      </div>
-      <div style="margin-bottom:0.75rem" id="detailTabs">
-        <button class="tab ${state.detailTab==='findings'?'active':''}" onclick="switchDetailTab('findings')">Findings (deduped)</button>
-        <button class="tab ${state.detailTab==='runs'?'active':''}" onclick="switchDetailTab('runs')">Run History</button>
-        <button class="tab ${state.detailTab==='config'?'active':''}" onclick="switchDetailTab('config')">Config</button>
-      </div>
-      <div id="detailFindings" style="display:${state.detailTab==='findings'?'block':'none'}">
-        <div class="loading"><div class="spinner"></div></div>
-      </div>
-      <div id="detailRuns" style="display:${state.detailTab==='runs'?'block':'none'}">
-        <div class="loading"><div class="spinner"></div></div>
-      </div>
-      <div id="detailConfig" style="display:${state.detailTab==='config'?'block':'none'}">
-        <div class="finding-item"><div class="title">Skills</div>
-          <div class="meta">${(JSON.parse(a.skills||'[]')).map(s=>'<code>'+s+'</code>').join(' ')}</div></div>
-        <div class="finding-item"><div class="title">Permissions</div>
-          <div class="meta">${(JSON.parse(a.permissions||'[]')).map(p=>'<code>'+p+'</code>').join(' ')}</div></div>
-        <div class="finding-item"><div class="title">Safety Boundary</div>
-          <div class="meta">${a.safety_boundary||'None'}</div></div>
-        <div class="finding-item"><div class="title">Version</div>
-          <div class="meta">${a.version||'0.1.0'}</div></div>
-      </div>
-    `;
-
-    // Load findings deduplicated
-    loadDetailFindings(id);
-    loadDetailRuns(id);
-
-  } catch(e) {
-    document.getElementById('agentDetailContent').innerHTML = `<div class="error-state"><div class="icon">⚠</div><p>${e.message}</p><button onclick="renderAgentDetail('${id}')">Retry</button></div>`;
-  }
-}
-
-async function loadDetailFindings(agentId){
-  try {
-    const data = await api('/findings?agent_id='+encodeURIComponent(agentId)+'&limit=100');
-    document.getElementById('detailFindings').innerHTML = data.findings.length
-      ? data.findings.map(f => `
-        <div class="finding-item">
-          <div class="title">${severityIcon(f.severity)} [${f.severity?.toUpperCase()}] ${f.description||''}</div>
-          <div class="meta">
-            <span class="badge ${f.severity||'info'}">${f.severity||'info'}</span>
-            ${f.agent_name||''} · ${f.confidence?Math.round(f.confidence*100)+'%':''} · ${f.domain||''} · ${f.metric||''}
-          </div>
-          ${f.root_cause_hypothesis?`<div style="font-size:0.68rem;color:var(--text-secondary);margin-top:0.2rem">${f.root_cause_hypothesis}</div>`:''}
-          ${f.evidence&&f.evidence.length?`<div class="evidence-chain">${f.evidence.slice(0,3).map(e=>`<div class="evidence-node">${e}</div>`).join('')}</div>`:''}
-        </div>`).join('')
-      : '<div class="empty-state"><p>No findings for this agent.</p></div>';
-  } catch(e) {
-    document.getElementById('detailFindings').innerHTML = `<div class="error-state"><p>${e.message}</p></div>`;
-  }
-}
-
-async function loadDetailRuns(agentId){
-  try {
-    const data = await api('/runs?limit=50');
-    const agentRuns = data.runs.filter(r => r.agent_id === agentId);
-    document.getElementById('detailRuns').innerHTML = agentRuns.length
-      ? agentRuns.map(r => `
-        <div>
-          <div class="activity-item" onclick="toggleRunDetail(${r.id})">
-            <div class="left">${verdictIcon(r.verdict||'')} <strong>${r.verdict?.replace(/_/g,' ')||'?'}</strong></div>
-            <div class="right">${r.status} · ${r.runtime_ms?r.runtime_ms+'ms':'--'} · ${ago(r.created_at)}</div>
-          </div>
-          <div class="run-detail" id="run-detail-${r.id}">
-            <div class="run-detail-grid">
-              <div class="run-detail-item"><div class="l">Run ID</div><div class="v">${r.id}</div></div>
-              <div class="run-detail-item"><div class="l">Status</div><div class="v">${r.status||'--'}</div></div>
-              <div class="run-detail-item"><div class="l">Verdict</div><div class="v">${r.verdict||'--'}</div></div>
-              <div class="run-detail-item"><div class="l">Confidence</div><div class="v">${r.confidence?Math.round(r.confidence*100)+'%':'--'}</div></div>
-              <div class="run-detail-item"><div class="l">Duration</div><div class="v">${r.runtime_ms?r.runtime_ms+'ms':'--'}</div></div>
-              <div class="run-detail-item"><div class="l">Created</div><div class="v">${r.created_at||'--'}</div></div>
-              <div class="run-detail-item"><div class="l">Mode</div><div class="v">${r.execution_mode||'--'}</div></div>
-              <div class="run-detail-item"><div class="l">Task ID</div><div class="v">${r.task_id||'--'}</div></div>
-              <div class="run-detail-item" style="grid-column:1/-1"><div class="l">Manifest Baseline</div><div class="v">${r.manifest_baseline||'--'}</div></div>
-              <div class="run-detail-item" style="grid-column:1/-1"><div class="l">Manifest Candidate</div><div class="v">${r.manifest_candidate||'--'}</div></div>
-            </div>
-          </div>
-        </div>`).join('')
-      : '<div class="empty-state"><p>No runs yet.</p></div>';
-  } catch(e) {
-    document.getElementById('detailRuns').innerHTML = `<div class="error-state"><p>${e.message}</p></div>`;
-  }
-}
-
-function switchDetailTab(tab){
-  state.detailTab = tab;
-  document.querySelectorAll('#detailTabs .tab').forEach(t => t.classList.remove('active'));
-  document.querySelector(`#detailTabs .tab:nth-child(${{findings:1,runs:2,config:3}[tab]})`).classList.add('active');
-  ['detailFindings','detailRuns','detailConfig'].forEach(id => {
-    document.getElementById(id).style.display = id === 'detailFindings' ? (tab==='findings'?'block':'none')
-      : id === 'detailRuns' ? (tab==='runs'?'block':'none')
-      : (tab==='config'?'block':'none');
-  });
-  if(tab==='findings' && state.agentId) loadDetailFindings(state.agentId);
-  if(tab==='runs' && state.agentId) loadDetailRuns(state.agentId);
-}
-
-function toggleRunDetail(id){
-  const el = document.getElementById('run-detail-'+id);
-  if(el) el.classList.toggle('open');
-}
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// View: Run History
-// ═══════════════════════════════════════════════════════════════════════════════
-
-async function renderRuns(){
-  const content = document.getElementById('mainContent');
-  content.innerHTML = `<div class="section-title">Run History <span class="section-title-bar"></span></div><div class="activity-feed" id="runsFeed"><div class="loading"><div class="spinner"></div>Loading runs...</div></div>`;
-
-  try {
-    const data = await api('/runs?limit=100');
-    state.runs = data.runs;
-    document.getElementById('runsFeed').innerHTML = data.runs.length
-      ? data.runs.map(r => `
-        <div>
-          <div class="activity-item" onclick="toggleRunDetail(${r.id})">
-            <div class="left">${verdictIcon(r.verdict||'')} <strong>${r.agent_name||'?'}</strong> ${(r.verdict||'').replace(/_/g,' ')}</div>
-            <div class="right">${r.status} · ${r.runtime_ms?r.runtime_ms+'ms':'--'} · ${ago(r.created_at)}</div>
-          </div>
-          <div class="run-detail" id="run-detail-${r.id}">
-            <div class="run-detail-grid">
-              <div class="run-detail-item"><div class="l">Run ID</div><div class="v">${r.id}</div></div>
-              <div class="run-detail-item"><div class="l">Agent</div><div class="v">${r.agent_name||'?'}</div></div>
-              <div class="run-detail-item"><div class="l">Status</div><div class="v">${r.status||'--'}</div></div>
-              <div class="run-detail-item"><div class="l">Verdict</div><div class="v">${r.verdict||'--'}</div></div>
-              <div class="run-detail-item"><div class="l">Confidence</div><div class="v">${r.confidence?Math.round(r.confidence*100)+'%':'--'}</div></div>
-              <div class="run-detail-item"><div class="l">Duration</div><div class="v">${r.runtime_ms?r.runtime_ms+'ms':'--'}</div></div>
-              <div class="run-detail-item"><div class="l">Created</div><div class="v">${r.created_at||'--'}</div></div>
-              <div class="run-detail-item"><div class="l">Mode</div><div class="v">${r.execution_mode||'--'}</div></div>
-              <div class="run-detail-item" style="grid-column:1/-1"><div class="l">Task ID</div><div class="v">${r.task_id||'--'}</div></div>
-            </div>
-          </div>
-        </div>`).join('')
-      : '<div class="empty-state"><p>No runs yet. Click "Run Agent" to start one.</p></div>';
-  } catch(e) {
-    document.getElementById('runsFeed').innerHTML = `<div class="error-state"><div class="icon">⚠</div><p>${e.message}</p><button onclick="renderRuns()">Retry</button></div>`;
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// View: Trajectories
-// ═══════════════════════════════════════════════════════════════════════════════
-
-async function renderTrajectories(){
-  const content = document.getElementById('mainContent');
-  content.innerHTML = `<div class="section-title">Trajectory Verification <span class="section-title-bar"></span></div>
-  <div class="activity-feed" id="trajectoriesFeed"><div class="loading"><div class="spinner"></div>Loading trajectories...</div></div>`;
-
-  try {
-    const data = await api('/trajectories');
-    state.trajectories = data.trajectories;
-    if(!data.trajectories||!data.trajectories.length){
-      document.getElementById('trajectoriesFeed').innerHTML = '<div class="empty-state"><div class="icon">📋</div><h3>No Trajectories</h3><p>Run the agent to generate execution trajectories.</p></div>';
-      return;
-    }
-    document.getElementById('trajectoriesFeed').innerHTML = data.trajectories.map(t => `
-      <div class="traj-card">
-        <div class="header"><span class="title">${t.run_id||t.file}</span>
-          <span class="status" style="color:${t.verified?'var(--green)':'var(--red)'}">${t.verified?'PASS':'FAIL'} · ${t.score}/100</span></div>
-        <div style="font-size:0.68rem;color:var(--text-secondary)">Verdict: ${t.verdict||'?'} · Steps: ${t.steps||0} · Status: ${t.status||'?'}</div>
-      </div>`).join('');
-  } catch(e) {
-    document.getElementById('trajectoriesFeed').innerHTML = `<div class="error-state"><div class="icon">⚠</div><p>${e.message}</p><button onclick="renderTrajectories()">Retry</button></div>`;
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// View: Findings (Deduplicated)
-// ═══════════════════════════════════════════════════════════════════════════════
-
-async function renderFindings(){
-  const content = document.getElementById('mainContent');
-  content.innerHTML = `<div class="section-title">All Findings (latest per finding) <span class="section-title-bar"></span></div>
-  <div class="activity-feed" id="findingsFeed"><div class="loading"><div class="spinner"></div>Loading findings...</div></div>`;
-
-  try {
-    const data = await api('/findings?limit=50');
-    state.findings = data.findings;
-    document.getElementById('findingsFeed').innerHTML = data.findings.length
-      ? data.findings.map(f => `
-        <div class="finding-item">
-          <div class="title">${severityIcon(f.severity)} [${f.severity?.toUpperCase()}] ${f.description||''}</div>
-          <div class="meta">
-            <span class="badge ${f.severity||'info'}">${f.severity||'info'}</span>
-            ${f.agent_name||''} · ${f.confidence?Math.round(f.confidence*100)+'%':''} · ${f.domain||''} · ${f.metric||''}
-          </div>
-          ${f.root_cause_hypothesis?`<div style="font-size:0.68rem;color:var(--text-secondary);margin-top:0.2rem">${f.root_cause_hypothesis}</div>`:''}
-          ${f.evidence&&f.evidence.length?`<div class="evidence-chain">${f.evidence.slice(0,3).map(e=>`<div class="evidence-node">${e}</div>`).join('')}</div>`:''}
-        </div>`).join('')
-      : '<div class="empty-state"><div class="icon">🔍</div><h3>No Findings</h3><p>Run the agent to generate findings with evidence.</p></div>';
-  } catch(e) {
-    document.getElementById('findingsFeed').innerHTML = `<div class="error-state"><div class="icon">⚠</div><p>${e.message}</p><button onclick="renderFindings()">Retry</button></div>`;
-  }
-}
-
-// ── Error display ──
-function showError(msg){
-  const el = document.getElementById('toast-error');
-  if(el){ el.textContent = msg; el.style.display='block'; setTimeout(()=>el.style.display='none', 5000); return; }
-  const toast = document.createElement('div');
-  toast.id = 'toast-error';
-  toast.style.cssText = 'position:fixed;bottom:1rem;right:1rem;background:var(--red-bg);color:var(--red);border:1px solid var(--red);border-radius:var(--radius-md);padding:0.75rem 1rem;font-size:0.8rem;z-index:100;max-width:400px';
-  toast.textContent = msg;
-  document.body.appendChild(toast);
-  setTimeout(() => toast.remove(), 5000);
-}
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// Initial Render
-// ═══════════════════════════════════════════════════════════════════════════════
-
-// Handle initial load with hash
-(function init(){
-  const route = parseHash();
-  state.view = route.view;
-  state.agentId = route.agentId;
-  render();
-})();
+init();
 </script>
 </body>
 </html>
