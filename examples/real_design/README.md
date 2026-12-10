@@ -2,7 +2,9 @@
 
 End-to-end proof that the agents work on **real EDA tool output**, not fixtures:
 a real RTL design synthesized with Yosys, timed with OpenSTA, and placed/routed
-with OpenROAD (all in WSL Ubuntu, sky130hd open PDK), then analyzed by every agent.
+with OpenROAD (all in WSL Ubuntu, sky130hd open PDK), then analyzed by the
+synthesis, STA, constraint, ECO, power, PnR, physical-verification and signoff agents
+(DFT/LEC have no real tool output in this flow and are excluded — see proof doc §6).
 Full results: [`docs/REAL_DESIGN_PROOF.md`](../../docs/REAL_DESIGN_PROOF.md).
 
 ## Design & experiment

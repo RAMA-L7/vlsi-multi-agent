@@ -37,7 +37,7 @@ Consistency is enforced by `tests/test_real_design_proof.py`.
 | PnR legalized HPWL | 3164.6 µm | — (larger design) | — |
 | Routed wirelength (detailed route final) | 3645 µm, 1171 vias | 8254 µm | +126% |
 | Detailed-route DRC violations (final) | **0** (`pnr.drc.rpt` empty) | **0** | — |
-| Post-route worst slack (OpenROAD `report_checks`) | +0.50 ns | (pre-route STA already −1.67) | — |
+| Post-route worst slack (OpenROAD `report_checks`) | +0.50 ns | −1.45 ns | −1.95 ns |
 
 ## 4. Agent verdicts on these artifacts (`examples/real_design/proof_results.json`)
 

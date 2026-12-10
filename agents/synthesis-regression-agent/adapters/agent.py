@@ -616,9 +616,10 @@ class SynthesisRegressionAgent:
                 verdict=comparison["summary"]["overall_verdict"],
                 total_confidence=best_conf,
             )
-            traj_path = Path(self.work_dir) / "vlsi-multi-agent-system" / "agents" / \
-                        "synthesis-regression-agent" / "trajectories" / \
-                        f"{traj.run_id}.json"
+            # Trajectories live beside this adapter, regardless of work_dir
+            # (previously hardcoded work_dir/"vlsi-multi-agent-system"/...,
+            # which created a nested duplicate tree when work_dir was the repo root).
+            traj_path = Path(__file__).resolve().parent.parent / "trajectories" / f"{traj.run_id}.json"
             traj.save(str(traj_path))
         recommended_actions = []
         for finding in comparison["findings"]:
