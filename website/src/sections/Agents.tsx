@@ -14,9 +14,9 @@ const agents: AgentCard[] = [
 ];
 
 const toneCls = {
-  fail: "border-red-500/40 bg-red-500/10 text-red-300",
-  pass: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
-  warn: "border-amber-500/40 bg-amber-500/10 text-amber-300",
+  fail: "border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300",
+  pass: "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  warn: "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300",
   muted: "border-slate-300 dark:border-slate-700 bg-slate-200 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400",
 };
 

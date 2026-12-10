@@ -54,9 +54,9 @@ const proofs: ProofCard[] = [
 ];
 
 const toneCls = {
-  fail: "border-red-500/40 bg-red-500/10 text-red-300",
-  pass: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
-  warn: "border-amber-500/40 bg-amber-500/10 text-amber-300",
+  fail: "border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300",
+  pass: "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  warn: "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300",
 };
 
 export const Proof = () => (
@@ -92,7 +92,7 @@ export const Proof = () => (
                     <tr key={r.metric} className="border-t border-slate-200 dark:border-slate-800">
                       <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">{r.metric}</td>
                       <td className="px-4 py-2.5 text-slate-800 dark:text-slate-100">{r.baseline}</td>
-                      <td className={`px-4 py-2.5 font-semibold ${r.bad ? "text-red-300" : "text-slate-800 dark:text-slate-100"}`}>
+                      <td className={`px-4 py-2.5 font-semibold ${r.bad ? "text-red-700 dark:text-red-300" : "text-slate-800 dark:text-slate-100"}`}>
                         {r.candidate}
                       </td>
                     </tr>
