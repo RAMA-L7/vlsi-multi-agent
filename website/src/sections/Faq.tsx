@@ -22,19 +22,19 @@ const faqs = [
 ];
 
 export const Faq = () => (
-  <section id="faq" className="border-b border-slate-800 py-16">
+  <section id="faq" className="border-b border-slate-200 dark:border-slate-800 py-16">
     <div className="mx-auto max-w-4xl px-5">
-      <p className="text-xs font-bold uppercase tracking-[0.25em] text-teal-300">FAQ</p>
-      <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-50">
+      <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#0066cc] dark:text-[#2997ff]">FAQ</p>
+      <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
         Questions, answered straight
       </h2>
       <div className="mt-8 space-y-3">
         {faqs.map((f) => (
-          <details key={f.q} className="group rounded-2xl border border-slate-800 bg-[#111a2b] px-6 py-4">
-            <summary className="cursor-pointer list-none font-semibold text-slate-50 marker:hidden">
+          <details key={f.q} className="group rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#f5f5f7] dark:bg-[#111a2b] px-6 py-4">
+            <summary className="cursor-pointer list-none font-semibold text-slate-900 dark:text-slate-50 marker:hidden">
               {f.q}
             </summary>
-            <p className="mt-3 text-sm leading-relaxed text-slate-400">{f.a}</p>
+            <p className="mt-3 text-sm leading-relaxed text-slate-500 dark:text-slate-400">{f.a}</p>
           </details>
         ))}
       </div>

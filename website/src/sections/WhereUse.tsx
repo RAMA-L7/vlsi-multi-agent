@@ -57,13 +57,13 @@ const stages: Stage[] = [
 ];
 
 export const WhereUse = () => (
-  <section id="where" className="border-b border-slate-800 py-16">
+  <section id="where" className="border-b border-slate-200 dark:border-slate-800 py-16">
     <div className="mx-auto max-w-6xl px-5">
-      <p className="text-xs font-bold uppercase tracking-[0.25em] text-teal-300">Where exactly?</p>
-      <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-50">
+      <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#0066cc] dark:text-[#2997ff]">Where exactly?</p>
+      <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
         You call the right agent at the right moment in your flow
       </h2>
-      <p className="mt-3 max-w-2xl leading-relaxed text-slate-400">
+      <p className="mt-3 max-w-2xl leading-relaxed text-slate-500 dark:text-slate-400">
         A chip journey runs RTL → Synthesis → Timing (STA) → Place &amp; Route →
         Physical checks → Tapeout. WEFT plugs into every stage. Wherever today a
         human manually compares two tool reports, hunts through thousands of
@@ -72,22 +72,22 @@ export const WhereUse = () => (
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stages.map((s, i) => (
-          <article key={s.stage} className="rounded-2xl border border-slate-800 bg-[#111a2b] p-5">
-            <p className="text-xs font-bold uppercase tracking-widest text-teal-300">
+          <article key={s.stage} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#f5f5f7] dark:bg-[#111a2b] p-5">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#0066cc] dark:text-[#2997ff]">
               Step {i + 1} · {s.stage}
             </p>
-            <p className="mt-2 text-sm font-semibold text-slate-100">{s.when}</p>
-            <span className="mt-3 inline-block rounded-full border border-slate-700 bg-[#16223a] px-3 py-1 text-xs font-semibold text-slate-200">
+            <p className="mt-2 text-sm font-semibold text-slate-800 dark:text-slate-100">{s.when}</p>
+            <span className="mt-3 inline-block rounded-full border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-[#16223a] px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200">
               {s.agent}
             </span>
-            <p className="mt-3 text-sm leading-relaxed text-slate-400">{s.why}</p>
+            <p className="mt-3 text-sm leading-relaxed text-slate-500 dark:text-slate-400">{s.why}</p>
           </article>
         ))}
       </div>
 
-      <div className="mt-8 rounded-2xl border border-teal-400/30 bg-[#0d1b2e] p-6 text-center">
-        <p className="text-sm text-slate-300">
-          <span className="font-bold text-slate-50">New to this?</span> You bring your
+      <div className="mt-8 rounded-2xl border border-teal-400/30 bg-[#f5f5f7] dark:bg-[#0d1b2e] p-6 text-center">
+        <p className="text-sm text-slate-600 dark:text-slate-300">
+          <span className="font-bold text-slate-900 dark:text-slate-50">New to this?</span> You bring your
           design reports (or let WEFT run your tools in a sandbox) — WEFT returns a
           verdict with evidence. No code to write, no AI service to buy.
         </p>

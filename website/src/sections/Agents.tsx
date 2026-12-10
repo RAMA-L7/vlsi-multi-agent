@@ -17,17 +17,17 @@ const toneCls = {
   fail: "border-red-500/40 bg-red-500/10 text-red-300",
   pass: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
   warn: "border-amber-500/40 bg-amber-500/10 text-amber-300",
-  muted: "border-slate-700 bg-slate-800/60 text-slate-400",
+  muted: "border-slate-300 dark:border-slate-700 bg-slate-200 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400",
 };
 
 export const Agents = () => (
-  <section id="agents" className="border-b border-slate-800 py-16">
+  <section id="agents" className="border-b border-slate-200 dark:border-slate-800 py-16">
     <div className="mx-auto max-w-6xl px-5">
-      <p className="text-xs font-bold uppercase tracking-[0.25em] text-teal-300">The team</p>
-      <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-50">
+      <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#0066cc] dark:text-[#2997ff]">The team</p>
+      <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
         Ten specialists, one orchestrator, zero guessing
       </h2>
-      <p className="mt-3 max-w-2xl text-slate-400">
+      <p className="mt-3 max-w-2xl text-slate-500 dark:text-slate-400">
         Each agent owns one bounded mission, consumes canonical evidence from the Tool
         Gateway, and returns findings with severity, evidence and confidence — badged
         below with its verdict on the real AES‑128 artifacts.
@@ -35,21 +35,21 @@ export const Agents = () => (
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {agents.map((a) => (
-          <article key={a.name} className="rounded-2xl border border-slate-800 bg-[#111a2b] p-5">
-            <h3 className="font-bold text-slate-50">{a.name}</h3>
-            <p className="mt-2 min-h-10 text-sm leading-relaxed text-slate-400">{a.mission}</p>
+          <article key={a.name} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#f5f5f7] dark:bg-[#111a2b] p-5">
+            <h3 className="font-bold text-slate-900 dark:text-slate-50">{a.name}</h3>
+            <p className="mt-2 min-h-10 text-sm leading-relaxed text-slate-500 dark:text-slate-400">{a.mission}</p>
             <span className={`mt-3 inline-block rounded-full border px-3 py-1 text-xs font-semibold ${toneCls[a.tone]}`}>
               AES: {a.aes}
             </span>
           </article>
         ))}
-        <article className="rounded-2xl border border-teal-400/40 bg-teal-400/5 p-5">
-          <h3 className="font-bold text-teal-200">Flow Orchestrator</h3>
-          <p className="mt-2 min-h-10 text-sm leading-relaxed text-slate-300">
+        <article className="rounded-2xl border border-[#0066cc]/40 dark:border-[#2997ff]/40 bg-[#0066cc]/5 dark:bg-[#2997ff]/5 p-5">
+          <h3 className="font-bold text-[#0066cc] dark:text-[#2997ff]">Flow Orchestrator</h3>
+          <p className="mt-2 min-h-10 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             LangGraph mission engine: deterministic planning, task DAG execution,
             evidence aggregation and SQLite persistence.
           </p>
-          <span className="mt-3 inline-block rounded-full border border-teal-400/40 bg-teal-400/10 px-3 py-1 text-xs font-semibold text-teal-200">
+          <span className="mt-3 inline-block rounded-full border border-[#0066cc]/40 dark:border-[#2997ff]/40 bg-[#0066cc]/10 dark:bg-[#2997ff]/10 px-3 py-1 text-xs font-semibold text-[#0066cc] dark:text-[#2997ff]">
             47 orchestration tests
           </span>
         </article>

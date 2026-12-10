@@ -6,7 +6,7 @@
 ![Tests](https://img.shields.io/badge/Tests-100%20passed-brightgreen.svg)
 ![LLM](https://img.shields.io/badge/LLM-none%20(deterministic)-lightgrey.svg)
 
-**🌐 Website: https://rama-l7.github.io/vlsi-multi-agent/** ·
+**🌐 Website: https://rama-l7.github.io/vlsi-multi-agent/** (light & dark themes) ·
 **[Dashboard demo](https://rama-l7.github.io/vlsi-multi-agent/dashboard.html)** ·
 [GitHub](https://github.com/RAMA-L7/vlsi-multi-agent) ·
 [Release v1.0.0](https://github.com/RAMA-L7/vlsi-multi-agent/releases/tag/v1.0.0)

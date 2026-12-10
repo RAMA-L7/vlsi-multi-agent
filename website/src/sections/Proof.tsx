@@ -60,13 +60,13 @@ const toneCls = {
 };
 
 export const Proof = () => (
-  <section id="proof" className="border-b border-slate-800 py-16">
+  <section id="proof" className="border-b border-slate-200 dark:border-slate-800 py-16">
     <div className="mx-auto max-w-6xl px-5">
-      <p className="text-xs font-bold uppercase tracking-[0.25em] text-teal-300">Proof, not promises</p>
-      <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-50">
+      <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#0066cc] dark:text-[#2997ff]">Proof, not promises</p>
+      <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
         Every verdict below was produced on genuine tool output
       </h2>
-      <p className="mt-3 max-w-2xl text-slate-400">
+      <p className="mt-3 max-w-2xl text-slate-500 dark:text-slate-400">
         Real RTL was synthesized with Yosys, timed and power-analyzed with OpenSTA,
         and placed &amp; routed with OpenROAD on the open sky130hd PDK — then an ECO
         was applied and the agents re-run. Their verdicts match the known ground
@@ -75,13 +75,13 @@ export const Proof = () => (
 
       <div className="mt-10 grid gap-6 lg:grid-cols-2">
         {proofs.map((p) => (
-          <article key={p.title} className="rounded-2xl border border-slate-800 bg-[#111a2b] p-6">
-            <h3 className="text-xl font-bold text-slate-50">{p.title}</h3>
-            <p className="mt-1 text-sm text-slate-400">{p.subtitle}</p>
-            <div className="mt-5 overflow-hidden rounded-xl border border-slate-800">
+          <article key={p.title} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#f5f5f7] dark:bg-[#111a2b] p-6">
+            <h3 className="text-xl font-bold text-slate-900 dark:text-slate-50">{p.title}</h3>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{p.subtitle}</p>
+            <div className="mt-5 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="bg-[#16223a] text-left text-xs uppercase tracking-wide text-slate-400">
+                  <tr className="bg-slate-100 dark:bg-[#16223a] text-left text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
                     <th className="px-4 py-2.5 font-semibold">Metric</th>
                     <th className="px-4 py-2.5 font-semibold">Baseline</th>
                     <th className="px-4 py-2.5 font-semibold">Candidate</th>
@@ -89,10 +89,10 @@ export const Proof = () => (
                 </thead>
                 <tbody>
                   {p.rows.map((r) => (
-                    <tr key={r.metric} className="border-t border-slate-800">
-                      <td className="px-4 py-2.5 text-slate-300">{r.metric}</td>
-                      <td className="px-4 py-2.5 text-slate-100">{r.baseline}</td>
-                      <td className={`px-4 py-2.5 font-semibold ${r.bad ? "text-red-300" : "text-slate-100"}`}>
+                    <tr key={r.metric} className="border-t border-slate-200 dark:border-slate-800">
+                      <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">{r.metric}</td>
+                      <td className="px-4 py-2.5 text-slate-800 dark:text-slate-100">{r.baseline}</td>
+                      <td className={`px-4 py-2.5 font-semibold ${r.bad ? "text-red-300" : "text-slate-800 dark:text-slate-100"}`}>
                         {r.candidate}
                       </td>
                     </tr>
@@ -111,7 +111,7 @@ export const Proof = () => (
               href={p.docHref}
               target="_blank"
               rel="noreferrer"
-              className="mt-5 inline-block text-sm font-semibold text-teal-300 hover:text-teal-200"
+              className="mt-5 inline-block text-sm font-semibold text-[#0066cc] dark:text-[#2997ff] hover:text-[#0066cc] dark:hover:text-[#2997ff]"
             >
               {p.docLabel}
             </a>
@@ -119,9 +119,9 @@ export const Proof = () => (
         ))}
       </div>
 
-      <p className="mt-8 text-center text-sm text-slate-400">
+      <p className="mt-8 text-center text-sm text-slate-500 dark:text-slate-400">
         Want the interactive version?{" "}
-        <a href={`${BASE}/dashboard.html`} className="font-semibold text-teal-300 hover:text-teal-200">
+        <a href={`${BASE}/dashboard.html`} className="font-semibold text-[#0066cc] dark:text-[#2997ff] hover:text-[#0066cc] dark:hover:text-[#2997ff]">
           Open the dashboard demo →
         </a>
       </p>
