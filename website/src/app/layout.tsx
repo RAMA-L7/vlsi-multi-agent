@@ -2,9 +2,22 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "VLSI Multi-Agent System",
+  title: "WEFT — VLSI Multi-Agent System | Deterministic Agents for Physical Design",
   description:
-    "Modular multi-agent system for the VLSI design flow — from synthesis through final signoff.",
+    "Evidence-first deterministic multi-agent system for VLSI design flows: synthesis QoR, STA timing closure, SDC constraints, PnR, DRC/LVS, ECO and signoff — proven on real Yosys/OpenSTA/OpenROAD outputs including secworks AES-128. No LLM in the analysis path.",
+  keywords: [
+    "VLSI", "physical design", "ASIC", "RTL-to-GDSII", "synthesis", "Yosys",
+    "OpenROAD", "OpenSTA", "sky130", "static timing analysis", "SDC",
+    "place-and-route", "DRC", "LVS", "signoff", "Synopsys", "Cadence",
+    "LangGraph", "multi-agent", "open-source silicon", "AES-128",
+  ],
+  openGraph: {
+    title: "WEFT — VLSI Multi-Agent System",
+    description:
+      "Deterministic agents for synthesis, STA, constraints, PnR, PV, ECO and signoff — proven on real Yosys/OpenSTA/OpenROAD outputs.",
+    type: "website",
+    url: "https://github.com/RAMA-L7/vlsi-multi-agent",
+  },
 };
 
 // Schema.org structured data (Person + SoftwareSourceCode + WebSite + agent
@@ -19,7 +32,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="bg-[#0c1125] text-[#e8edf5] antialiased overflow-x-hidden">
+      <body className="bg-[#0b1220] text-[#e6edf7] antialiased overflow-x-hidden">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLd }}

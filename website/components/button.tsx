@@ -1,12 +1,21 @@
-export const Button = (props: React.PropsWithChildren) => {
+type ButtonProps = {
+  href?: string;
+  children: React.ReactNode;
+  variant?: "primary" | "secondary";
+  className?: string;
+};
+
+/** Solid, theme-consistent link-button (no gradients). */
+export const Button = ({ href = "#", children, variant = "primary", className = "" }: ButtonProps) => {
+  const base =
+    "inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold transition";
+  const styles =
+    variant === "primary"
+      ? "bg-teal-400 text-slate-950 hover:bg-teal-300"
+      : "border border-slate-600 text-slate-100 hover:border-teal-300 hover:text-teal-200";
   return (
-    <button className="relative px-3 py-2 font-tomorrow text-sm font-medium hover:from-[#4f46e5] hover:to-[#0891b2] rounded-full bg-gradient-to-b from-[#6366f1] to-[#06b6d4] shadow-[0px_0px_12px_rgba(99,102,241,0.5)] transition duration-1000">
-      <div className="absolute inset-0">
-        <div className="rounded-full absolute inset-0 border border-white/20 [mask-image:linear-gradient(to_bottom,black,transparent)]"></div>
-        <div className="rounded-full absolute inset-0 border border-white/40 [mask-image:linear-gradient(to_top,black,transparent)]"></div>
-        <div className="absolute inset-0 shadow-[0_0_10px_rgba(99,102,241,0.7)_inset] rounded-full"></div>
-      </div>
-      <span>{props.children}</span>
-    </button>
+    <a href={href} className={`${base} ${styles} ${className}`}>
+      {children}
+    </a>
   );
 };

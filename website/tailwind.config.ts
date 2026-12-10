@@ -30,7 +30,24 @@ const config: Config = {
     },
     extend: {
       fontFamily: {
-        tomorrow: ['Tomorrow', 'sans-serif'],
+        sans: [
+          "ui-sans-system",
+          "system-ui",
+          "-apple-system",
+          "Segoe UI",
+          "Roboto",
+          "Helvetica Neue",
+          "Arial",
+          "sans-serif",
+        ],
+        tomorrow: [
+          "ui-sans-system",
+          "system-ui",
+          "-apple-system",
+          "Segoe UI",
+          "Roboto",
+          "sans-serif",
+        ],
       },
     },
   },

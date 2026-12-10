@@ -1,0 +1,59 @@
+type AgentCard = { name: string; mission: string; aes: string; tone: "fail" | "pass" | "warn" | "muted" };
+
+const agents: AgentCard[] = [
+  { name: "Synthesis Regression", mission: "QoR comparison & regression attribution between revisions", aes: "regression_detected", tone: "fail" },
+  { name: "STA Closure", mission: "Path clustering, closure queue, WNS/TNS delta", aes: "regression_detected", tone: "fail" },
+  { name: "Constraint Intent", mission: "SDC semantics, exception coverage, block/top consistency", aes: "clean · flags ECO", tone: "pass" },
+  { name: "Physical Verification", mission: "DRC/LVS normalization & waiver governance", aes: "abstains (no final DRC)", tone: "warn" },
+  { name: "ECO Revalidation", mission: "Blast radius & minimum rerun planning", aes: "eco_plan_ready", tone: "warn" },
+  { name: "PnR Mission Control", mission: "Utilization, wirelength growth, post-route slack/DRC", aes: "issues_found", tone: "fail" },
+  { name: "DFT Handoff", mission: "Scan-chain integrity & fault coverage vs target", aes: "fixture-validated", tone: "muted" },
+  { name: "LEC Triage", mission: "Equivalence failure classification", aes: "fixture-validated", tone: "muted" },
+  { name: "Power Integrity", mission: "Power growth, leakage share, IR-drop budget, EM", aes: "power_regression", tone: "fail" },
+  { name: "Signoff Evidence", mission: "Cross-stage tapeout checklist (advisory — humans sign)", aes: "not_ready ✓ correct", tone: "warn" },
+];
+
+const toneCls = {
+  fail: "border-red-500/40 bg-red-500/10 text-red-300",
+  pass: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
+  warn: "border-amber-500/40 bg-amber-500/10 text-amber-300",
+  muted: "border-slate-700 bg-slate-800/60 text-slate-400",
+};
+
+export const Agents = () => (
+  <section id="agents" className="border-b border-slate-800 py-16">
+    <div className="mx-auto max-w-6xl px-5">
+      <p className="text-xs font-bold uppercase tracking-[0.25em] text-teal-300">The team</p>
+      <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-50">
+        Ten specialists, one orchestrator, zero guessing
+      </h2>
+      <p className="mt-3 max-w-2xl text-slate-400">
+        Each agent owns one bounded mission, consumes canonical evidence from the Tool
+        Gateway, and returns findings with severity, evidence and confidence — badged
+        below with its verdict on the real AES‑128 artifacts.
+      </p>
+
+      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {agents.map((a) => (
+          <article key={a.name} className="rounded-2xl border border-slate-800 bg-[#111a2b] p-5">
+            <h3 className="font-bold text-slate-50">{a.name}</h3>
+            <p className="mt-2 min-h-10 text-sm leading-relaxed text-slate-400">{a.mission}</p>
+            <span className={`mt-3 inline-block rounded-full border px-3 py-1 text-xs font-semibold ${toneCls[a.tone]}`}>
+              AES: {a.aes}
+            </span>
+          </article>
+        ))}
+        <article className="rounded-2xl border border-teal-400/40 bg-teal-400/5 p-5">
+          <h3 className="font-bold text-teal-200">Flow Orchestrator</h3>
+          <p className="mt-2 min-h-10 text-sm leading-relaxed text-slate-300">
+            LangGraph mission engine: deterministic planning, task DAG execution,
+            evidence aggregation and SQLite persistence.
+          </p>
+          <span className="mt-3 inline-block rounded-full border border-teal-400/40 bg-teal-400/10 px-3 py-1 text-xs font-semibold text-teal-200">
+            47 orchestration tests
+          </span>
+        </article>
+      </div>
+    </div>
+  </section>
+);
