@@ -48,7 +48,10 @@ arrival 30.21 ns. This is why the baseline period is 32 ns; see §6.
 exact-path liberty argument). The unmodified STA agent on TT→SS reports
 returns `regression_detected` (WNS −27.49, 26 findings) — corner sensitivity
 is dominated by the same unbuffered high-fanout keymem paths, scaling ~2×
-from TT to SS at 100 °C/1.40 V. This is a spot check, not full MMMC signoff.
+from TT to SS at 100 °C/1.40 V. FF corner (`ss` counterpart
+`ff_100C_1v95`, same netlist/SDC): worst slack **+15.71 ns**
+(`runs_real/baseline/timing_ff.rpt`) — full corner spread TT +1.63 / SS −27.49 /
+FF +15.71. This is a spot check, not full MMMC signoff.
 
 ## 4. Agent verdicts on the real artifacts (`examples/aes128/proof_results.json`)
 
@@ -89,7 +92,10 @@ allowlisted raw-log viewer (`/api/logs?path=…`, traversal-protected).
 - **No fanout buffering:** ABC's delay target did not buffer the extreme
   fanout nets (single-gate delays of 10.8/16.3 ns in the STA report). Arrival
   ~30.2 ns is dominated by two unbuffered gates — a known open-flow limitation,
-  visible in the report for anyone to audit.
+  visible in the report for anyone to audit. Post-hoc `insbuf -chain` on the
+  mapped netlist inserted 1,658 buf_4 cells with worst slack unchanged
+  (+1.63) — buffering must happen during technology mapping, not after
+  (experiment: `flow/insbuf_experiment.sh`).
 - **PnR detailed route timebox:** floorplan + legalized placement + global
   route completed (committed `pnr.def` is the placement-stage DEF with
   0 routed nets). Detailed routing of the 15k-cell AES in an 850 µm die
@@ -97,7 +103,11 @@ allowlisted raw-log viewer (`/api/logs?path=…`, traversal-protected).
   `runs_real/baseline/pnr.log`); hence PV abstains and the PnR agent's DRC
   finding reflects mid-route iteration counts, not a final signoff DRC.
   Dangling tie POWER nets (`one_`/`zero_`, DRT-0305) are deleted in the Tcl
-  flow before routing.
+  flow before routing. Retries with ORFS-style CTS (buffered clock tree;
+  legalized HPWL 428339 µm) and a 1400 µm die still exceeded the 30-min
+  session cap inside detailed-route iteration 1 (~25k violations at 90%) —
+  see `flow/run_pnr_aes2.tcl`. ORFS's own flow was also tried and is blocked
+  here by a Yosys version mismatch (system 0.33 vs ORFS-expected newer).
 - Single TT corner (25 °C) for the main proof (plus the SS spot check above),
   ideal clocks pre-route, no PDN/CTS — a functional demo flow, not a signoff
   flow. DFT has no real tool output here (OpenROAD `scan_replace` API is

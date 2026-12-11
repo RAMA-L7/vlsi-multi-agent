@@ -158,6 +158,10 @@ def test_real_design_tool_outputs_parse():
         (ROOT / "examples/aes128/runs_real/baseline/timing_ss.rpt").read_text(errors="replace"))
     assert ss_timing["wns"] == pytest.approx(-27.49, abs=0.05)
     assert ss_timing["violated_count"] >= 1
+    ff_timing = canonical.parse_timing_report(
+        (ROOT / "examples/aes128/runs_real/baseline/timing_ff.rpt").read_text(errors="replace"))
+    assert ff_timing["wns"] == pytest.approx(15.71, abs=0.05)
+    assert ff_timing["violated_count"] == 0
 
 
 def test_sandbox_runner_timeout(tmp_path):
