@@ -16,6 +16,10 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   proof, live agent re-runs (`POST /api/run-agent/{id}`), findings explorer,
   signoff checklist and allowlisted log viewer
   (`/api/real-project`, `/api/proof-findings`, `/api/signoff`, `/api/logs`).
+- **Hardening**: repo-sync guard tests (discovery/dashboard copies can't
+  drift), CI `website-build` job on every push/PR, pinned `constraints.txt`
+  (Python 3.10 freeze), `SECURITY.md`, Dependabot, issue templates.
+  Test suite now 103 tests.
 
 ### Fixed
 
