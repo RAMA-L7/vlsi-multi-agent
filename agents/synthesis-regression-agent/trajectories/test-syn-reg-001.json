@@ -3,17 +3,17 @@
   "status": "completed",
   "verdict": "regression_detected",
   "total_confidence": 0.95,
-  "total_duration_ms": 8,
-  "start_time": 1796915964.013675,
-  "end_time": 1796915964.0224054,
+  "total_duration_ms": 16,
+  "start_time": 1796998314.2145178,
+  "end_time": 1796998314.2309399,
   "steps": [
     {
       "step_id": "step-001",
       "tool_name": "manifest_preflight",
       "description": "Validated run manifests for completeness",
       "input": {
-        "baseline": "vlsi-multi-agent-system/agents/synthesis-regression-agent/fixtures/baseline/manifest.json",
-        "candidate": "vlsi-multi-agent-system/agents/synthesis-regression-agent/fixtures/candidate/manifest.json"
+        "baseline": "agents/synthesis-regression-agent/fixtures/baseline/manifest.json",
+        "candidate": "agents/synthesis-regression-agent/fixtures/candidate/manifest.json"
       },
       "output": null,
       "confidence": 0.0,
@@ -22,9 +22,9 @@
         "candidate_manifest"
       ],
       "is_critical": true,
-      "started_at": 1796915964.013675,
-      "completed_at": 1796915964.0156746,
-      "duration_ms": 1
+      "started_at": 1796998314.2145178,
+      "completed_at": 1796998314.2175171,
+      "duration_ms": 2
     },
     {
       "step_id": "step-002",
@@ -38,8 +38,8 @@
       "confidence": 0.95,
       "artifacts_accessed": [],
       "is_critical": false,
-      "started_at": 1796915964.0156746,
-      "completed_at": 1796915964.0156746,
+      "started_at": 1796998314.2175171,
+      "completed_at": 1796998314.2175171,
       "duration_ms": 0
     },
     {
@@ -54,8 +54,8 @@
         "candidate.sdc"
       ],
       "is_critical": true,
-      "started_at": 1796915964.0156746,
-      "completed_at": 1796915964.0156746,
+      "started_at": 1796998314.2175171,
+      "completed_at": 1796998314.2175171,
       "duration_ms": 0
     },
     {
@@ -70,9 +70,9 @@
         "candidate_warnings.log"
       ],
       "is_critical": false,
-      "started_at": 1796915964.0156746,
-      "completed_at": 1796915964.0166743,
-      "duration_ms": 0
+      "started_at": 1796998314.2175171,
+      "completed_at": 1796998314.220821,
+      "duration_ms": 3
     },
     {
       "step_id": "step-005",
@@ -90,8 +90,8 @@
         "candidate_power.rpt"
       ],
       "is_critical": true,
-      "started_at": 1796915964.0166743,
-      "completed_at": 1796915964.0186749,
+      "started_at": 1796998314.220821,
+      "completed_at": 1796998314.2238197,
       "duration_ms": 2
     },
     {
@@ -123,8 +123,8 @@
       "confidence": 0.9,
       "artifacts_accessed": [],
       "is_critical": false,
-      "started_at": 1796915964.0186749,
-      "completed_at": 1796915964.0186749,
+      "started_at": 1796998314.2238197,
+      "completed_at": 1796998314.2238197,
       "duration_ms": 0
     },
     {
@@ -136,9 +136,9 @@
       "confidence": 0.0,
       "artifacts_accessed": [],
       "is_critical": true,
-      "started_at": 1796915964.0186749,
-      "completed_at": 1796915964.0224054,
-      "duration_ms": 3
+      "started_at": 1796998314.2238197,
+      "completed_at": 1796998314.2309399,
+      "duration_ms": 7
     },
     {
       "step_id": "step-008",
@@ -156,25 +156,25 @@
       "confidence": 0.95,
       "artifacts_accessed": [],
       "is_critical": false,
-      "started_at": 1796915964.0224054,
-      "completed_at": 1796915964.0224054,
+      "started_at": 1796998314.2309399,
+      "completed_at": 1796998314.2309399,
       "duration_ms": 0
     }
   ],
   "step_count": 8,
   "critical_steps": 4,
   "total_artifacts_accessed": [
-    "baseline.sdc",
-    "candidate.sdc",
-    "candidate_power.rpt",
-    "candidate_manifest",
-    "baseline_warnings.log",
-    "baseline_manifest",
-    "baseline_power.rpt",
-    "baseline_timing.rpt",
-    "baseline_area.rpt",
-    "candidate_warnings.log",
     "candidate_timing.rpt",
-    "candidate_area.rpt"
+    "candidate_manifest",
+    "baseline_area.rpt",
+    "baseline_manifest",
+    "candidate.sdc",
+    "candidate_area.rpt",
+    "baseline_power.rpt",
+    "baseline_warnings.log",
+    "baseline.sdc",
+    "candidate_warnings.log",
+    "candidate_power.rpt",
+    "baseline_timing.rpt"
   ]
 }

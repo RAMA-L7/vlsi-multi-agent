@@ -243,8 +243,9 @@ No live Synopsys/Cadence tool validation (sample-verified parsers only until a
 licensed-site pilot). No signoff-grade PnR in proofs (no PDN/CTS insertion,
 single TT corner, ideal-clock pre-layout STA for timing reports; AES detailed
 routing incomplete within session timebox — PV abstains there by design).
-DFT/LEC agents are fixture-validated (no scan insertion or equivalence tool
-run in the proof flows). No multi-team deployment features (auth/RBAC/
+DFT agent is fixture-validated (OpenROAD scan API undocumented in this build);
+LEC has a real Yosys-equivalence demo on the ALU design (outputs proven,
+state bits inconclusive — examples/lec_dft_demo/). No multi-team deployment features (auth/RBAC/
 Postgres/Kubernetes) and no LLM features — both are deliberate design
 decisions for a single-engineer local product (blueprint section 0).
 

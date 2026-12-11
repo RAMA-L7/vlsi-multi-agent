@@ -1,0 +1,693 @@
+
+ /----------------------------------------------------------------------------\
+ |                                                                            |
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |                                                                            |
+ |  Copyright (C) 2012 - 2020  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |                                                                            |
+ |  Permission to use, copy, modify, and/or distribute this software for any  |
+ |  purpose with or without fee is hereby granted, provided that the above    |
+ |  copyright notice and this permission notice appear in all copies.         |
+ |                                                                            |
+ |  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES  |
+ |  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF          |
+ |  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR   |
+ |  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES    |
+ |  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN     |
+ |  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF   |
+ |  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.            |
+ |                                                                            |
+ \----------------------------------------------------------------------------/
+
+ Yosys 0.33 (git sha1 2584903a060)
+
+
+-- Running command `read_rtlil out/gold.il; rename top gold; read_rtlil out/gate.il; rename top gate; equiv_make gold gate equiv; equiv_simple; equiv_induct -seq 10; equiv_simple; equiv_status' --
+
+1. Executing RTLIL frontend.
+Input filename: out/gold.il
+Renaming module \top to \gold.
+
+2. Executing RTLIL frontend.
+Input filename: out/gate.il
+Renaming module \top to \gate.
+
+3. Executing EQUIV_MAKE pass (creating equiv checking module).
+Presumably equivalent wires: result_gold (\result_gold), result_gate (\result_gate) -> result
+Presumably equivalent wires: op_r_gold (\op_r_gold), op_r_gate (\op_r_gate) -> op_r
+Presumably equivalent wires: op_gold (\op_gold), op_gate (\op_gate) -> op
+Presumably equivalent wires: en_gold (\en_gold), en_gate (\en_gate) -> en
+Presumably equivalent wires: clk_gold (\clk_gold), clk_gate (\clk_gate) -> clk
+Presumably equivalent wires: carry_gold (\carry_gold), carry_gate (\carry_gate) -> carry
+  Skipping signal bit carry_gate [0]: undriven on gate side.
+Presumably equivalent wires: b_r_gold (\b_r_gold), b_r_gate (\b_r_gate) -> b_r
+Presumably equivalent wires: b_gold (\b_gold), b_gate (\b_gate) -> b
+Presumably equivalent wires: alu_out_gold (\alu_out_gold), alu_out_gate (\alu_out_gate) -> alu_out
+  Skipping signal bit alu_out_gate [0]: undriven on gate side.
+  Skipping signal bit alu_out_gate [1]: undriven on gate side.
+  Skipping signal bit alu_out_gate [2]: undriven on gate side.
+  Skipping signal bit alu_out_gate [3]: undriven on gate side.
+  Skipping signal bit alu_out_gate [4]: undriven on gate side.
+  Skipping signal bit alu_out_gate [5]: undriven on gate side.
+  Skipping signal bit alu_out_gate [6]: undriven on gate side.
+  Skipping signal bit alu_out_gate [7]: undriven on gate side.
+Presumably equivalent wires: acc_r_gold (\acc_r_gold), acc_r_gate (\acc_r_gate) -> acc_r
+Presumably equivalent wires: a_r_gold (\a_r_gold), a_r_gate (\a_r_gate) -> a_r
+Presumably equivalent wires: a_gold (\a_gold), a_gate (\a_gate) -> a
+Changing input Q of cell $auto$ff.cc:266:slice$208_gate (sky130_fd_sc_hd__dfxtp_1): \op_r_gate [0] -> \op_r [0]
+Changing input Q of cell $auto$ff.cc:266:slice$207_gate (sky130_fd_sc_hd__dfxtp_1): \b_r_gate [7] -> \b_r [7]
+Changing input Q of cell $auto$ff.cc:266:slice$206_gate (sky130_fd_sc_hd__dfxtp_1): \b_r_gate [6] -> \b_r [6]
+Changing input Q of cell $auto$ff.cc:266:slice$205_gate (sky130_fd_sc_hd__dfxtp_1): \b_r_gate [5] -> \b_r [5]
+Changing input Q of cell $auto$ff.cc:266:slice$204_gate (sky130_fd_sc_hd__dfxtp_1): \b_r_gate [4] -> \b_r [4]
+Changing input Q of cell $auto$ff.cc:266:slice$203_gate (sky130_fd_sc_hd__dfxtp_1): \b_r_gate [3] -> \b_r [3]
+Changing input Q of cell $auto$ff.cc:266:slice$202_gate (sky130_fd_sc_hd__dfxtp_1): \b_r_gate [2] -> \b_r [2]
+Changing input Q of cell $auto$ff.cc:266:slice$201_gate (sky130_fd_sc_hd__dfxtp_1): \b_r_gate [1] -> \b_r [1]
+Changing input Q of cell $auto$ff.cc:266:slice$200_gate (sky130_fd_sc_hd__dfxtp_1): \b_r_gate [0] -> \b_r [0]
+Changing input Q of cell $auto$ff.cc:266:slice$199_gate (sky130_fd_sc_hd__dfxtp_1): \a_r_gate [7] -> \a_r [7]
+Changing input Q of cell $auto$ff.cc:266:slice$198_gate (sky130_fd_sc_hd__dfxtp_1): \a_r_gate [6] -> \a_r [6]
+Changing input Q of cell $auto$ff.cc:266:slice$197_gate (sky130_fd_sc_hd__dfxtp_1): \a_r_gate [5] -> \a_r [5]
+Changing input Q of cell $auto$ff.cc:266:slice$196_gate (sky130_fd_sc_hd__dfxtp_1): \a_r_gate [4] -> \a_r [4]
+Changing input Q of cell $auto$ff.cc:266:slice$195_gate (sky130_fd_sc_hd__dfxtp_1): \a_r_gate [3] -> \a_r [3]
+Changing input Q of cell $auto$ff.cc:266:slice$194_gate (sky130_fd_sc_hd__dfxtp_1): \a_r_gate [2] -> \a_r [2]
+Changing input Q of cell $auto$ff.cc:266:slice$193_gate (sky130_fd_sc_hd__dfxtp_1): \a_r_gate [1] -> \a_r [1]
+Changing input Q of cell $auto$ff.cc:266:slice$192_gate (sky130_fd_sc_hd__dfxtp_1): \a_r_gate [0] -> \a_r [0]
+Changing input Q of cell $auto$ff.cc:266:slice$191_gate (sky130_fd_sc_hd__dfxtp_1): \acc_r_gate [7] -> \acc_r [7]
+Changing input Q of cell $auto$ff.cc:266:slice$190_gate (sky130_fd_sc_hd__dfxtp_1): \acc_r_gate [6] -> \acc_r [6]
+Changing input Q of cell $auto$ff.cc:266:slice$189_gate (sky130_fd_sc_hd__dfxtp_1): \acc_r_gate [5] -> \acc_r [5]
+Changing input Q of cell $auto$ff.cc:266:slice$188_gate (sky130_fd_sc_hd__dfxtp_1): \acc_r_gate [4] -> \acc_r [4]
+Changing input Q of cell $auto$ff.cc:266:slice$187_gate (sky130_fd_sc_hd__dfxtp_1): \acc_r_gate [3] -> \acc_r [3]
+Changing input Q of cell $auto$ff.cc:266:slice$186_gate (sky130_fd_sc_hd__dfxtp_1): \acc_r_gate [2] -> \acc_r [2]
+Changing input Q of cell $auto$ff.cc:266:slice$185_gate (sky130_fd_sc_hd__dfxtp_1): \acc_r_gate [1] -> \acc_r [1]
+Changing input Q of cell $auto$ff.cc:266:slice$184_gate (sky130_fd_sc_hd__dfxtp_1): \acc_r_gate [0] -> \acc_r [0]
+Changing input Q of cell $auto$ff.cc:266:slice$183_gate (sky130_fd_sc_hd__dfxtp_1): \result_gate [7] -> \result [7]
+Changing input D of cell $auto$ff.cc:266:slice$183_gate (sky130_fd_sc_hd__dfxtp_1): \acc_r_gate [7] -> \acc_r [7]
+Changing input Q of cell $auto$ff.cc:266:slice$182_gate (sky130_fd_sc_hd__dfxtp_1): \result_gate [6] -> \result [6]
+Changing input D of cell $auto$ff.cc:266:slice$182_gate (sky130_fd_sc_hd__dfxtp_1): \acc_r_gate [6] -> \acc_r [6]
+Changing input Q of cell $auto$ff.cc:266:slice$181_gate (sky130_fd_sc_hd__dfxtp_1): \result_gate [5] -> \result [5]
+Changing input D of cell $auto$ff.cc:266:slice$181_gate (sky130_fd_sc_hd__dfxtp_1): \acc_r_gate [5] -> \acc_r [5]
+Changing input Q of cell $auto$ff.cc:266:slice$180_gate (sky130_fd_sc_hd__dfxtp_1): \result_gate [4] -> \result [4]
+Changing input D of cell $auto$ff.cc:266:slice$180_gate (sky130_fd_sc_hd__dfxtp_1): \acc_r_gate [4] -> \acc_r [4]
+Changing input Q of cell $auto$ff.cc:266:slice$179_gate (sky130_fd_sc_hd__dfxtp_1): \result_gate [3] -> \result [3]
+Changing input D of cell $auto$ff.cc:266:slice$179_gate (sky130_fd_sc_hd__dfxtp_1): \acc_r_gate [3] -> \acc_r [3]
+Changing input Q of cell $auto$ff.cc:266:slice$178_gate (sky130_fd_sc_hd__dfxtp_1): \result_gate [2] -> \result [2]
+Changing input D of cell $auto$ff.cc:266:slice$178_gate (sky130_fd_sc_hd__dfxtp_1): \acc_r_gate [2] -> \acc_r [2]
+Changing input Q of cell $auto$ff.cc:266:slice$177_gate (sky130_fd_sc_hd__dfxtp_1): \result_gate [1] -> \result [1]
+Changing input D of cell $auto$ff.cc:266:slice$177_gate (sky130_fd_sc_hd__dfxtp_1): \acc_r_gate [1] -> \acc_r [1]
+Changing input Q of cell $auto$ff.cc:266:slice$176_gate (sky130_fd_sc_hd__dfxtp_1): \result_gate [0] -> \result [0]
+Changing input D of cell $auto$ff.cc:266:slice$176_gate (sky130_fd_sc_hd__dfxtp_1): \acc_r_gate [0] -> \acc_r [0]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$790_gate (sky130_fd_sc_hd__xnor2_1): \acc_r_gate [7] -> \acc_r [7]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$789_gate (sky130_fd_sc_hd__maj3_1): \acc_r_gate [6] -> \acc_r [6]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$786_gate (sky130_fd_sc_hd__nor4_1): \op_r_gate [1] -> \op_r [1]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$786_gate (sky130_fd_sc_hd__nor4_1): \op_r_gate [0] -> \op_r [0]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$777_gate (sky130_fd_sc_hd__xnor3_1): \acc_r_gate [6] -> \acc_r [6]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$769_gate (sky130_fd_sc_hd__maj3_1): \acc_r_gate [5] -> \acc_r [5]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$763_gate (sky130_fd_sc_hd__xnor2_1): \acc_r_gate [5] -> \acc_r [5]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$762_gate (sky130_fd_sc_hd__maj3_1): \acc_r_gate [4] -> \acc_r [4]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$748_gate (sky130_fd_sc_hd__xor2_1): \acc_r_gate [4] -> \acc_r [4]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$747_gate (sky130_fd_sc_hd__maj3_1): \acc_r_gate [3] -> \acc_r [3]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$735_gate (sky130_fd_sc_hd__xor2_1): \acc_r_gate [3] -> \acc_r [3]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$734_gate (sky130_fd_sc_hd__maj3_1): \acc_r_gate [2] -> \acc_r [2]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$721_gate (sky130_fd_sc_hd__xnor2_1): \acc_r_gate [2] -> \acc_r [2]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$720_gate (sky130_fd_sc_hd__maj3_1): \acc_r_gate [1] -> \acc_r [1]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$706_gate (sky130_fd_sc_hd__xnor2_1): \acc_r_gate [1] -> \acc_r [1]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$703_gate (sky130_fd_sc_hd__nand2_1): \op_r_gate [1] -> \op_r [1]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$703_gate (sky130_fd_sc_hd__nand2_1): \op_r_gate [0] -> \op_r [0]
+Changing input A1 of cell $abc$652$auto$blifparse.cc:386:parse_blif$699_gate (sky130_fd_sc_hd__a21boi_0): \b_r_gate [0] -> \b_r [0]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$698_gate (sky130_fd_sc_hd__nand2b_1): \op_r_gate [0] -> \op_r [0]
+Changing input A_N of cell $abc$652$auto$blifparse.cc:386:parse_blif$698_gate (sky130_fd_sc_hd__nand2b_1): \op_r_gate [1] -> \op_r [1]
+Changing input C_N of cell $abc$652$auto$blifparse.cc:386:parse_blif$697_gate (sky130_fd_sc_hd__nor3b_1): \b_r_gate [0] -> \b_r [0]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$697_gate (sky130_fd_sc_hd__nor3b_1): \a_r_gate [0] -> \a_r [0]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$692_gate (sky130_fd_sc_hd__xnor2_1): \acc_r_gate [0] -> \acc_r [0]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$691_gate (sky130_fd_sc_hd__and2_0): \acc_r_gate [0] -> \acc_r [0]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$682_gate (sky130_fd_sc_hd__xnor2_1): \a_r_gate [1] -> \a_r [1]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$682_gate (sky130_fd_sc_hd__xnor2_1): \b_r_gate [1] -> \b_r [1]
+Changing input SLEEP of cell $abc$652$auto$blifparse.cc:386:parse_blif$681_gate (sky130_fd_sc_hd__lpflow_isobufsrc_1): \b_r_gate [1] -> \b_r [1]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$681_gate (sky130_fd_sc_hd__lpflow_isobufsrc_1): \a_r_gate [1] -> \a_r [1]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$680_gate (sky130_fd_sc_hd__nand2_1): \a_r_gate [1] -> \a_r [1]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$680_gate (sky130_fd_sc_hd__nand2_1): \b_r_gate [1] -> \b_r [1]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$679_gate (sky130_fd_sc_hd__xor2_1): \a_r_gate [2] -> \a_r [2]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$679_gate (sky130_fd_sc_hd__xor2_1): \b_r_gate [2] -> \b_r [2]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$678_gate (sky130_fd_sc_hd__xnor2_1): \a_r_gate [2] -> \a_r [2]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$678_gate (sky130_fd_sc_hd__xnor2_1): \b_r_gate [2] -> \b_r [2]
+Changing input SLEEP of cell $abc$652$auto$blifparse.cc:386:parse_blif$677_gate (sky130_fd_sc_hd__lpflow_isobufsrc_1): \b_r_gate [2] -> \b_r [2]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$677_gate (sky130_fd_sc_hd__lpflow_isobufsrc_1): \a_r_gate [2] -> \a_r [2]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$676_gate (sky130_fd_sc_hd__nand2_1): \a_r_gate [2] -> \a_r [2]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$676_gate (sky130_fd_sc_hd__nand2_1): \b_r_gate [2] -> \b_r [2]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$675_gate (sky130_fd_sc_hd__xnor2_1): \a_r_gate [3] -> \a_r [3]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$675_gate (sky130_fd_sc_hd__xnor2_1): \b_r_gate [3] -> \b_r [3]
+Changing input SLEEP of cell $abc$652$auto$blifparse.cc:386:parse_blif$674_gate (sky130_fd_sc_hd__lpflow_isobufsrc_1): \b_r_gate [3] -> \b_r [3]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$674_gate (sky130_fd_sc_hd__lpflow_isobufsrc_1): \a_r_gate [3] -> \a_r [3]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$673_gate (sky130_fd_sc_hd__nand2_1): \a_r_gate [3] -> \a_r [3]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$673_gate (sky130_fd_sc_hd__nand2_1): \b_r_gate [3] -> \b_r [3]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$672_gate (sky130_fd_sc_hd__xnor2_1): \a_r_gate [4] -> \a_r [4]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$672_gate (sky130_fd_sc_hd__xnor2_1): \b_r_gate [4] -> \b_r [4]
+Changing input SLEEP of cell $abc$652$auto$blifparse.cc:386:parse_blif$671_gate (sky130_fd_sc_hd__lpflow_isobufsrc_1): \b_r_gate [4] -> \b_r [4]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$671_gate (sky130_fd_sc_hd__lpflow_isobufsrc_1): \a_r_gate [4] -> \a_r [4]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$670_gate (sky130_fd_sc_hd__nand2_1): \a_r_gate [4] -> \a_r [4]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$670_gate (sky130_fd_sc_hd__nand2_1): \b_r_gate [4] -> \b_r [4]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$669_gate (sky130_fd_sc_hd__xnor2_1): \a_r_gate [5] -> \a_r [5]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$669_gate (sky130_fd_sc_hd__xnor2_1): \b_r_gate [5] -> \b_r [5]
+Changing input SLEEP of cell $abc$652$auto$blifparse.cc:386:parse_blif$668_gate (sky130_fd_sc_hd__lpflow_isobufsrc_1): \b_r_gate [5] -> \b_r [5]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$668_gate (sky130_fd_sc_hd__lpflow_isobufsrc_1): \a_r_gate [5] -> \a_r [5]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$667_gate (sky130_fd_sc_hd__nand2_1): \a_r_gate [5] -> \a_r [5]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$667_gate (sky130_fd_sc_hd__nand2_1): \b_r_gate [5] -> \b_r [5]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$666_gate (sky130_fd_sc_hd__xnor2_1): \a_r_gate [6] -> \a_r [6]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$666_gate (sky130_fd_sc_hd__xnor2_1): \b_r_gate [6] -> \b_r [6]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$665_gate (sky130_fd_sc_hd__nand2b_1): \a_r_gate [6] -> \a_r [6]
+Changing input A_N of cell $abc$652$auto$blifparse.cc:386:parse_blif$665_gate (sky130_fd_sc_hd__nand2b_1): \b_r_gate [6] -> \b_r [6]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$664_gate (sky130_fd_sc_hd__nand2_1): \a_r_gate [6] -> \a_r [6]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$664_gate (sky130_fd_sc_hd__nand2_1): \b_r_gate [6] -> \b_r [6]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$663_gate (sky130_fd_sc_hd__xnor2_1): \a_r_gate [7] -> \a_r [7]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$663_gate (sky130_fd_sc_hd__xnor2_1): \b_r_gate [7] -> \b_r [7]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$662_gate (sky130_fd_sc_hd__nand2_1): \a_r_gate [7] -> \a_r [7]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$662_gate (sky130_fd_sc_hd__nand2_1): \b_r_gate [7] -> \b_r [7]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$661_gate (sky130_fd_sc_hd__and2_0): \a_r_gate [7] -> \a_r [7]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$661_gate (sky130_fd_sc_hd__and2_0): \b_r_gate [7] -> \b_r [7]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$660_gate (sky130_fd_sc_hd__nor2_1): \op_r_gate [1] -> \op_r [1]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$660_gate (sky130_fd_sc_hd__nor2_1): \op_r_gate [0] -> \op_r [0]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$657_gate (sky130_fd_sc_hd__nand2_1): \a_r_gate [0] -> \a_r [0]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$657_gate (sky130_fd_sc_hd__nand2_1): \b_r_gate [0] -> \b_r [0]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$656_gate (sky130_fd_sc_hd__nand2b_1): \op_r_gate [1] -> \op_r [1]
+Changing input A_N of cell $abc$652$auto$blifparse.cc:386:parse_blif$656_gate (sky130_fd_sc_hd__nand2b_1): \op_r_gate [0] -> \op_r [0]
+Changing input B of cell $abc$652$auto$blifparse.cc:386:parse_blif$655_gate (sky130_fd_sc_hd__nor2_1): \a_r_gate [0] -> \a_r [0]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$655_gate (sky130_fd_sc_hd__nor2_1): \b_r_gate [0] -> \b_r [0]
+Changing input A of cell $abc$652$auto$blifparse.cc:386:parse_blif$654_gate (sky130_fd_sc_hd__clkinv_1): \a_r_gate [0] -> \a_r [0]
+Changing input Q of cell $auto$ff.cc:266:slice$209_gate (sky130_fd_sc_hd__dfxtp_1): \op_r_gate [1] -> \op_r [1]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$473_gold ($_AND_): \acc_r_gold [6] -> \acc_r [6]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$472_gold ($_AND_): \acc_r_gold [5] -> \acc_r [5]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$471_gold ($_AND_): \acc_r_gold [4] -> \acc_r [4]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$470_gold ($_AND_): \acc_r_gold [3] -> \acc_r [3]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$469_gold ($_AND_): \acc_r_gold [2] -> \acc_r [2]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$468_gold ($_AND_): \acc_r_gold [1] -> \acc_r [1]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$467_gold ($_AND_): \acc_r_gold [0] -> \acc_r [0]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$466_gold ($_XOR_): \acc_r_gold [7] -> \acc_r [7]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$465_gold ($_XOR_): \acc_r_gold [6] -> \acc_r [6]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$464_gold ($_XOR_): \acc_r_gold [5] -> \acc_r [5]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$463_gold ($_XOR_): \acc_r_gold [4] -> \acc_r [4]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$462_gold ($_XOR_): \acc_r_gold [3] -> \acc_r [3]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$461_gold ($_XOR_): \acc_r_gold [2] -> \acc_r [2]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$460_gold ($_XOR_): \acc_r_gold [1] -> \acc_r [1]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$459_gold ($_XOR_): \acc_r_gold [0] -> \acc_r [0]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$396_gold ($_AND_): \a_r_gold [6] -> \a_r [6]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$395_gold ($_AND_): \a_r_gold [5] -> \a_r [5]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$394_gold ($_AND_): \a_r_gold [4] -> \a_r [4]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$393_gold ($_AND_): \a_r_gold [3] -> \a_r [3]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$392_gold ($_AND_): \a_r_gold [2] -> \a_r [2]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$391_gold ($_AND_): \a_r_gold [1] -> \a_r [1]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$390_gold ($_AND_): \a_r_gold [0] -> \a_r [0]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$389_gold ($_XOR_): \a_r_gold [7] -> \a_r [7]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$388_gold ($_XOR_): \a_r_gold [6] -> \a_r [6]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$387_gold ($_XOR_): \a_r_gold [5] -> \a_r [5]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$386_gold ($_XOR_): \a_r_gold [4] -> \a_r [4]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$385_gold ($_XOR_): \a_r_gold [3] -> \a_r [3]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$384_gold ($_XOR_): \a_r_gold [2] -> \a_r [2]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$383_gold ($_XOR_): \a_r_gold [1] -> \a_r [1]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$382_gold ($_XOR_): \a_r_gold [0] -> \a_r [0]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$314_gold ($_AND_): \a_r_gold [7] -> \a_r [7]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$314_gold ($_AND_): \b_r_gold [7] -> \b_r [7]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$313_gold ($_AND_): \a_r_gold [6] -> \a_r [6]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$313_gold ($_AND_): \b_r_gold [6] -> \b_r [6]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$312_gold ($_AND_): \a_r_gold [5] -> \a_r [5]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$312_gold ($_AND_): \b_r_gold [5] -> \b_r [5]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$311_gold ($_AND_): \a_r_gold [4] -> \a_r [4]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$311_gold ($_AND_): \b_r_gold [4] -> \b_r [4]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$310_gold ($_AND_): \a_r_gold [3] -> \a_r [3]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$310_gold ($_AND_): \b_r_gold [3] -> \b_r [3]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$309_gold ($_AND_): \a_r_gold [2] -> \a_r [2]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$309_gold ($_AND_): \b_r_gold [2] -> \b_r [2]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$308_gold ($_AND_): \a_r_gold [1] -> \a_r [1]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$308_gold ($_AND_): \b_r_gold [1] -> \b_r [1]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$307_gold ($_AND_): \a_r_gold [0] -> \a_r [0]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$307_gold ($_AND_): \b_r_gold [0] -> \b_r [0]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$305_gold ($_XOR_): \a_r_gold [7] -> \a_r [7]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$305_gold ($_XOR_): \b_r_gold [7] -> \b_r [7]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$304_gold ($_XOR_): \a_r_gold [6] -> \a_r [6]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$304_gold ($_XOR_): \b_r_gold [6] -> \b_r [6]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$303_gold ($_XOR_): \a_r_gold [5] -> \a_r [5]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$303_gold ($_XOR_): \b_r_gold [5] -> \b_r [5]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$302_gold ($_XOR_): \a_r_gold [4] -> \a_r [4]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$302_gold ($_XOR_): \b_r_gold [4] -> \b_r [4]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$301_gold ($_XOR_): \a_r_gold [3] -> \a_r [3]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$301_gold ($_XOR_): \b_r_gold [3] -> \b_r [3]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$300_gold ($_XOR_): \a_r_gold [2] -> \a_r [2]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$300_gold ($_XOR_): \b_r_gold [2] -> \b_r [2]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$299_gold ($_XOR_): \a_r_gold [1] -> \a_r [1]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$299_gold ($_XOR_): \b_r_gold [1] -> \b_r [1]
+Changing input B of cell $auto$simplemap.cc:75:simplemap_bitop$298_gold ($_XOR_): \a_r_gold [0] -> \a_r [0]
+Changing input A of cell $auto$simplemap.cc:75:simplemap_bitop$298_gold ($_XOR_): \b_r_gold [0] -> \b_r [0]
+Changing input A of cell $auto$simplemap.cc:38:simplemap_not$449_gold ($_NOT_): \b_r_gold [7] -> \b_r [7]
+Changing input A of cell $auto$simplemap.cc:38:simplemap_not$448_gold ($_NOT_): \b_r_gold [6] -> \b_r [6]
+Changing input A of cell $auto$simplemap.cc:38:simplemap_not$447_gold ($_NOT_): \b_r_gold [5] -> \b_r [5]
+Changing input A of cell $auto$simplemap.cc:38:simplemap_not$446_gold ($_NOT_): \b_r_gold [4] -> \b_r [4]
+Changing input A of cell $auto$simplemap.cc:38:simplemap_not$445_gold ($_NOT_): \b_r_gold [3] -> \b_r [3]
+Changing input A of cell $auto$simplemap.cc:38:simplemap_not$444_gold ($_NOT_): \b_r_gold [2] -> \b_r [2]
+Changing input A of cell $auto$simplemap.cc:38:simplemap_not$443_gold ($_NOT_): \b_r_gold [1] -> \b_r [1]
+Changing input A of cell $auto$simplemap.cc:38:simplemap_not$442_gold ($_NOT_): \b_r_gold [0] -> \b_r [0]
+Changing input B of cell $auto$simplemap.cc:167:logic_reduce$174_gold ($_OR_): \op_r_gold [1] -> \op_r [1]
+Changing input A of cell $auto$simplemap.cc:167:logic_reduce$174_gold ($_OR_): \op_r_gold [0] -> \op_r [0]
+Changing input B of cell $auto$simplemap.cc:126:simplemap_reduce$170_gold ($_OR_): \op_r_gold [1] -> \op_r [1]
+Changing input A of cell $auto$simplemap.cc:126:simplemap_reduce$147_gold ($_OR_): \op_r_gold [0] -> \op_r [0]
+Changing input A of cell $auto$opt_expr.cc:607:replace_const_cells$648_gold ($_NOT_): \op_r_gold [1] -> \op_r [1]
+Changing input A of cell $auto$opt_expr.cc:607:replace_const_cells$646_gold ($_NOT_): \op_r_gold [0] -> \op_r [0]
+Changing input D of cell $auto$ff.cc:266:slice$183_gold ($_DFF_P_): \acc_r_gold [7] -> \acc_r [7]
+Changing input D of cell $auto$ff.cc:266:slice$182_gold ($_DFF_P_): \acc_r_gold [6] -> \acc_r [6]
+Changing input D of cell $auto$ff.cc:266:slice$181_gold ($_DFF_P_): \acc_r_gold [5] -> \acc_r [5]
+Changing input D of cell $auto$ff.cc:266:slice$180_gold ($_DFF_P_): \acc_r_gold [4] -> \acc_r [4]
+Changing input D of cell $auto$ff.cc:266:slice$179_gold ($_DFF_P_): \acc_r_gold [3] -> \acc_r [3]
+Changing input D of cell $auto$ff.cc:266:slice$178_gold ($_DFF_P_): \acc_r_gold [2] -> \acc_r [2]
+Changing input D of cell $auto$ff.cc:266:slice$177_gold ($_DFF_P_): \acc_r_gold [1] -> \acc_r [1]
+Changing input D of cell $auto$ff.cc:266:slice$176_gold ($_DFF_P_): \acc_r_gold [0] -> \acc_r [0]
+Setting undriven nets to undef: \alu_out
+Setting undriven nets to undef: \carry
+Setting undriven nets to undef: $techmap$add$../real_design/rtl/top.v:38$8.$auto$alumacc.cc:485:replace_alu$128.CO_gold [7]
+Setting undriven nets to undef: $techmap$add$../real_design/rtl/top.v:38$8.$auto$alumacc.cc:485:replace_alu$128.lcu.G_gold [7]
+Setting undriven nets to undef: $techmap$add$../real_design/rtl/top.v:38$9.$auto$alumacc.cc:485:replace_alu$128.CO_gold [7]
+Setting undriven nets to undef: $techmap$sub$../real_design/rtl/top.v:29$4.$auto$alumacc.cc:485:replace_alu$109.CO_gold [7]
+Setting undriven nets to undef: $techmap$sub$../real_design/rtl/top.v:29$4.$auto$alumacc.cc:485:replace_alu$109.lcu.G_gold [7]
+Setting undriven nets to undef: $auto$rtlil.cc:2600:NotGate$647_gate
+Setting undriven nets to undef: $auto$rtlil.cc:2600:NotGate$649_gate
+Setting undriven nets to undef: $auto$simplemap.cc:117:simplemap_reduce$220_gate
+Setting undriven nets to undef: $auto$simplemap.cc:117:simplemap_reduce$224_gate
+Setting undriven nets to undef: $auto$simplemap.cc:117:simplemap_reduce$228_gate
+Setting undriven nets to undef: $auto$simplemap.cc:117:simplemap_reduce$232_gate
+Setting undriven nets to undef: $auto$simplemap.cc:117:simplemap_reduce$236_gate
+Setting undriven nets to undef: $auto$simplemap.cc:117:simplemap_reduce$240_gate
+Setting undriven nets to undef: $auto$simplemap.cc:117:simplemap_reduce$244_gate
+Setting undriven nets to undef: $auto$simplemap.cc:117:simplemap_reduce$248_gate
+Setting undriven nets to undef: $auto$simplemap.cc:117:simplemap_reduce$284_gate
+Setting undriven nets to undef: $auto$simplemap.cc:158:logic_reduce$173_gate
+Setting undriven nets to undef: $auto$simplemap.cc:246:simplemap_eqne$144_gate
+Setting undriven nets to undef: $auto$simplemap.cc:246:simplemap_eqne$167_gate
+Setting undriven nets to undef: $procmux$20.A_gate
+Setting undriven nets to undef: $procmux$20.B_gate [15:0]
+Setting undriven nets to undef: $procmux$20.B_gate [23:17]
+Setting undriven nets to undef: $procmux$20.B_AND_S_gate
+Setting undriven nets to undef: $procmux$20.S_gate
+Setting undriven nets to undef: $procmux$20.Y_B_gate
+Setting undriven nets to undef: $techmap$add$../real_design/rtl/top.v:28$3.$auto$alumacc.cc:485:replace_alu$106.CO_gate [7:1]
+Setting undriven nets to undef: $techmap$add$../real_design/rtl/top.v:38$8.$auto$alumacc.cc:485:replace_alu$128.CO_gate
+Setting undriven nets to undef: $techmap$add$../real_design/rtl/top.v:38$8.$auto$alumacc.cc:485:replace_alu$128.X_gate
+Setting undriven nets to undef: $techmap$add$../real_design/rtl/top.v:38$8.$auto$alumacc.cc:485:replace_alu$128.Y_gate [7:1]
+Setting undriven nets to undef: $techmap$add$../real_design/rtl/top.v:38$8.$auto$alumacc.cc:485:replace_alu$128.lcu.G_gate [7:1]
+Setting undriven nets to undef: $techmap$add$../real_design/rtl/top.v:38$9.$auto$alumacc.cc:485:replace_alu$128.CO_gate
+Setting undriven nets to undef: $techmap$add$../real_design/rtl/top.v:38$9.$auto$alumacc.cc:485:replace_alu$128.X_gate [0]
+Setting undriven nets to undef: $techmap$add$../real_design/rtl/top.v:38$9.$auto$alumacc.cc:485:replace_alu$128.Y_gate [7:1]
+Setting undriven nets to undef: $techmap$procmux$20.$reduce_or$/usr/bin/../share/yosys/techmap.v:597$150_Y_gate
+Setting undriven nets to undef: $techmap$sub$../real_design/rtl/top.v:29$4.$auto$alumacc.cc:485:replace_alu$109.BB_gate
+Setting undriven nets to undef: $techmap$sub$../real_design/rtl/top.v:29$4.$auto$alumacc.cc:485:replace_alu$109.CO_gate
+Setting undriven nets to undef: $techmap$sub$../real_design/rtl/top.v:29$4.$auto$alumacc.cc:485:replace_alu$109.X_gate
+Setting undriven nets to undef: $techmap$sub$../real_design/rtl/top.v:29$4.$auto$alumacc.cc:485:replace_alu$109.lcu.G_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:28$3.$auto$alumacc.cc:485:replace_alu$106.lcu.$and$/usr/bin/../share/yosys/techmap.v:240$319_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:28$3.$auto$alumacc.cc:485:replace_alu$106.lcu.$and$/usr/bin/../share/yosys/techmap.v:240$322_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:28$3.$auto$alumacc.cc:485:replace_alu$106.lcu.$and$/usr/bin/../share/yosys/techmap.v:240$325_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:28$3.$auto$alumacc.cc:485:replace_alu$106.lcu.$and$/usr/bin/../share/yosys/techmap.v:240$328_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:28$3.$auto$alumacc.cc:485:replace_alu$106.lcu.$and$/usr/bin/../share/yosys/techmap.v:240$331_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:28$3.$auto$alumacc.cc:485:replace_alu$106.lcu.$and$/usr/bin/../share/yosys/techmap.v:240$334_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:28$3.$auto$alumacc.cc:485:replace_alu$106.lcu.$and$/usr/bin/../share/yosys/techmap.v:240$337_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:28$3.$auto$alumacc.cc:485:replace_alu$106.lcu.$and$/usr/bin/../share/yosys/techmap.v:241$324_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:28$3.$auto$alumacc.cc:485:replace_alu$106.lcu.$and$/usr/bin/../share/yosys/techmap.v:241$327_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:28$3.$auto$alumacc.cc:485:replace_alu$106.lcu.$and$/usr/bin/../share/yosys/techmap.v:241$330_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:28$3.$auto$alumacc.cc:485:replace_alu$106.lcu.$and$/usr/bin/../share/yosys/techmap.v:241$336_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:28$3.$auto$alumacc.cc:485:replace_alu$106.lcu.$and$/usr/bin/../share/yosys/techmap.v:248$340_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:28$3.$auto$alumacc.cc:485:replace_alu$106.lcu.$and$/usr/bin/../share/yosys/techmap.v:248$343_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:28$3.$auto$alumacc.cc:485:replace_alu$106.lcu.$and$/usr/bin/../share/yosys/techmap.v:248$346_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:28$3.$auto$alumacc.cc:485:replace_alu$106.lcu.$and$/usr/bin/../share/yosys/techmap.v:248$349_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:28$3.$auto$alumacc.cc:485:replace_alu$106.lcu.$or$/usr/bin/../share/yosys/techmap.v:240$323_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:28$3.$auto$alumacc.cc:485:replace_alu$106.lcu.$or$/usr/bin/../share/yosys/techmap.v:240$326_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:28$3.$auto$alumacc.cc:485:replace_alu$106.lcu.$or$/usr/bin/../share/yosys/techmap.v:240$329_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:28$3.$auto$alumacc.cc:485:replace_alu$106.lcu.$or$/usr/bin/../share/yosys/techmap.v:240$335_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:38$8.$auto$alumacc.cc:485:replace_alu$128.lcu.$and$/usr/bin/../share/yosys/techmap.v:240$401_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:38$8.$auto$alumacc.cc:485:replace_alu$128.lcu.$and$/usr/bin/../share/yosys/techmap.v:240$404_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:38$8.$auto$alumacc.cc:485:replace_alu$128.lcu.$and$/usr/bin/../share/yosys/techmap.v:240$407_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:38$8.$auto$alumacc.cc:485:replace_alu$128.lcu.$and$/usr/bin/../share/yosys/techmap.v:240$413_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:38$8.$auto$alumacc.cc:485:replace_alu$128.lcu.$and$/usr/bin/../share/yosys/techmap.v:241$406_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:38$8.$auto$alumacc.cc:485:replace_alu$128.lcu.$and$/usr/bin/../share/yosys/techmap.v:241$409_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:38$8.$auto$alumacc.cc:485:replace_alu$128.lcu.$and$/usr/bin/../share/yosys/techmap.v:248$422_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:38$8.$auto$alumacc.cc:485:replace_alu$128.lcu.$and$/usr/bin/../share/yosys/techmap.v:248$425_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:38$8.$auto$alumacc.cc:485:replace_alu$128.lcu.$and$/usr/bin/../share/yosys/techmap.v:248$428_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:38$8.$auto$alumacc.cc:485:replace_alu$128.lcu.$and$/usr/bin/../share/yosys/techmap.v:248$431_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:38$8.$auto$alumacc.cc:485:replace_alu$128.lcu.$or$/usr/bin/../share/yosys/techmap.v:240$405_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:38$8.$auto$alumacc.cc:485:replace_alu$128.lcu.$or$/usr/bin/../share/yosys/techmap.v:240$408_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:38$9.$auto$alumacc.cc:485:replace_alu$128.lcu.$and$/usr/bin/../share/yosys/techmap.v:241$406_Y_gate
+Setting undriven nets to undef: $techmap$techmap$add$../real_design/rtl/top.v:38$9.$auto$alumacc.cc:485:replace_alu$128.lcu.$and$/usr/bin/../share/yosys/techmap.v:241$409_Y_gate
+Setting undriven nets to undef: $techmap$techmap$sub$../real_design/rtl/top.v:29$4.$auto$alumacc.cc:485:replace_alu$109.lcu.$and$/usr/bin/../share/yosys/techmap.v:240$401_Y_gate
+Setting undriven nets to undef: $techmap$techmap$sub$../real_design/rtl/top.v:29$4.$auto$alumacc.cc:485:replace_alu$109.lcu.$and$/usr/bin/../share/yosys/techmap.v:240$404_Y_gate
+Setting undriven nets to undef: $techmap$techmap$sub$../real_design/rtl/top.v:29$4.$auto$alumacc.cc:485:replace_alu$109.lcu.$and$/usr/bin/../share/yosys/techmap.v:240$407_Y_gate
+Setting undriven nets to undef: $techmap$techmap$sub$../real_design/rtl/top.v:29$4.$auto$alumacc.cc:485:replace_alu$109.lcu.$and$/usr/bin/../share/yosys/techmap.v:240$413_Y_gate
+Setting undriven nets to undef: $techmap$techmap$sub$../real_design/rtl/top.v:29$4.$auto$alumacc.cc:485:replace_alu$109.lcu.$and$/usr/bin/../share/yosys/techmap.v:241$406_Y_gate
+Setting undriven nets to undef: $techmap$techmap$sub$../real_design/rtl/top.v:29$4.$auto$alumacc.cc:485:replace_alu$109.lcu.$and$/usr/bin/../share/yosys/techmap.v:241$409_Y_gate
+Setting undriven nets to undef: $techmap$techmap$sub$../real_design/rtl/top.v:29$4.$auto$alumacc.cc:485:replace_alu$109.lcu.$and$/usr/bin/../share/yosys/techmap.v:248$422_Y_gate
+Setting undriven nets to undef: $techmap$techmap$sub$../real_design/rtl/top.v:29$4.$auto$alumacc.cc:485:replace_alu$109.lcu.$and$/usr/bin/../share/yosys/techmap.v:248$425_Y_gate
+Setting undriven nets to undef: $techmap$techmap$sub$../real_design/rtl/top.v:29$4.$auto$alumacc.cc:485:replace_alu$109.lcu.$and$/usr/bin/../share/yosys/techmap.v:248$428_Y_gate
+Setting undriven nets to undef: $techmap$techmap$sub$../real_design/rtl/top.v:29$4.$auto$alumacc.cc:485:replace_alu$109.lcu.$and$/usr/bin/../share/yosys/techmap.v:248$431_Y_gate
+Setting undriven nets to undef: $techmap$techmap$sub$../real_design/rtl/top.v:29$4.$auto$alumacc.cc:485:replace_alu$109.lcu.$or$/usr/bin/../share/yosys/techmap.v:240$405_Y_gate
+Setting undriven nets to undef: $techmap$techmap$sub$../real_design/rtl/top.v:29$4.$auto$alumacc.cc:485:replace_alu$109.lcu.$or$/usr/bin/../share/yosys/techmap.v:240$408_Y_gate
+Setting undriven nets to undef: \a_r_gate
+Setting undriven nets to undef: \acc_r_gate
+Setting undriven nets to undef: \alu_out_gate
+Setting undriven nets to undef: \b_r_gate
+Setting undriven nets to undef: \carry_gate
+Setting undriven nets to undef: \op_r_gate
+Setting undriven nets to undef: \result_gate
+
+4. Executing EQUIV_SIMPLE pass.
+Found 34 unproven $equiv cells (5 groups) in equiv:
+ Grouping SAT models for \a_r:
+  Trying to prove $equiv for \a_r [0]: failed.
+  Trying to prove $equiv for \a_r [1]: failed.
+  Trying to prove $equiv for \a_r [2]: failed.
+  Trying to prove $equiv for \a_r [3]: failed.
+  Trying to prove $equiv for \a_r [4]: failed.
+  Trying to prove $equiv for \a_r [5]: failed.
+  Trying to prove $equiv for \a_r [6]: failed.
+  Trying to prove $equiv for \a_r [7]: failed.
+ Grouping SAT models for \acc_r:
+  Trying to prove $equiv for \acc_r [0]: failed.
+  Trying to prove $equiv for \acc_r [1]: failed.
+  Trying to prove $equiv for \acc_r [2]: failed.
+  Trying to prove $equiv for \acc_r [3]: failed.
+  Trying to prove $equiv for \acc_r [4]: failed.
+  Trying to prove $equiv for \acc_r [5]: failed.
+  Trying to prove $equiv for \acc_r [6]: failed.
+  Trying to prove $equiv for \acc_r [7]: failed.
+ Grouping SAT models for \b_r:
+  Trying to prove $equiv for \b_r [0]: failed.
+  Trying to prove $equiv for \b_r [1]: failed.
+  Trying to prove $equiv for \b_r [2]: failed.
+  Trying to prove $equiv for \b_r [3]: failed.
+  Trying to prove $equiv for \b_r [4]: failed.
+  Trying to prove $equiv for \b_r [5]: failed.
+  Trying to prove $equiv for \b_r [6]: failed.
+  Trying to prove $equiv for \b_r [7]: failed.
+ Grouping SAT models for \op_r:
+  Trying to prove $equiv for \op_r [0]: failed.
+  Trying to prove $equiv for \op_r [1]: failed.
+ Grouping SAT models for \result:
+  Trying to prove $equiv for \result [0]: failed.
+  Trying to prove $equiv for \result [1]: failed.
+  Trying to prove $equiv for \result [2]: failed.
+  Trying to prove $equiv for \result [3]: failed.
+  Trying to prove $equiv for \result [4]: failed.
+  Trying to prove $equiv for \result [5]: failed.
+  Trying to prove $equiv for \result [6]: failed.
+  Trying to prove $equiv for \result [7]: failed.
+Proved 0 previously unproven $equiv cells.
+
+5. Executing EQUIV_INDUCT pass.
+Found 34 unproven $equiv cells in module equiv:
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$208_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$207_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$206_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$205_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$204_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$203_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$202_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$201_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$200_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$199_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$198_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$197_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$196_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$195_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$194_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$193_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$192_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$191_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$190_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$189_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$188_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$187_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$186_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$185_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$184_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$183_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$182_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$181_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$180_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$179_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$178_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$177_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$176_gate (sky130_fd_sc_hd__dfxtp_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$792_gate (sky130_fd_sc_hd__mux2i_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$791_gate (sky130_fd_sc_hd__xnor3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$790_gate (sky130_fd_sc_hd__xnor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$789_gate (sky130_fd_sc_hd__maj3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$788_gate (sky130_fd_sc_hd__nor3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$787_gate (sky130_fd_sc_hd__o22ai_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$786_gate (sky130_fd_sc_hd__nor4_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$785_gate (sky130_fd_sc_hd__and3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$784_gate (sky130_fd_sc_hd__a21oi_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$783_gate (sky130_fd_sc_hd__nand3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$782_gate (sky130_fd_sc_hd__a21o_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$781_gate (sky130_fd_sc_hd__a21oi_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$780_gate (sky130_fd_sc_hd__nor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$779_gate (sky130_fd_sc_hd__xnor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$778_gate (sky130_fd_sc_hd__nor3b_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$777_gate (sky130_fd_sc_hd__xnor3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$776_gate (sky130_fd_sc_hd__nand2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$775_gate (sky130_fd_sc_hd__a31oi_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$774_gate (sky130_fd_sc_hd__o22ai_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$773_gate (sky130_fd_sc_hd__nand3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$772_gate (sky130_fd_sc_hd__or3b_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$771_gate (sky130_fd_sc_hd__o21ai_0).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$770_gate (sky130_fd_sc_hd__nor3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$769_gate (sky130_fd_sc_hd__maj3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$768_gate (sky130_fd_sc_hd__o21ai_0).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$767_gate (sky130_fd_sc_hd__nand3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$766_gate (sky130_fd_sc_hd__nand2b_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$765_gate (sky130_fd_sc_hd__nand2b_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$764_gate (sky130_fd_sc_hd__xnor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$763_gate (sky130_fd_sc_hd__xnor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$762_gate (sky130_fd_sc_hd__maj3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$761_gate (sky130_fd_sc_hd__or3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$760_gate (sky130_fd_sc_hd__nor3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$759_gate (sky130_fd_sc_hd__o22ai_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$758_gate (sky130_fd_sc_hd__and3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$757_gate (sky130_fd_sc_hd__nand3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$756_gate (sky130_fd_sc_hd__nor3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$755_gate (sky130_fd_sc_hd__o21a_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$754_gate (sky130_fd_sc_hd__nor3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$753_gate (sky130_fd_sc_hd__a22o_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$752_gate (sky130_fd_sc_hd__nor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$751_gate (sky130_fd_sc_hd__nor4_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$750_gate (sky130_fd_sc_hd__o21ai_0).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$749_gate (sky130_fd_sc_hd__xnor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$748_gate (sky130_fd_sc_hd__xor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$747_gate (sky130_fd_sc_hd__maj3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$746_gate (sky130_fd_sc_hd__o31ai_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$745_gate (sky130_fd_sc_hd__a31oi_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$744_gate (sky130_fd_sc_hd__o22ai_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$743_gate (sky130_fd_sc_hd__nand3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$742_gate (sky130_fd_sc_hd__nor3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$741_gate (sky130_fd_sc_hd__o21a_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$740_gate (sky130_fd_sc_hd__o21ai_0).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$739_gate (sky130_fd_sc_hd__nand2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$738_gate (sky130_fd_sc_hd__nor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$737_gate (sky130_fd_sc_hd__nand2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$736_gate (sky130_fd_sc_hd__xnor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$735_gate (sky130_fd_sc_hd__xor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$734_gate (sky130_fd_sc_hd__maj3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$733_gate (sky130_fd_sc_hd__nand2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$732_gate (sky130_fd_sc_hd__o31ai_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$731_gate (sky130_fd_sc_hd__a31oi_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$730_gate (sky130_fd_sc_hd__o22ai_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$729_gate (sky130_fd_sc_hd__nand3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$728_gate (sky130_fd_sc_hd__nor3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$727_gate (sky130_fd_sc_hd__o21a_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$726_gate (sky130_fd_sc_hd__o21ai_0).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$725_gate (sky130_fd_sc_hd__nand3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$724_gate (sky130_fd_sc_hd__lpflow_inputiso1p_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$723_gate (sky130_fd_sc_hd__nand2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$722_gate (sky130_fd_sc_hd__xnor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$721_gate (sky130_fd_sc_hd__xnor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$720_gate (sky130_fd_sc_hd__maj3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$719_gate (sky130_fd_sc_hd__or3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$718_gate (sky130_fd_sc_hd__nor3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$717_gate (sky130_fd_sc_hd__o22ai_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$716_gate (sky130_fd_sc_hd__and3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$715_gate (sky130_fd_sc_hd__lpflow_inputiso1p_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$714_gate (sky130_fd_sc_hd__nor3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$713_gate (sky130_fd_sc_hd__nor3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$712_gate (sky130_fd_sc_hd__o21a_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$711_gate (sky130_fd_sc_hd__o2bb2ai_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$710_gate (sky130_fd_sc_hd__nand2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$709_gate (sky130_fd_sc_hd__o2111ai_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$708_gate (sky130_fd_sc_hd__lpflow_isobufsrc_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$707_gate (sky130_fd_sc_hd__xnor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$706_gate (sky130_fd_sc_hd__xnor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$705_gate (sky130_fd_sc_hd__or3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$704_gate (sky130_fd_sc_hd__o22ai_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$703_gate (sky130_fd_sc_hd__nand2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$702_gate (sky130_fd_sc_hd__a21oi_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$701_gate (sky130_fd_sc_hd__o21ai_0).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$700_gate (sky130_fd_sc_hd__nor3_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$699_gate (sky130_fd_sc_hd__a21boi_0).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$698_gate (sky130_fd_sc_hd__nand2b_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$697_gate (sky130_fd_sc_hd__nor3b_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$696_gate (sky130_fd_sc_hd__a22o_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$695_gate (sky130_fd_sc_hd__a21oi_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$694_gate (sky130_fd_sc_hd__lpflow_inputiso1p_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$693_gate (sky130_fd_sc_hd__clkinv_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$692_gate (sky130_fd_sc_hd__xnor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$691_gate (sky130_fd_sc_hd__and2_0).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$690_gate (sky130_fd_sc_hd__o21ai_0).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$689_gate (sky130_fd_sc_hd__a21oi_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$688_gate (sky130_fd_sc_hd__a21o_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$687_gate (sky130_fd_sc_hd__a21o_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$686_gate (sky130_fd_sc_hd__a21o_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$685_gate (sky130_fd_sc_hd__a21o_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$684_gate (sky130_fd_sc_hd__nand2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$683_gate (sky130_fd_sc_hd__o21ai_0).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$682_gate (sky130_fd_sc_hd__xnor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$681_gate (sky130_fd_sc_hd__lpflow_isobufsrc_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$680_gate (sky130_fd_sc_hd__nand2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$679_gate (sky130_fd_sc_hd__xor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$678_gate (sky130_fd_sc_hd__xnor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$677_gate (sky130_fd_sc_hd__lpflow_isobufsrc_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$676_gate (sky130_fd_sc_hd__nand2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$675_gate (sky130_fd_sc_hd__xnor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$674_gate (sky130_fd_sc_hd__lpflow_isobufsrc_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$673_gate (sky130_fd_sc_hd__nand2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$672_gate (sky130_fd_sc_hd__xnor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$671_gate (sky130_fd_sc_hd__lpflow_isobufsrc_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$670_gate (sky130_fd_sc_hd__nand2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$669_gate (sky130_fd_sc_hd__xnor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$668_gate (sky130_fd_sc_hd__lpflow_isobufsrc_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$667_gate (sky130_fd_sc_hd__nand2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$666_gate (sky130_fd_sc_hd__xnor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$665_gate (sky130_fd_sc_hd__nand2b_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$664_gate (sky130_fd_sc_hd__nand2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$663_gate (sky130_fd_sc_hd__xnor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$662_gate (sky130_fd_sc_hd__nand2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$661_gate (sky130_fd_sc_hd__and2_0).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$660_gate (sky130_fd_sc_hd__nor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$659_gate (sky130_fd_sc_hd__nor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$658_gate (sky130_fd_sc_hd__xor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$657_gate (sky130_fd_sc_hd__nand2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$656_gate (sky130_fd_sc_hd__nand2b_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$655_gate (sky130_fd_sc_hd__nor2_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$654_gate (sky130_fd_sc_hd__clkinv_1).
+Warning: No SAT model available for cell $abc$652$auto$blifparse.cc:386:parse_blif$653_gate (sky130_fd_sc_hd__clkinv_1).
+Warning: No SAT model available for cell $auto$ff.cc:266:slice$209_gate (sky130_fd_sc_hd__dfxtp_1).
+  Proving existence of base case for step 1. (3857 clauses over 1482 variables)
+  Proving induction step 1. (8053 clauses over 3083 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 2. (8054 clauses over 3083 variables)
+  Proving induction step 2. (12250 clauses over 4684 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 3. (12251 clauses over 4684 variables)
+  Proving induction step 3. (16447 clauses over 6285 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 4. (16448 clauses over 6285 variables)
+  Proving induction step 4. (20644 clauses over 7886 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 5. (20645 clauses over 7886 variables)
+  Proving induction step 5. (24841 clauses over 9487 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 6. (24842 clauses over 9487 variables)
+  Proving induction step 6. (29038 clauses over 11088 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 7. (29039 clauses over 11088 variables)
+  Proving induction step 7. (33235 clauses over 12689 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 8. (33236 clauses over 12689 variables)
+  Proving induction step 8. (37432 clauses over 14290 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 9. (37433 clauses over 14290 variables)
+  Proving induction step 9. (41629 clauses over 15891 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 10. (41630 clauses over 15891 variables)
+  Proving induction step 10. (45826 clauses over 17492 variables)
+  Proof for induction step failed. Trying to prove individual $equiv from workset.
+  Trying to prove $equiv for \b_r [5]: failed.
+  Trying to prove $equiv for \acc_r [6]: success!
+  Trying to prove $equiv for \b_r [7]: failed.
+  Trying to prove $equiv for \result [6]: success!
+  Trying to prove $equiv for \result [7]: success!
+  Trying to prove $equiv for \a_r [5]: failed.
+  Trying to prove $equiv for \a_r [6]: failed.
+  Trying to prove $equiv for \a_r [7]: failed.
+  Trying to prove $equiv for \b_r [4]: failed.
+  Trying to prove $equiv for \acc_r [5]: success!
+  Trying to prove $equiv for \acc_r [7]: success!
+  Trying to prove $equiv for \a_r [0]: failed.
+  Trying to prove $equiv for \acc_r [4]: success!
+  Trying to prove $equiv for \op_r [0]: failed.
+  Trying to prove $equiv for \b_r [1]: failed.
+  Trying to prove $equiv for \op_r [1]: failed.
+  Trying to prove $equiv for \b_r [2]: failed.
+  Trying to prove $equiv for \b_r [3]: failed.
+  Trying to prove $equiv for \b_r [0]: failed.
+  Trying to prove $equiv for \a_r [1]: failed.
+  Trying to prove $equiv for \a_r [2]: failed.
+  Trying to prove $equiv for \b_r [6]: failed.
+  Trying to prove $equiv for \result [0]: success!
+  Trying to prove $equiv for \result [1]: success!
+  Trying to prove $equiv for \result [2]: success!
+  Trying to prove $equiv for \acc_r [1]: success!
+  Trying to prove $equiv for \result [3]: success!
+  Trying to prove $equiv for \acc_r [2]: success!
+  Trying to prove $equiv for \result [4]: success!
+  Trying to prove $equiv for \acc_r [3]: success!
+  Trying to prove $equiv for \result [5]: success!
+  Trying to prove $equiv for \a_r [3]: failed.
+  Trying to prove $equiv for \a_r [4]: failed.
+  Trying to prove $equiv for \acc_r [0]: success!
+No selected unproven $equiv cells found in gate.
+No selected unproven $equiv cells found in gold.
+Proved 16 previously unproven $equiv cells.
+
+6. Executing EQUIV_SIMPLE pass.
+Found 18 unproven $equiv cells (3 groups) in equiv:
+ Grouping SAT models for \a_r:
+  Trying to prove $equiv for \a_r [0]: failed.
+  Trying to prove $equiv for \a_r [1]: failed.
+  Trying to prove $equiv for \a_r [2]: failed.
+  Trying to prove $equiv for \a_r [3]: failed.
+  Trying to prove $equiv for \a_r [4]: failed.
+  Trying to prove $equiv for \a_r [5]: failed.
+  Trying to prove $equiv for \a_r [6]: failed.
+  Trying to prove $equiv for \a_r [7]: failed.
+ Grouping SAT models for \b_r:
+  Trying to prove $equiv for \b_r [0]: failed.
+  Trying to prove $equiv for \b_r [1]: failed.
+  Trying to prove $equiv for \b_r [2]: failed.
+  Trying to prove $equiv for \b_r [3]: failed.
+  Trying to prove $equiv for \b_r [4]: failed.
+  Trying to prove $equiv for \b_r [5]: failed.
+  Trying to prove $equiv for \b_r [6]: failed.
+  Trying to prove $equiv for \b_r [7]: failed.
+ Grouping SAT models for \op_r:
+  Trying to prove $equiv for \op_r [0]: failed.
+  Trying to prove $equiv for \op_r [1]: failed.
+Proved 0 previously unproven $equiv cells.
+
+7. Executing EQUIV_STATUS pass.
+Found 34 $equiv cells in equiv:
+  Of those cells 16 are proven and 18 are unproven.
+  Unproven $equiv $auto$equiv_make.cc:294:find_same_wires$826: \a_r_gold [7] \a_r_gate [7]
+  Unproven $equiv $auto$equiv_make.cc:294:find_same_wires$825: \a_r_gold [6] \a_r_gate [6]
+  Unproven $equiv $auto$equiv_make.cc:294:find_same_wires$824: \a_r_gold [5] \a_r_gate [5]
+  Unproven $equiv $auto$equiv_make.cc:294:find_same_wires$823: \a_r_gold [4] \a_r_gate [4]
+  Unproven $equiv $auto$equiv_make.cc:294:find_same_wires$822: \a_r_gold [3] \a_r_gate [3]
+  Unproven $equiv $auto$equiv_make.cc:294:find_same_wires$821: \a_r_gold [2] \a_r_gate [2]
+  Unproven $equiv $auto$equiv_make.cc:294:find_same_wires$820: \a_r_gold [1] \a_r_gate [1]
+  Unproven $equiv $auto$equiv_make.cc:294:find_same_wires$819: \a_r_gold [0] \a_r_gate [0]
+  Unproven $equiv $auto$equiv_make.cc:294:find_same_wires$810: \b_r_gold [7] \b_r_gate [7]
+  Unproven $equiv $auto$equiv_make.cc:294:find_same_wires$809: \b_r_gold [6] \b_r_gate [6]
+  Unproven $equiv $auto$equiv_make.cc:294:find_same_wires$808: \b_r_gold [5] \b_r_gate [5]
+  Unproven $equiv $auto$equiv_make.cc:294:find_same_wires$807: \b_r_gold [4] \b_r_gate [4]
+  Unproven $equiv $auto$equiv_make.cc:294:find_same_wires$806: \b_r_gold [3] \b_r_gate [3]
+  Unproven $equiv $auto$equiv_make.cc:294:find_same_wires$805: \b_r_gold [2] \b_r_gate [2]
+  Unproven $equiv $auto$equiv_make.cc:294:find_same_wires$804: \b_r_gold [1] \b_r_gate [1]
+  Unproven $equiv $auto$equiv_make.cc:294:find_same_wires$803: \b_r_gold [0] \b_r_gate [0]
+  Unproven $equiv $auto$equiv_make.cc:294:find_same_wires$802: \op_r_gold [1] \op_r_gate [1]
+  Unproven $equiv $auto$equiv_make.cc:294:find_same_wires$801: \op_r_gold [0] \op_r_gate [0]
+No $equiv cells found in gate.
+No $equiv cells found in gold.
+Found a total of 18 unproven $equiv cells.
+
+Warnings: 174 unique messages, 174 total
+End of script. Logfile hash: fca0b6d020, CPU: user 0.15s system 0.00s, MEM: 21.50 MB peak
+Yosys 0.33 (git sha1 2584903a060)
+Time spent: 87% 1x equiv_induct (0 sec), 6% 4x read_rtlil (0 sec), ...

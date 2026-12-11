@@ -1,0 +1,22 @@
+# LEC-lite report generated from Yosys equiv_status (flow/run_equiv3.sh)
+# gold=RTL (proc/opt/techmap) gate=abc+dfflibmap sky130hd mapped netlist
+Equivalent points: 16
+Point a_r[7]: Abort
+Point a_r[6]: Abort
+Point a_r[5]: Abort
+Point a_r[4]: Abort
+Point a_r[3]: Abort
+Point a_r[2]: Abort
+Point a_r[1]: Abort
+Point a_r[0]: Abort
+Point b_r[7]: Abort
+Point b_r[6]: Abort
+Point b_r[5]: Abort
+Point b_r[4]: Abort
+Point b_r[3]: Abort
+Point b_r[2]: Abort
+Point b_r[1]: Abort
+Point b_r[0]: Abort
+Point op_r[1]: Abort
+Point op_r[0]: Abort
+# total=34 proven=16 unproven=18

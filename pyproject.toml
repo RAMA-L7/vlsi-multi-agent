@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vlsi-multi-agent-system"
-version = "1.0.0"
+version = "1.1.0"
 description = "Evidence-first multi-agent system for the VLSI design flow (WEFT)"
 requires-python = ">=3.10"
 dependencies = [
@@ -21,3 +21,6 @@ dev = ["pytest>=7.4"]
 [tool.pytest.ini_options]
 testpaths = ["orchestration/tests", "tests", "agents/synthesis-regression-agent/tests"]
 pythonpath = ["."]
+
+[tool.coverage.run]
+omit = ["*/tests/*", "tests/*", "*/test_*.py"]

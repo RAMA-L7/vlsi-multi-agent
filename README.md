@@ -367,7 +367,7 @@ Release `v1.0.0`, and real-tool proofs on two open-PDK designs (ALU + secworks A
 
 - Licensed-tool (Synopsys/Cadence) *site* validation — adapters are sample-verified until a pilot at a licensed site (blueprint §5/§7)
 - Signoff-grade PnR (no PDN/CTS, single TT corner, ideal-clock pre-layout STA in the proof flows; AES detailed routing exceeded the session timebox after placement/global-route)
-- DFT insertion / LEC tool runs (agents are fixture-validated; no real DFT/LEC tool output in the proof flows)
+- DFT insertion (agent fixture-validated; OpenROAD scan API undocumented in this build) and commercial LEC (LEC-lite via real Yosys equivalence is proven on the ALU design — see `examples/lec_dft_demo/`)
 - Multi-team deployment (auth/Postgres/K8s) — out of scope by design for the single-engineer local product; LLM features — deterministic-only by design
 
 ## Contributing

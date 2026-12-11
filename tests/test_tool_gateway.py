@@ -153,6 +153,12 @@ def test_real_design_tool_outputs_parse():
     assert cand_timing["wns"] == pytest.approx(-1.67, abs=0.01)
     assert cand_timing["violated_count"] >= 1
 
+    # Multi-corner spot check (AES SS corner artifact, same mapped netlist):
+    ss_timing = canonical.parse_timing_report(
+        (ROOT / "examples/aes128/runs_real/baseline/timing_ss.rpt").read_text(errors="replace"))
+    assert ss_timing["wns"] == pytest.approx(-27.49, abs=0.05)
+    assert ss_timing["violated_count"] >= 1
+
 
 def test_sandbox_runner_timeout(tmp_path):
     src = tmp_path / "src"

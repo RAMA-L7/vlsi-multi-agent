@@ -42,6 +42,14 @@ Critical path (baseline @10 ns probe run): `core/keymem` FF → `nor4_1` (10.82 
 extreme fanout, unbuffered in this open flow) → `a21oi_1` (16.34 ns) → mux → FF,
 arrival 30.21 ns. This is why the baseline period is 32 ns; see §6.
 
+**Multi-corner spot check (same mapped netlist, slow SS liberty
+`sky130_fd_sc_hd__ss_100C_1v40` @32 ns):** worst slack **−27.49 ns**
+(`runs_real/baseline/timing_ss.rpt`, via `flow/run_sta_corner.sh` with an
+exact-path liberty argument). The unmodified STA agent on TT→SS reports
+returns `regression_detected` (WNS −27.49, 26 findings) — corner sensitivity
+is dominated by the same unbuffered high-fanout keymem paths, scaling ~2×
+from TT to SS at 100 °C/1.40 V. This is a spot check, not full MMMC signoff.
+
 ## 4. Agent verdicts on the real artifacts (`examples/aes128/proof_results.json`)
 
 | Agent | Input | Verdict | Key evidence |
@@ -90,9 +98,12 @@ allowlisted raw-log viewer (`/api/logs?path=…`, traversal-protected).
   finding reflects mid-route iteration counts, not a final signoff DRC.
   Dangling tie POWER nets (`one_`/`zero_`, DRT-0305) are deleted in the Tcl
   flow before routing.
-- Single TT corner (25 °C), ideal clocks pre-route, no PDN/CTS — a functional
-  demo flow, not a signoff flow. DFT/LEC agents have no real tool output here
-  (no scan insertion / equivalence run) and are excluded from this proof.
+- Single TT corner (25 °C) for the main proof (plus the SS spot check above),
+  ideal clocks pre-route, no PDN/CTS — a functional demo flow, not a signoff
+  flow. DFT has no real tool output here (OpenROAD `scan_replace` API is
+  undocumented in this build; agent remains fixture-validated). LEC has a
+  separate real Yosys-equivalence demo on the ALU design
+  (`examples/lec_dft_demo/`): outputs proven, state bits inconclusive.
 - Licensed Synopsys/Cadence adapters remain `sample_verified` (blueprint §5).
 
 ## 7. Reproduce
