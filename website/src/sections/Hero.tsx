@@ -3,7 +3,7 @@ import { CountUp } from "@/components/CountUp";
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 const stats = [
-  { value: 100, suffix: "", label: "tests passing (CI green)" },
+  { value: 103, suffix: "", label: "tests passing (CI green)" },
   { value: 10, suffix: " + 1", label: "agents + orchestrator" },
   { value: 15162, suffix: "", label: "AES cells parsed & timed" },
   { value: 0, suffix: "", label: "LLMs in the analysis path" },

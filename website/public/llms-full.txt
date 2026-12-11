@@ -26,10 +26,10 @@ copies of the design (autonomy envelope L0/L1); tapeout signoff remains human.
 
 2. VERIFICATION METRICS (audit-ready numbers)
 --------------------------------------------
-Automated tests:      100 passed (`python -m pytest -q`), locally and in
+Automated tests:      103 passed (`python -m pytest -q`), locally and in
                       GitHub Actions CI on Python 3.10 / 3.11 / 3.12.
                       Breakdown: 47 orchestration + 12 synthesis-agent +
-                      31 tool-gateway/agent/E2E + 10 dashboard API / proof
+                      34 tool-gateway/agent/E2E/repo-sync + 10 dashboard API / proof
                       consistency tests (see tests/, pyproject testpaths).
 Real-design proof 1 (custom ALU, sky130hd):
   Baseline  @5.0ns clock: WNS +0.35 ns, 0 violated paths, 174 cells,
@@ -50,7 +50,7 @@ Real-design proof 2 (secworks/aes AES-128, 15162 cells, sky130hd):
     (detailed routing exceeded session timebox; abstention is correct),
     signoff not_ready (correct).
 Independent verification: separate verifier sub-agents audited (a) project stage,
-(b) blueprint factual claims, (c) completion claims (86 then 100 tests),
+(b) blueprint factual claims, (c) completion claims (86, then 100, now 103 tests),
 (d) real-design proof numbers recomputed from raw artifacts (byte-identical
 OpenSTA fixture regeneration), (e) dashboard APIs live, (f) README accuracy.
 GitHub Actions CI green on final HEAD for Python 3.10, 3.11, 3.12.
@@ -206,7 +206,7 @@ py weft.py tools                       (probe adapters + maturity)
 py weft.py init --design my_block      (scaffold project.yaml)
 py weft.py run --goal goal.json        (execute a mission; see README example)
 py weft-dashboard/server.py            (dashboard at http://localhost:8080)
-python -m pytest -q                    (100 tests)
+python -m pytest -q                    (103 tests)
 Real-tool flow (WSL): see examples/real_design/README.md and
 examples/aes128/README.md for exact Yosys/OpenSTA/OpenROAD commands.
 

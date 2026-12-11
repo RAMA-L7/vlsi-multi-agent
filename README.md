@@ -3,7 +3,7 @@
 [![CI](https://github.com/RAMA-L7/vlsi-multi-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/RAMA-L7/vlsi-multi-agent/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)
-![Tests](https://img.shields.io/badge/Tests-100%20passed-brightgreen.svg)
+![Tests](https://img.shields.io/badge/Tests-103%20passed-brightgreen.svg)
 ![LLM](https://img.shields.io/badge/LLM-none%20(deterministic)-lightgrey.svg)
 
 **🌐 Website: https://rama-l7.github.io/vlsi-multi-agent/** (light & dark themes) ·
@@ -257,7 +257,7 @@ py adapters/agent.py --mode standalone \
 py weft-dashboard/server.py    # http://localhost:8080 (PORT env overrides)
 ```
 
-**Tests** (100: orchestration, agents, parsers, sandbox, E2E missions, dashboard API, real-artifact consistency):
+**Tests** (103: orchestration, agents, parsers, sandbox, E2E missions, dashboard API, real-artifact consistency):
 
 ```bash
 python -m pytest -q
@@ -314,7 +314,7 @@ and researchers learning open-PDK flows, and reviewers evaluating the project
 (dashboard + proofs run in minutes).
 
 **How is it tested?**
-100 automated tests (`python -m pytest -q`), GitHub Actions CI on Python
+103 automated tests (`python -m pytest -q`), GitHub Actions CI on Python
 3.10–3.12, plus two real-tool proofs (custom ALU design and secworks AES‑128)
 whose artifacts are committed and re-verified by the test suite.
 
@@ -352,7 +352,7 @@ vlsi-multi-agent-system/
 ├── examples/real_design/    # Custom RTL proof: Yosys/OpenSTA/OpenROAD artifacts
 ├── examples/aes128/         # secworks AES-128 proof: artifacts + dashboard data
 ├── docs/                    # Blueprint, proofs, architecture spec, guides
-├── tests/                   # 100 tests: agents, gateway, E2E, dashboard API, proofs
+├── tests/                   # 103 tests: agents, gateway, E2E, dashboard API, proofs, repo-sync
 ├── project.yaml             # Per-design config (tools, allowlist, budgets, thresholds)
 └── website/                 # Next.js landing page
 ```
@@ -360,7 +360,7 @@ vlsi-multi-agent-system/
 ## Status & honest scope
 
 **Implemented:** all 10 agents, orchestrator, Tool Gateway, sandbox autonomy, CLI,
-reviewer dashboard with live agent re-runs, 100 passing tests (local + CI), GitHub
+reviewer dashboard with live agent re-runs, 103 passing tests (local + CI), GitHub
 Release `v1.0.0`, and real-tool proofs on two open-PDK designs (ALU + secworks AES‑128).
 
 **Explicitly not claimed:**

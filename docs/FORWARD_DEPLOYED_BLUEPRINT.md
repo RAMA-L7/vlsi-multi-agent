@@ -389,8 +389,8 @@ sprint at the owner's direction ("complete everything"):
 | §9 Remaining agents | ✅ Done | PnR Mission Control, DFT Handoff, LEC Triage, Power Integrity, Signoff Evidence — all real deterministic workers registered (10 total, no stubs remain) |
 | Orchestrator | ✅ Done | Existing LangGraph engine documented as the flow orchestrator (`orchestrator/README.md`) |
 
-**Test gate:** `py -m pytest -q` → **100 passed** (47 orchestration + 12 synthesis +
-41 new tool-gateway/agent/E2E/real-design-proof/dashboard-API tests). Dashboard smoke-tested via FastAPI
+**Test gate:** `py -m pytest -q` → **103 passed** (47 orchestration + 12 synthesis +
+44 new tool-gateway/agent/E2E/real-design-proof/dashboard-API/repo-sync tests). Dashboard smoke-tested via FastAPI
 TestClient: `/api/agents` returns all 10 agents `active` v1.0.0; `/` serves the UI.
 
 **Real-tool validation (honest scope):** Yosys synthesis and OpenSTA timing were
