@@ -39,13 +39,16 @@ const proofs: ProofCard[] = [
       { metric: "Violated paths", baseline: "0 / 50", candidate: "25 / 50", bad: true },
       { metric: "Cells / area", baseline: "15,162 / 178,943 µm²", candidate: "identical (same netlist)" },
       { metric: "Power", baseline: "5.71 mW", candidate: "6.53 mW (+14%)", bad: true },
-      { metric: "PnR placement", baseline: "28.1% util, global-route done", candidate: "constraint-only ECO" },
+      { metric: "PnR placement + route", baseline: "9.8% util · 0 violations", candidate: "696,434 µm wire (v3)" },
+      { metric: "DFT scan chains", baseline: "6 chains · 2,987 flops", candidate: "ALU demo: 4 chains · 34" },
     ],
     verdicts: [
       { agent: "STA", verdict: "regression_detected", tone: "fail" },
       { agent: "Constraint", verdict: "clean → flags 32→28 ns", tone: "pass" },
       { agent: "ECO", verdict: "eco_plan_ready", tone: "warn" },
       { agent: "Power", verdict: "power_regression", tone: "fail" },
+      { agent: "PnR", verdict: "pnr_clean", tone: "pass" },
+      { agent: "PV", verdict: "pv_clean", tone: "pass" },
       { agent: "Signoff", verdict: "not_ready ✓ correct", tone: "warn" },
     ],
     docLabel: "Read the AES‑128 proof →",
@@ -72,6 +75,18 @@ export const Proof = () => (
         was applied and the agents re-run. Their verdicts match the known ground
         truth of each experiment, and every artifact is committed for audit.
       </p>
+
+      <figure data-reveal className="mt-8 overflow-hidden rounded-2xl border card-lift border-slate-200 dark:border-white/10 bg-[#f5f5f7] dark:bg-[#161617]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`${BASE}/demo.gif`}
+          alt="Animated demo: WEFT agents on the real AES-128 artifacts, detailed route converging to 0 violations, DFT scan insertion on ALU and AES"
+          className="w-full"
+        />
+        <figcaption className="border-t border-slate-200 dark:border-white/10 px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400">
+          Demo walkthrough (generated from the committed proof numbers): ECO verdicts, route convergence to 0 violations, dashboard, DFT scan insertion.
+        </figcaption>
+      </figure>
 
       <div className="mt-10 grid gap-6 lg:grid-cols-2">
         {proofs.map((p) => (

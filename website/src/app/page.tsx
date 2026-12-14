@@ -29,7 +29,7 @@ const steps = [
   {
     title: "4 · Verify",
     code: "python -m pytest -q",
-    text: "100 tests: agents, parsers, sandbox guardrails, dashboard API and proof consistency.",
+    text: "106 tests: agents, parsers, sandbox guardrails, dashboard API and proof consistency.",
   },
 ];
 

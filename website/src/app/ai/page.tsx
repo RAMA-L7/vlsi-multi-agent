@@ -27,7 +27,8 @@ const aesRows = [
   ["WNS", "+1.63 ns", "-2.37 ns (25/50 violated)"],
   ["Cells / area", "15162 / 178942.87 um2", "identical (same netlist)"],
   ["Power", "5.71 mW", "6.53 mW (+14.4%)"],
-  ["PnR placement", "28.1% utilization", "same netlist (constraint-only ECO)"],
+  ["PnR + detailed route (v3)", "9.8% util @1400um, 0 violations, 696434 um wire", "same netlist (constraint-only ECO)"],
+  ["DFT scan insertion", "6 chains, 2987 scan flops (ALU demo: 4 chains, 34)", "same netlist"],
 ] as const;
 
 const aluRows = [
@@ -80,8 +81,8 @@ export default function AiPage() {
 
       <Section title="Verification metrics">
         <ul className="list-disc space-y-1 pl-5">
-          <li>Tests: 100 passed (`python -m pytest -q`), GitHub Actions CI green on Python 3.10/3.11/3.12.</li>
-          <li>Latest release: v1.0.0 — <a className="text-[#0066cc] dark:text-[#2997ff] hover:underline" href={`${REPO}/releases/tag/v1.0.0`}>github.com/RAMA-L7/vlsi-multi-agent/releases/tag/v1.0.0</a></li>
+          <li>Tests: 106 passed (`python -m pytest -q`), GitHub Actions CI green on Python 3.10/3.11/3.12.</li>
+          <li>Latest release: v1.2.0 — <a className="text-[#0066cc] dark:text-[#2997ff] hover:underline" href={`${REPO}/releases/tag/v1.2.0`}>github.com/RAMA-L7/vlsi-multi-agent/releases/tag/v1.2.0</a></li>
           <li>Machine-readable results: <a className="text-[#0066cc] dark:text-[#2997ff] hover:underline" href="https://raw.githubusercontent.com/RAMA-L7/vlsi-multi-agent/main/examples/aes128/proof_results.json">AES proof_results.json</a> · <a className="text-[#0066cc] dark:text-[#2997ff] hover:underline" href="https://raw.githubusercontent.com/RAMA-L7/vlsi-multi-agent/main/examples/real_design/proof_results.json">ALU proof_results.json</a></li>
         </ul>
       </Section>
@@ -107,8 +108,8 @@ export default function AiPage() {
         <p className="mt-3">
           Agent verdicts: Synthesis <code>regression_detected</code> · STA <code>regression_detected</code> ·
           Constraint <code>clean</code> (diff flags 32→28 ns) · ECO <code>eco_plan_ready</code> ·
-          Power <code>power_regression</code> · PnR <code>issues_found</code> ·
-          PV <code>insufficient_evidence</code> (detailed route timeboxed — honest abstention) ·
+          Power <code>power_regression</code> · PnR <code>pnr_clean</code> (flow v3 detailed route: 0 violations) ·
+          PV <code>pv_clean</code> (TritonRoute DRC report empty) · DFT <code>clean_with_warnings</code> (real scan insertion, coverage_missing) ·
           Signoff <code>not_ready</code> (correct). Full report:{" "}
           <a className="text-[#0066cc] dark:text-[#2997ff] hover:underline" href={`${REPO}/blob/main/docs/AES128_PROOF.md`}>docs/AES128_PROOF.md</a>
         </p>
@@ -169,7 +170,7 @@ pip install -r requirements.txt
 py weft.py agents        # list agents (Windows: py; Linux/macOS: python3)
 py weft.py tools         # probe EDA adapters
 py weft.py run --goal goal.json
-python -m pytest -q      # 100 tests`}
+python -m pytest -q      # 106 tests`}
         </pre>
       </Section>
 

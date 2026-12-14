@@ -407,15 +407,16 @@ def real_project():
         ("Candidate power (OpenSTA)", "runs_real/candidate/power_opensta.rpt"),
         ("Baseline synthesis log (Yosys)", "runs_real/baseline/synth.log"),
         ("Candidate synthesis log (Yosys)", "runs_real/candidate/synth.log"),
-        ("Baseline PnR log (OpenROAD)", "runs_real/baseline/pnr.log"),
-        ("Baseline DEF placement-stage (OpenROAD, 0 routed nets)", "runs_real/baseline/pnr.def"),
+        ("Baseline PnR log, routed v3 (OpenROAD, 0 violations)", "runs_real/baseline/pnr_v3.log"),
+        ("Baseline DEF routed v3 (OpenROAD)", "runs_real/baseline/pnr_v3.def"),
+        ("Baseline scan-insertion log (OpenROAD DFT)", "runs_real/baseline/scan_aes.log"),
         ("Baseline mapped netlist", "runs_real/baseline/mapped.v"),
     ]:
         full = _REAL_AES / rel_path
         if full.exists():
             artifacts.append({"label": label, "path": _rel(full), "bytes": full.stat().st_size})
     pnr_summary = None
-    pnr_log = _REAL_RUNS / "baseline" / "pnr.log"
+    pnr_log = _REAL_RUNS / "baseline" / "pnr_v3.log"
     if pnr_log.exists():
         try:
             from tool_adapters.canonical import parse_pnr_log
@@ -488,16 +489,24 @@ def _live_presets():
     if (runs / "baseline" / "timing_full.rpt").exists():
         presets["sta-closure-agent"] = {"task_id": "dash-sta", "baseline_report": R(runs / "baseline" / "timing_full.rpt"), "candidate_report": R(runs / "candidate" / "timing_full.rpt")}
     presets["constraint-intent-agent"] = {"task_id": "dash-constraint", "candidate_sdc": R(aes / "constraints" / "baseline.sdc")}
-    drc = runs / "baseline" / "pnr.drc.rpt"
+    drc = runs / "baseline" / "pnr_v3.drc.rpt"
     presets["physical-verification-agent"] = (
-        {"task_id": "dash-pv", "drc_report": R(drc), "today": "2026-12-10"}
+        {"task_id": "dash-pv", "drc_report": R(drc), "today": "2026-12-14"}
         if drc.exists() else
         {"task_id": "dash-pv", "drc_report": "agents/physical-verification-agent/fixtures/drc_sample.txt",
-         "lvs_report": "agents/physical-verification-agent/fixtures/lvs_sample.txt", "today": "2026-12-10"})
-    if (runs / "baseline" / "pnr.log").exists():
-        presets["pnr-mission-control"] = {"task_id": "dash-pnr", "candidate_log": R(runs / "baseline" / "pnr.log")}
-    presets["dft-handoff-agent"] = {"task_id": "dash-dft", "scan_report": "agents/dft-handoff-agent/fixtures/scan_bad.txt"}
-    presets["lec-triage-agent"] = {"task_id": "dash-lec", "lec_report": "agents/lec-triage-agent/fixtures/lec_bad.txt"}
+         "lvs_report": "agents/physical-verification-agent/fixtures/lvs_sample.txt", "today": "2026-12-14"})
+    if (runs / "baseline" / "pnr_v3.log").exists():
+        presets["pnr-mission-control"] = {"task_id": "dash-pnr", "candidate_log": R(runs / "baseline" / "pnr_v3.log")}
+    scan_log = runs / "baseline" / "scan_aes.log"
+    presets["dft-handoff-agent"] = (
+        {"task_id": "dash-dft", "scan_report": R(scan_log)}
+        if scan_log.exists() else
+        {"task_id": "dash-dft", "scan_report": "agents/dft-handoff-agent/fixtures/scan_bad.txt"})
+    lec_report = PROJECT_ROOT / "examples" / "lec_dft_demo" / "out" / "lec_report.txt"
+    presets["lec-triage-agent"] = (
+        {"task_id": "dash-lec", "lec_report": R(lec_report)}
+        if lec_report.exists() else
+        {"task_id": "dash-lec", "lec_report": "agents/lec-triage-agent/fixtures/lec_bad.txt"})
     if (runs / "candidate" / "power_opensta.rpt").exists():
         presets["power-integrity-agent"] = {"task_id": "dash-power", "power_report": R(runs / "candidate" / "power_opensta.rpt"), "baseline_power_report": R(runs / "baseline" / "power_opensta.rpt")}
     proof = _load_proof()

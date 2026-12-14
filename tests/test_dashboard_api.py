@@ -46,6 +46,10 @@ def test_real_project_payload(client):
     assert metrics["candidate"]["violated_reported"] >= 1
     assert body["agent_results"]["sta"]["verdict"] == "regression_detected"
     assert body["agent_results"]["signoff"]["verdict"] == "not_ready"
+    # Routed v3 artifacts: PnR log parses to 0 DRC violations, agents clean.
+    assert body["agent_results"]["pnr"]["verdict"] == "pnr_clean"
+    assert body["agent_results"]["pv"]["verdict"] == "pv_clean"
+    assert body["pnr_summary"]["drc_violations"] == 0
     paths = {a["path"] for a in body["artifacts"]}
     assert "examples/aes128/runs_real/baseline/timing_full.rpt" in paths
 
