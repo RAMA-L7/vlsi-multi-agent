@@ -14,8 +14,8 @@ abstract: >-
   from real EDA reports with provenance and confidence.
 authors:
   - name: RAMA-L7
-version: 1.0.0
-date-released: 2026-12-10
+version: 1.2.0
+date-released: 2026-12-14
 url: https://github.com/RAMA-L7/vlsi-multi-agent
 repository-code: https://github.com/RAMA-L7/vlsi-multi-agent
 license: MIT

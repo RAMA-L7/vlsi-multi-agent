@@ -110,6 +110,18 @@ def test_parse_real_openroad_scan_log():
     assert sum(c["length"] for c in scan["chains"]) == 34
 
 
+def test_parse_real_openroad_scan_log_aes():
+    # Committed real-tool artifact: scan insertion on secworks AES-128
+    # (examples/aes128/flow/run_scan_aes.sh, max_length 500, 1400um die):
+    # all 2987 flops converted, 6 chains.
+    log = (ROOT / "examples" / "aes128" / "runs_real" / "baseline" / "scan_aes.log").read_text(
+        encoding="utf-8", errors="replace")
+    assert "SCAN_OK" in log
+    scan = canonical.parse_scan_report(log)
+    assert [c["length"] for c in scan["chains"]] == [498, 498, 498, 498, 498, 497]
+    assert sum(c["length"] for c in scan["chains"]) == 2987
+
+
 def test_licensed_adapters_parse_canonical_formats():
     dc = DesignCompilerAdapter()
     assert dc.maturity == "sample_verified"

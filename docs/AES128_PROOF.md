@@ -121,10 +121,12 @@ allowlisted raw-log viewer (`/api/logs?path=…`, traversal-protected).
   here by a Yosys version mismatch (system 0.33 vs ORFS-expected newer).
 - Single TT corner (25 °C) for the main proof (plus the SS spot check above),
   ideal clocks pre-route, CTS present in v3 but no PDN — a functional demo
-  flow, not a signoff flow. DFT has no real tool output for AES itself; a real
-  OpenROAD scan-insertion demo on the ALU design exists separately
-  (`examples/lec_dft_demo/`: 4 chains, 34 scan flops, DFT agent
-  `clean_with_warnings`). LEC has a
+  flow, not a signoff flow. DFT scan insertion was run on AES itself
+  (2026-12-14, `flow/run_scan_aes.sh`: all 2,987 flops replaced with
+  `sdfrtp_1`/`sdfstp_2` scan flops, 6 chains of 498+498+498+498+498+497 at
+  `-max_length 500`; DFT agent `clean_with_warnings` — `coverage_missing`
+  only, as insertion computes no ATPG coverage). A smaller ALU scan demo is
+  in `examples/lec_dft_demo/`. LEC has a
   separate real Yosys-equivalence demo on the ALU design
   (`examples/lec_dft_demo/`): outputs proven, state bits inconclusive.
 - Licensed Synopsys/Cadence adapters remain `sample_verified` (blueprint §5).
@@ -136,6 +138,7 @@ allowlisted raw-log viewer (`/api/logs?path=…`, traversal-protected).
 bash flow/run_synth_sta_aes.sh runs_real/baseline  constraints/baseline.sdc
 bash flow/run_synth_sta_aes.sh runs_real/candidate constraints/tight.sdc
 bash flow/run_pnr_aes3.sh 1400   # full PnR incl. detailed route (~45 min, 0 violations)
+bash flow/run_scan_aes.sh 500 1400   # DFT scan insertion (6 chains, 2,987 scan flops)
 
 # Windows (repo root):
 py examples/aes128/flow/make_manifests_aes.py

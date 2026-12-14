@@ -6,6 +6,8 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-14
+
 ### Added
 
 - **AES-128 real-project proof** (`examples/aes128/`, `docs/AES128_PROOF.md`):
@@ -20,6 +22,8 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   34 `sdfxtp_1` scan flops in 4 chains; canonical scan parser extended for
   OpenROAD plan/metrics formats; DFT agent `clean_with_warnings`
   (`coverage_missing` — no ATPG in the insertion tool).
+- **DFT scan insertion on AES-128 itself** (`examples/aes128/flow/run_scan_aes.sh`):
+  all 2,987 flops converted to scan flops, 6 chains (498×5 + 497).
 - **Reviewer dashboard** (`weft-dashboard/`): KPI/chart views over the AES
   proof, live agent re-runs (`POST /api/run-agent/{id}`), findings explorer,
   signoff checklist and allowlisted log viewer
@@ -27,7 +31,7 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Hardening**: repo-sync guard tests (discovery/dashboard copies can't
   drift), CI `website-build` job on every push/PR, pinned `constraints.txt`
   (Python 3.10 freeze), `SECURITY.md`, Dependabot, issue templates.
-  Test suite now 105 tests.
+  Test suite now 106 tests.
 
 ### Fixed
 

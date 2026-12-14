@@ -1,6 +1,6 @@
 # WEFT — VLSI Multi-Agent System
 
-> Evidence-first, deterministic multi-agent system for VLSI physical design flows — synthesis QoR regression, static timing analysis (STA), SDC constraint validation, place-and-route, DRC/LVS physical verification, ECO revalidation, power/IR analysis and tapeout signoff evidence. Provably working on real Yosys/OpenSTA/OpenROAD outputs (custom ALU design + secworks AES-128) with 105 passing tests and green GitHub Actions CI. No LLM in the analysis path: every number is parsed deterministically from real EDA reports, with provenance, confidence, and abstention when evidence is missing. Python 3.10+, LangGraph orchestration, FastAPI dashboard, MIT licensed. Repository: https://github.com/RAMA-L7/vlsi-multi-agent
+> Evidence-first, deterministic multi-agent system for VLSI physical design flows — synthesis QoR regression, static timing analysis (STA), SDC constraint validation, place-and-route, DRC/LVS physical verification, ECO revalidation, power/IR analysis and tapeout signoff evidence. Provably working on real Yosys/OpenSTA/OpenROAD outputs (custom ALU design + secworks AES-128) with 106 passing tests and green GitHub Actions CI. No LLM in the analysis path: every number is parsed deterministically from real EDA reports, with provenance, confidence, and abstention when evidence is missing. Python 3.10+, LangGraph orchestration, FastAPI dashboard, MIT licensed. Repository: https://github.com/RAMA-L7/vlsi-multi-agent
 
 Optional: For the full dossier (architecture, verification metrics, proof tables, APIs, reproduction steps) read llms-full.txt in this repository. For structured data see docs/schema.jsonld. Machine-readable proof results: examples/real_design/proof_results.json and examples/aes128/proof_results.json.
 
@@ -44,7 +44,7 @@ Optional: For the full dossier (architecture, verification metrics, proof tables
 
 ## Verification metrics
 
-- 105 automated tests passing locally and in GitHub Actions CI (Python 3.10/3.11/3.12): orchestration, all agents, canonical parsers, sandbox guardrails, E2E missions, dashboard API, real-artifact consistency
+- 106 automated tests passing locally and in GitHub Actions CI (Python 3.10/3.11/3.12): orchestration, all agents, canonical parsers, sandbox guardrails, E2E missions, dashboard API, real-artifact consistency
 - AES-128 proof recomputed from committed artifacts: baseline WNS +1.63ns (0/50 violated), candidate -2.37ns (25/50 violated), 15162 cells, area 178942.87 um2, power 5.71 to 6.53 mW, PnR detailed route (flow v3) 0 violations, total wire 696434 um
 - ALU proof recomputed: baseline WNS +0.35ns, candidate -1.67ns, cells 174 to 425, area 1599 to 3687 um2, power 0.278 to 0.714 mW, detailed-route DRC 0 violations
 - Latest release: v1.0.0 (2026-12-10); see releases page linked from the repository
@@ -55,4 +55,4 @@ Optional: For the full dossier (architecture, verification metrics, proof tables
 - List agents and probe tools: py weft.py agents; py weft.py tools
 - Run the dashboard: py weft-dashboard/server.py (http://localhost:8080)
 - Run a mission: py weft.py run --goal goal.json (see README for a worked STA example)
-- Run tests: python -m pytest -q (105 tests)
+- Run tests: python -m pytest -q (106 tests)
