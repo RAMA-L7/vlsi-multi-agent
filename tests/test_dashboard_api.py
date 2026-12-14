@@ -50,6 +50,9 @@ def test_real_project_payload(client):
     assert body["agent_results"]["pnr"]["verdict"] == "pnr_clean"
     assert body["agent_results"]["pv"]["verdict"] == "pv_clean"
     assert body["pnr_summary"]["drc_violations"] == 0
+    # Real-tool DFT/LEC entries (scan insertion + Yosys equivalence demos).
+    assert body["agent_results"]["dft"]["verdict"] == "clean_with_warnings"
+    assert body["agent_results"]["lec"]["verdict"] == "inconclusive"
     paths = {a["path"] for a in body["artifacts"]}
     assert "examples/aes128/runs_real/baseline/timing_full.rpt" in paths
 

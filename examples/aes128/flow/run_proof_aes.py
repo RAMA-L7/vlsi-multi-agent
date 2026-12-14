@@ -17,7 +17,9 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
 from orchestration.workers.constraint_worker import ConstraintWorker  # noqa: E402
+from orchestration.workers.dft_worker import DFTWorker  # noqa: E402
 from orchestration.workers.eco_worker import ECOWorker  # noqa: E402
+from orchestration.workers.lec_worker import LECWorker  # noqa: E402
 from orchestration.workers.physverif_worker import PhysVerifWorker  # noqa: E402
 from orchestration.workers.pnr_worker import PnRWorker  # noqa: E402
 from orchestration.workers.power_worker import PowerWorker  # noqa: E402
@@ -108,6 +110,34 @@ def main():
                          "overall_verdict": "inconclusive", "verdict": "inconclusive",
                          "highest_severity": "none"},
                          "note": "detailed-route DRC report not produced (see docs/AES128_PROOF.md §6)"}
+
+    # DFT: real OpenROAD scan-insertion log on AES itself (flow/run_scan_aes.sh).
+    scan_log = RUNS / "baseline" / "scan_aes.log"
+    if scan_log.exists():
+        results["dft"] = summarize(DFTWorker({
+            "task_id": "aes-dft",
+            "scan_report": rel(scan_log),
+        }, WD).run())
+    else:
+        results["dft"] = {"status": "insufficient_evidence", "verdict": "inconclusive",
+                          "findings": [], "summary": {"total_findings": 0,
+                          "overall_verdict": "inconclusive", "verdict": "inconclusive",
+                          "highest_severity": "none"},
+                          "note": "scan-insertion log not produced (see flow/run_scan_aes.sh)"}
+
+    # LEC: real Yosys-equivalence report from the ALU demo (examples/lec_dft_demo).
+    lec_report = ROOT / "examples" / "lec_dft_demo" / "out" / "lec_report.txt"
+    if lec_report.exists():
+        results["lec"] = summarize(LECWorker({
+            "task_id": "aes-lec",
+            "lec_report": rel(lec_report),
+        }, WD).run())
+    else:
+        results["lec"] = {"status": "insufficient_evidence", "verdict": "inconclusive",
+                          "findings": [], "summary": {"total_findings": 0,
+                          "overall_verdict": "inconclusive", "verdict": "inconclusive",
+                          "highest_severity": "none"},
+                          "note": "LEC report not produced (see examples/lec_dft_demo)"}
 
     bundles = []
     worker_ids = {"synthesis": "synthesis-regression-agent", "sta": "sta-closure-agent",

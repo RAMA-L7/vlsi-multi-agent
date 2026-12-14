@@ -479,6 +479,131 @@
         "highest_severity": "none"
       }
     },
+    "dft": {
+      "status": "completed",
+      "verdict": "clean_with_warnings",
+      "findings": [
+        {
+          "type": "coverage_missing",
+          "severity": "medium",
+          "message": "No fault coverage figure could be parsed from the DFT report"
+        }
+      ],
+      "summary": {
+        "total_findings": 1,
+        "regressions_detected": 0,
+        "improvements_detected": 0,
+        "no_change": 0,
+        "overall_verdict": "clean_with_warnings",
+        "verdict": "clean_with_warnings",
+        "highest_severity": "medium"
+      }
+    },
+    "lec": {
+      "status": "completed",
+      "verdict": "inconclusive",
+      "findings": [
+        {
+          "type": "lec_aborted",
+          "severity": "medium",
+          "message": "Point 'a_r[7]' aborted \u2014 equivalence not proven for this point"
+        },
+        {
+          "type": "lec_aborted",
+          "severity": "medium",
+          "message": "Point 'a_r[6]' aborted \u2014 equivalence not proven for this point"
+        },
+        {
+          "type": "lec_aborted",
+          "severity": "medium",
+          "message": "Point 'a_r[5]' aborted \u2014 equivalence not proven for this point"
+        },
+        {
+          "type": "lec_aborted",
+          "severity": "medium",
+          "message": "Point 'a_r[4]' aborted \u2014 equivalence not proven for this point"
+        },
+        {
+          "type": "lec_aborted",
+          "severity": "medium",
+          "message": "Point 'a_r[3]' aborted \u2014 equivalence not proven for this point"
+        },
+        {
+          "type": "lec_aborted",
+          "severity": "medium",
+          "message": "Point 'a_r[2]' aborted \u2014 equivalence not proven for this point"
+        },
+        {
+          "type": "lec_aborted",
+          "severity": "medium",
+          "message": "Point 'a_r[1]' aborted \u2014 equivalence not proven for this point"
+        },
+        {
+          "type": "lec_aborted",
+          "severity": "medium",
+          "message": "Point 'a_r[0]' aborted \u2014 equivalence not proven for this point"
+        },
+        {
+          "type": "lec_aborted",
+          "severity": "medium",
+          "message": "Point 'b_r[7]' aborted \u2014 equivalence not proven for this point"
+        },
+        {
+          "type": "lec_aborted",
+          "severity": "medium",
+          "message": "Point 'b_r[6]' aborted \u2014 equivalence not proven for this point"
+        },
+        {
+          "type": "lec_aborted",
+          "severity": "medium",
+          "message": "Point 'b_r[5]' aborted \u2014 equivalence not proven for this point"
+        },
+        {
+          "type": "lec_aborted",
+          "severity": "medium",
+          "message": "Point 'b_r[4]' aborted \u2014 equivalence not proven for this point"
+        },
+        {
+          "type": "lec_aborted",
+          "severity": "medium",
+          "message": "Point 'b_r[3]' aborted \u2014 equivalence not proven for this point"
+        },
+        {
+          "type": "lec_aborted",
+          "severity": "medium",
+          "message": "Point 'b_r[2]' aborted \u2014 equivalence not proven for this point"
+        },
+        {
+          "type": "lec_aborted",
+          "severity": "medium",
+          "message": "Point 'b_r[1]' aborted \u2014 equivalence not proven for this point"
+        },
+        {
+          "type": "lec_aborted",
+          "severity": "medium",
+          "message": "Point 'b_r[0]' aborted \u2014 equivalence not proven for this point"
+        },
+        {
+          "type": "lec_aborted",
+          "severity": "medium",
+          "message": "Point 'op_r[1]' aborted \u2014 equivalence not proven for this point"
+        },
+        {
+          "type": "lec_aborted",
+          "severity": "medium",
+          "message": "Point 'op_r[0]' aborted \u2014 equivalence not proven for this point"
+        }
+      ],
+      "summary": {
+        "total_findings": 18,
+        "regressions_detected": 0,
+        "improvements_detected": 0,
+        "no_change": 0,
+        "overall_verdict": "inconclusive",
+        "verdict": "inconclusive",
+        "highest_severity": "medium"
+      }
+    },
     "signoff": {
       "status": "completed",
       "verdict": "not_ready",
