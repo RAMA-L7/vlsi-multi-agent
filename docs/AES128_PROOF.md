@@ -121,8 +121,10 @@ allowlisted raw-log viewer (`/api/logs?path=…`, traversal-protected).
   here by a Yosys version mismatch (system 0.33 vs ORFS-expected newer).
 - Single TT corner (25 °C) for the main proof (plus the SS spot check above),
   ideal clocks pre-route, CTS present in v3 but no PDN — a functional demo
-  flow, not a signoff flow. DFT has no real tool output here (OpenROAD `scan_replace` API is
-  undocumented in this build; agent remains fixture-validated). LEC has a
+  flow, not a signoff flow. DFT has no real tool output for AES itself; a real
+  OpenROAD scan-insertion demo on the ALU design exists separately
+  (`examples/lec_dft_demo/`: 4 chains, 34 scan flops, DFT agent
+  `clean_with_warnings`). LEC has a
   separate real Yosys-equivalence demo on the ALU design
   (`examples/lec_dft_demo/`): outputs proven, state bits inconclusive.
 - Licensed Synopsys/Cadence adapters remain `sample_verified` (blueprint §5).

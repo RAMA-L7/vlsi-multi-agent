@@ -86,8 +86,9 @@ Committed artifacts per run (`runs_real/<side>/`): `mapped.v`, `synth.log`,
   no useless filler — PnR is a functional demo flow, not a signoff flow.
 - Yosys `abc` register renaming (`_786_`…) makes STA endpoints less readable
   than a commercial synthesis result would.
-- DFT/LEC agents have no real tool output in this flow (no scan insertion /
-  equivalence run executed) — they remain fixture-validated; including them
-  below the real-data agents would be fabrication, so they are excluded here.
+- DFT/LEC agents are not part of this flow's agent table (no scan insertion /
+  equivalence run in this flow) — including them here would be fabrication.
+  Both have separate real-tool demos on this design in
+  `examples/lec_dft_demo/` (Yosys equivalence; OpenROAD scan insertion).
 - Licensed Synopsys/Cadence adapters remain `sample_verified` (§5 of blueprint)
   until validated at a licensed site.

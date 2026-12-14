@@ -1,7 +1,8 @@
-# LEC-lite & DFT demo — real Yosys equivalence on the ALU design
+# LEC-lite & DFT demo — real Yosys equivalence + OpenROAD scan insertion on the ALU
 
-Honest attempt to promote the LEC and DFT agents from fixture-validated to
-real-tool demonstrated, using `examples/real_design/rtl/top.v` (ALU pipeline).
+Promoting the LEC and DFT agents from fixture-validated to real-tool
+demonstrated, using `examples/real_design/rtl/top.v` (ALU pipeline): LEC via
+Yosys equivalence (below), DFT via OpenROAD scan insertion.
 
 ## LEC-lite — REAL (Yosys equivalence, inconclusive by design of the tool run)
 
@@ -27,12 +28,40 @@ the same agent verdict logic on Conformal/Jasper-style reports.
 Reproduce: `bash flow/run_equiv3.sh` (WSL, needs Yosys + sky130hd liberty),
 then run the LEC worker on `out/lec_report.txt`.
 
-## DFT — attempted, not available in this build (honest status)
+## DFT — REAL (OpenROAD scan insertion on the ALU, completed 2026-12-14)
 
-Probed for scan insertion: Yosys 0.33 has no `scan_replace`/`dff2dffs` commands.
-OpenROAD (this bazel build) does expose `dft::scan_replace` and
-`report_chain_metrics`, but with no usable in-tool help/usage in this build —
-attempting it blind would be guessing. The DFT Handoff agent therefore
-remains **fixture-validated** (scan-chain/coverage parsers + verdict logic
-tested on canonical-format reports) until a documented scan flow is available.
-No fake scan report was generated for this demo.
+Earlier attempts stopped because this OpenROAD build exposes `dft::scan_replace`
+only as a no-argument SWIG command with no in-tool help, and upstream lookups
+initially failed. The usable API was then established from the installed
+binary's own Tcl procs plus upstream `openroad/dft/src/dft.tcl` + README:
+
+```
+set_dft_config -max_length 10 -clock_mixing no_mix
+scan_replace                                  # flops -> scan flops (sdfxtp_1)
+... floorplan + placement ...
+report_dft_plan -verbose                      # preview chains
+execute_dft_plan                              # stitch chains, create ports
+report_chain_metrics                          # CSV: chain_name,num_cells,...
+```
+
+Flow: `flow/run_scan_alu.sh` (WSL) on the ALU baseline mapped netlist
+(`examples/real_design/runs_real/baseline/mapped.v`, 34 `dfxtp_1` flops).
+
+**Real result:** all 34 flops replaced with `sky130_fd_sc_hd__sdfxtp_1` scan
+flops and stitched into **4 chains (9 + 9 + 9 + 7 cells)** at
+`-max_length 10`. New top ports: `scan_enable_0`, `scan_in_0..3`,
+`scan_out_0..2` — the last chain exits via the existing output `result[6]`
+(the tool reuses a functional output as final scan-out instead of adding a
+port). SCANDEF in `out/scan_top.def` records all 4 chains. Artifacts:
+`out/scan_top.v`, `out/scan_top.def`, `out/scan_alu.log` (plan + metrics).
+
+The canonical scan parser now also parses OpenROAD's `report_dft_plan`
+(`Scan chain 'chain_0' has 9 cells`) and `report_chain_metrics` CSV formats
+(deduplicated by chain name). The unmodified **DFT Handoff agent** on
+`out/scan_alu.log` returns `completed · clean_with_warnings` with one medium
+finding (`coverage_missing`): chains are present and non-empty, but OpenROAD
+insertion computes no ATPG fault coverage — that figure needs a downstream
+ATPG tool, so the agent correctly refuses to invent it.
+
+Reproduce: `bash flow/run_scan_alu.sh 10` (WSL), then run the DFT worker on
+`out/scan_alu.log`.

@@ -86,6 +86,30 @@ def test_parse_scan_lec_ir_pnr():
     assert pnr["utilization_pct"] == pytest.approx(81.2)
 
 
+def test_parse_openroad_scan_plan_and_metrics():
+    # Real OpenROAD DFT output formats (report_dft_plan -verbose + the
+    # report_chain_metrics CSV that follows it in the same log).
+    text = ("Scan chain 'chain_0' has 9 cells (9 bits)\n"
+            "Scan chain 'chain_1' has 7 cells (7 bits)\n"
+            "chain_name,num_cells,hpwl,mst,sum_pairwise\n"
+            "chain_0,9,51660,72820,827920\n"
+            "chain_1,7,99560,115880,1107320\n")
+    scan = canonical.parse_scan_report(text)
+    # Plan lines and CSV rows describe the same chains: de-duplicated by name.
+    assert scan["chains"] == [{"name": "chain_0", "length": 9},
+                              {"name": "chain_1", "length": 7}]
+
+
+def test_parse_real_openroad_scan_log():
+    # Committed real-tool artifact: scan insertion on the ALU baseline
+    # (examples/lec_dft_demo/flow/run_scan_alu.sh, max_length 10).
+    log = (ROOT / "examples" / "lec_dft_demo" / "out" / "scan_alu.log").read_text(
+        encoding="utf-8", errors="replace")
+    scan = canonical.parse_scan_report(log)
+    assert [c["length"] for c in scan["chains"]] == [9, 9, 9, 7]
+    assert sum(c["length"] for c in scan["chains"]) == 34
+
+
 def test_licensed_adapters_parse_canonical_formats():
     dc = DesignCompilerAdapter()
     assert dc.maturity == "sample_verified"

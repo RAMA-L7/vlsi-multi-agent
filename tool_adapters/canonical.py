@@ -411,11 +411,24 @@ def parse_scan_report(text):
     if not text:
         return {"chains": chains, "coverage_pct": coverage, "unconnected": []}
     unconnected = []
+    seen_chains = {}
+    csv_mode = False
     for line in text.splitlines():
+        # OpenROAD report_chain_metrics CSV (header-gated to avoid matching
+        # unrelated comma-separated lines in other report formats).
+        if "chain_name,num_cells" in line:
+            csv_mode = True
+            continue
         m = (re.search(r"Chain\s+([A-Za-z_][\w.-]*)\s*:\s*(?:length\s*)?(\d+)", line, re.IGNORECASE)
-             or re.search(r"Chain\s+([A-Za-z_][\w.-]*)\s+length\s+(\d+)", line, re.IGNORECASE))
+             or re.search(r"Chain\s+([A-Za-z_][\w.-]*)\s+length\s+(\d+)", line, re.IGNORECASE)
+             # OpenROAD report_dft_plan -verbose: Scan chain 'chain_0' has 9 cells (9 bits)
+             or re.search(r"Scan chain\s+'([^']+)'\s+has\s+(\d+)\s+cells", line, re.IGNORECASE)
+             or (csv_mode and re.search(r"^([A-Za-z_][\w.-]*),(\d+),", line.strip())))
         if m:
-            chains.append({"name": m.group(1), "length": int(m.group(2))})
+            name = m.group(1)
+            if name not in seen_chains:
+                seen_chains[name] = {"name": name, "length": int(m.group(2))}
+                chains.append(seen_chains[name])
         cm = re.search(r"(?:Stuck-at\s+)?(?:Fault\s+)?[Cc]overage\s*[:=]?\s*([\d.]+)\s*%", line)
         if cm:
             coverage = float(cm.group(1))

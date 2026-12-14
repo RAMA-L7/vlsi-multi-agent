@@ -340,6 +340,14 @@ PV agent `pv_clean` on the real `pnr_v3.drc.rpt`. The remaining PnR caveat
 is no PDN and zero-wire-RC post-route timing (not a signoff claim). See
 `docs/AES128_PROOF.md` §6.
 
+**Addendum 2026-12-14 (DFT scan insertion proven):** the DFT API was
+established from this OpenROAD build's own Tcl procs (`set_dft_config`,
+no-arg `scan_replace`, `execute_dft_plan`, `report_chain_metrics`) and
+exercised on the ALU baseline: 34 `sdfxtp_1` scan flops, 4 chains
+(9+9+9+7), DFT agent `clean_with_warnings` (`coverage_missing` — ATPG
+coverage is downstream of insertion). Canonical scan parser extended for
+the OpenROAD plan/CSV formats. See `examples/lec_dft_demo/README.md`.
+
 ## 10. Testing & validation strategy (applies to every phase)
 
 1. **Unit** — deterministic skills on crafted inputs (ground-truth fixtures).
@@ -397,8 +405,8 @@ sprint at the owner's direction ("complete everything"):
 | §9 Remaining agents | ✅ Done | PnR Mission Control, DFT Handoff, LEC Triage, Power Integrity, Signoff Evidence — all real deterministic workers registered (10 total, no stubs remain) |
 | Orchestrator | ✅ Done | Existing LangGraph engine documented as the flow orchestrator (`orchestrator/README.md`) |
 
-**Test gate:** `py -m pytest -q` → **103 passed** (47 orchestration + 12 synthesis +
-44 new tool-gateway/agent/E2E/real-design-proof/dashboard-API/repo-sync tests). Dashboard smoke-tested via FastAPI
+**Test gate:** `py -m pytest -q` → **105 passed** (47 orchestration + 12 synthesis +
+46 new tool-gateway/agent/E2E/real-design-proof/dashboard-API/repo-sync tests). Dashboard smoke-tested via FastAPI
 TestClient: `/api/agents` returns all 10 agents `active` v1.0.0; `/` serves the UI.
 
 **Real-tool validation (honest scope):** Yosys synthesis and OpenSTA timing were

@@ -12,6 +12,14 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   secworks/aes synthesized (Yosys), timed/powered (OpenSTA), placed &
   global-routed (OpenROAD) on sky130hd; baseline @32 ns vs clock-ECO @28 ns
   evaluated by all agents on genuine artifacts.
+- **AES detailed routing completed** (flow v3, `flow/run_pnr_aes3.tcl`):
+  TritonRoute converged 33,957 → 0 violations (696,434 µm wire, 144,920
+  vias); PnR agent `pnr_clean`, PV agent `pv_clean` on the real artifacts.
+- **Real DFT scan-insertion demo** (`examples/lec_dft_demo/`): OpenROAD
+  `set_dft_config`/`scan_replace`/`execute_dft_plan` on the ALU baseline —
+  34 `sdfxtp_1` scan flops in 4 chains; canonical scan parser extended for
+  OpenROAD plan/metrics formats; DFT agent `clean_with_warnings`
+  (`coverage_missing` — no ATPG in the insertion tool).
 - **Reviewer dashboard** (`weft-dashboard/`): KPI/chart views over the AES
   proof, live agent re-runs (`POST /api/run-agent/{id}`), findings explorer,
   signoff checklist and allowlisted log viewer
@@ -19,7 +27,7 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Hardening**: repo-sync guard tests (discovery/dashboard copies can't
   drift), CI `website-build` job on every push/PR, pinned `constraints.txt`
   (Python 3.10 freeze), `SECURITY.md`, Dependabot, issue templates.
-  Test suite now 103 tests.
+  Test suite now 105 tests.
 
 ### Fixed
 

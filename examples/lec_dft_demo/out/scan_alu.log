@@ -1,0 +1,247 @@
+[INFO ODB-0227] LEF file: /root/.volare/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.ref/sky130_fd_sc_hd/techlef/sky130_fd_sc_hd__nom.tlef, created 14 layers, 25 vias
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /root/.volare/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef at line 2.
+
+[INFO ODB-0227] LEF file: /root/.volare/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef, created 437 library cells
+--- DFT CONFIG (defaults) ---
+DFT Config:
+***************************
+DFT Config Report:
+
+Scan Architect Config:
+- Max Length: Undefined
+- Max Chains: Undefined
+- Clock Mixing: No Mix
+Scan Stitch Config:
+- Scan Enable Name Pattern: 'scan_enable_{}'
+- Scan In Name Pattern: 'scan_in_{}'
+- Scan Out Name Pattern: 'scan_out_{}'
+***************************
+report_dft_config: 
+--- DFT CONFIG (configured) ---
+DFT Config:
+***************************
+DFT Config Report:
+
+Scan Architect Config:
+- Max Length: 10
+- Max Chains: Undefined
+- Clock Mixing: No Mix
+Scan Stitch Config:
+- Scan Enable Name Pattern: 'scan_enable_{}'
+- Scan In Name Pattern: 'scan_in_{}'
+- Scan Out Name Pattern: 'scan_out_{}'
+***************************
+report_dft_config: 
+scan_replace: 
+[WARNING IFP-0028] Core area lower left (15.000, 15.000) snapped to (15.180, 16.320).
+[INFO IFP-0001] Added 47 rows of 282 site unithd.
+[INFO IFP-0100] Die BBox:  (  0.000  0.000 ) ( 160.000 160.000 ) um
+[INFO IFP-0101] Core BBox: ( 15.180 16.320 ) ( 144.900 144.160 ) um
+[INFO IFP-0102] Core area:                        16583.405 um^2
+[INFO IFP-0103] Total instances area:              1811.738 um^2
+[INFO IFP-0104] Effective utilization:                0.109
+[INFO IFP-0105] Number of instances:                    174
+Found 0 macro blocks.
+Using 2 tracks default min distance between IO pins.
+[INFO PPL-0001] Number of available slots 802
+[INFO PPL-0002] Number of I/O             28
+[INFO PPL-0003] Number of I/O w/sink      28
+[INFO PPL-0004] Number of I/O w/o sink    0
+[INFO PPL-0005] Slots per section         200
+[INFO PPL-0008] Successfully assigned pins to sections.
+[INFO PPL-0012] I/O nets HPWL: 2420.32 um.
+[INFO GPL-0190] Using 4 of 8 threads for placement: one per core, SMT siblings idle.
+[INFO GPL-0001] ---- Initialize GPL Main Data Structures
+[INFO GPL-0002] DBU: 1000
+[INFO GPL-0003] SiteSize: (  0.460  2.720 ) um
+[INFO GPL-0004] CoreBBox: ( 15.180 16.320 ) ( 144.900 144.160 ) um
+[INFO GPL-0016] Core area:                   16583.405 um^2
+[INFO GPL-0036] Movable instances area:       1811.738 um^2
+[INFO GPL-0037] Total instances area:         1811.738 um^2
+[INFO GPL-0035] Pin density area adjust:       137.155 um^2
+[INFO GPL-0032] ---- Initialize Region: Top-level
+[INFO GPL-0006] Number of instances:               174
+[INFO GPL-0007] Movable instances:                 174
+[INFO GPL-0008] Fixed instances:                     0
+[INFO GPL-0009] Dummy instances:                     0
+[INFO GPL-0010] Number of nets:                    194
+[INFO GPL-0011] Number of pins:                    643
+[INFO GPL-0012] Die BBox:       (  0.000  0.000 ) ( 160.000 160.000 ) um
+[INFO GPL-0013] Placement BBox: ( 15.180 16.320 ) ( 144.900 144.160 ) um
+[INFO GPL-0014] Region name: top-level.
+[INFO GPL-0015] Region area:                 16583.405 um^2
+[INFO GPL-0017] Fixed instances area:            0.000 um^2
+[INFO GPL-0018] Movable instances area:       1948.893 um^2
+[INFO GPL-0019] Utilization:                    11.752 %
+[INFO GPL-0020] Standard cells area:          1948.893 um^2
+[INFO GPL-0021] Large instances area:            0.000 um^2
+[INFO GPL-0005] ---- Execute Conjugate Gradient Initial Placement.
+[INFO GPL-0051] Source of initial instance position counters:
+	Odb location = 0	Core center = 174	Region center = 0
+[InitialPlace]  Iter: 1 conjugate gradient residual: 0.00000011 HPWL: 7901860
+[InitialPlace]  Iter: 2 conjugate gradient residual: 0.00000010 HPWL: 2063586
+[InitialPlace]  Iter: 3 conjugate gradient residual: 0.00000011 HPWL: 2067021
+[InitialPlace]  Iter: 4 conjugate gradient residual: 0.00000006 HPWL: 2066981
+[InitialPlace]  Iter: 5 conjugate gradient residual: 0.00000010 HPWL: 2068970
+[INFO GPL-0033] ---- Initialize Nesterov Region: Top-level
+[INFO GPL-0023] Placement target density:       0.7000
+[INFO GPL-0024] Movable insts average area:     11.201 um^2
+[INFO GPL-0025] Ideal bin area:                 16.001 um^2
+[INFO GPL-0026] Ideal bin count:                  1036
+[INFO GPL-0027] Total bin area:              16583.405 um^2
+[INFO GPL-0028] Bin count (X, Y):          32 ,     32
+[INFO GPL-0029] Bin size (W * H):       4.054 *  3.995 um
+[INFO GPL-0030] Number of bins:                   1024
+[INFO GPL-0084] ---- Execute Nesterov Global Placement.
+[INFO GPL-0031] HPWL: Half-Perimeter Wirelength
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+        0 |   0.9329 |  9.253640e+02 |   +0.00% |  5.44e-15 |      
+       10 |   0.9316 |  9.332290e+02 |   +0.85% |  8.86e-15 |      
+       20 |   0.9320 |  9.349970e+02 |   +0.19% |  1.44e-14 |      
+       30 |   0.9322 |  9.348810e+02 |   -0.01% |  2.35e-14 |      
+       40 |   0.9322 |  9.351070e+02 |   +0.02% |  3.83e-14 |      
+       50 |   0.9322 |  9.347810e+02 |   -0.03% |  6.24e-14 |      
+       60 |   0.9321 |  9.346320e+02 |   -0.02% |  1.02e-13 |      
+       70 |   0.9321 |  9.349260e+02 |   +0.03% |  1.65e-13 |      
+       80 |   0.9322 |  9.353940e+02 |   +0.05% |  2.69e-13 |      
+       90 |   0.9322 |  9.360120e+02 |   +0.07% |  4.39e-13 |      
+      100 |   0.9321 |  9.368220e+02 |   +0.09% |  7.15e-13 |      
+      110 |   0.9321 |  9.382270e+02 |   +0.15% |  1.16e-12 |      
+      120 |   0.9321 |  9.406240e+02 |   +0.26% |  1.90e-12 |      
+      130 |   0.9320 |  9.451370e+02 |   +0.48% |  3.09e-12 |      
+      140 |   0.9319 |  9.550610e+02 |   +1.05% |  5.03e-12 |      
+      150 |   0.9317 |  9.721910e+02 |   +1.79% |  8.20e-12 |      
+      160 |   0.9313 |  9.936900e+02 |   +2.21% |  1.34e-11 |      
+      170 |   0.9305 |  1.014300e+03 |   +2.07% |  2.18e-11 |      
+      180 |   0.9111 |  1.046046e+03 |   +3.13% |  3.54e-11 |      
+      190 |   0.9037 |  1.117322e+03 |   +6.81% |  5.77e-11 |      
+      200 |   0.8804 |  1.202696e+03 |   +7.64% |  9.40e-11 |      
+      210 |   0.8575 |  1.280283e+03 |   +6.45% |  1.53e-10 |      
+      220 |   0.8266 |  1.382745e+03 |   +8.00% |  2.49e-10 |      
+      230 |   0.7949 |  1.506778e+03 |   +8.97% |  4.06e-10 |      
+      240 |   0.7596 |  1.626047e+03 |   +7.92% |  6.62e-10 |      
+      250 |   0.7194 |  1.779117e+03 |   +9.41% |  1.08e-09 |      
+      260 |   0.6811 |  1.913599e+03 |   +7.56% |  1.76e-09 |      
+      270 |   0.6378 |  2.047054e+03 |   +6.97% |  2.86e-09 |      
+      280 |   0.5893 |  2.192537e+03 |   +7.11% |  4.66e-09 |      
+      290 |   0.5321 |  2.314431e+03 |   +5.56% |  7.59e-09 |      
+      300 |   0.4725 |  2.450934e+03 |   +5.90% |  1.24e-08 |      
+      310 |   0.4155 |  2.579022e+03 |   +5.23% |  2.01e-08 |      
+      320 |   0.3487 |  2.660232e+03 |   +3.15% |  3.28e-08 |      
+      330 |   0.3064 |  2.683812e+03 |   +0.89% |  4.88e-08 |      
+      340 |   0.2706 |  2.772500e+03 |   +3.30% |  7.19e-08 |      
+      350 |   0.2482 |  2.836970e+03 |   +2.33% |  1.06e-07 |      
+      360 |   0.2287 |  2.895134e+03 |   +2.05% |  1.56e-07 |      
+      370 |   0.1873 |  2.936869e+03 |   +1.44% |  2.30e-07 |      
+      380 |   0.1602 |  2.968913e+03 |   +1.09% |  3.39e-07 |      
+      390 |   0.1354 |  2.993119e+03 |   +0.82% |  4.99e-07 |      
+      400 |   0.1234 |  3.020249e+03 |   +0.91% |  7.35e-07 |      
+      410 |   0.1004 |  3.004334e+03 |   -0.53% |  1.08e-06 |      
+      411 |   0.0973 |  3.008147e+03 |          |  1.17e-06 |      
+---------------------------------------------------------------
+[INFO GPL-1001] Global placement finished at iteration 411
+[INFO GPL-1002] Placed Cell Area             1948.8928
+[INFO GPL-1003] Available Free Area         16583.4048
+[INFO GPL-1004] Minimum Feasible Density        0.1200 (cell_area / free_area)
+[INFO GPL-1006]   Suggested Target Densities:
+[INFO GPL-1007]     - For 90% usage of free space: 0.1306
+[INFO GPL-1008]     - For 80% usage of free space: 0.1469
+[INFO GPL-1009]     - For 50% usage of free space: 0.2350
+[INFO GPL-1014] Final placement area: 1948.89 (+0.00%)
+[INFO GPL-1018] Final HPWL (um): 3004.58
+[INFO DPL-0006] Core area: 16583.40 um^2
+[INFO DPL-0007] Movable instances area: 1811.74 um^2
+[INFO DPL-0008] Fixed instances area within core: 0.00 um^2
+[INFO DPL-0009] Utilization: 10.9%
+[INFO DPL-0005] Diamond search max displacement: +/- 500 sites horizontally, +/- 100 rows vertically.
+[INFO DPL-1102] Legalizing using negotiation legalizer.
+[INFO DPL-1103] Negotiation base search window: +/-20 sites horizontally, +/-5 rows vertically 
+	Automatic search window extension enabled.
+	Search window extendable up to the max displacement cap of +/-500 sites, +/-100 rows near walls.
+[INFO DPL-1104] NegotiationLegalizer DRC penalty: 5.
+[INFO DPL-0392] Negotiation cell height distribution (1 unique row-count(s)):
+[INFO DPL-0393]   height 1 row(s): 174 cells
+          |      Total |  Illegal |  Illegal
+Iteration | Violations |    Cells |    Sites
+---------------------------------------------
+        0 |          0 |         0 |         0
+Negotiation phase 1 converged at iteration 0.
+[INFO DPL-0500] Runtime: 0.01s
+Detailed Placement Analysis
+---------------------------------
+legalizer            negotiation
+total moves                 174
+total displacement        441.1 u
+average displacement        2.5 u
+max displacement            6.9 u
+original HPWL            3004.6 u
+legalized HPWL           3262.0 u
+delta HPWL                    9 %
+
+--- DFT PLAN (verbose) ---
+***************************
+Report DFT Plan
+Number of chains: 4
+Clock domain: No Mix
+***************************
+
+Scan chain 'chain_0' has 9 cells (9 bits)
+
+  _298_ (clk, rising)
+  _299_
+  _305_
+  _306_
+  _304_
+  _303_
+  _302_
+  _301_
+  _300_
+
+Scan chain 'chain_1' has 9 cells (9 bits)
+
+  _289_ (clk, rising)
+  _297_
+  _291_
+  _296_
+  _293_
+  _295_
+  _294_
+  _292_
+  _290_
+
+Scan chain 'chain_2' has 9 cells (9 bits)
+
+  _281_ (clk, rising)
+  _282_
+  _283_
+  _284_
+  _285_
+  _286_
+  _280_
+  _288_
+  _287_
+
+Scan chain 'chain_3' has 7 cells (7 bits)
+
+  _273_ (clk, rising)
+  _274_
+  _276_
+  _275_
+  _277_
+  _278_
+  _279_
+
+
+report_dft_plan: 
+execute_dft_plan: 
+--- CHAIN METRICS (CSV) ---
+chain_name,num_cells,hpwl,mst,sum_pairwise
+chain_0,9,51660,72820,827920
+chain_1,9,46980,78640,830920
+chain_2,9,94120,115660,1406680
+chain_3,7,99560,115880,1107320
+[INFO DFT-0021] Chain metrics: chains=4, cells=34, sum_hpwl=292320, sum_mst=383000, sum_pairwise=4172840
+report_chain_metrics: 
+SCAN_OK
