@@ -2,7 +2,8 @@
 """Run every agent on the REAL secworks AES-128 artifacts (baseline vs ECO).
 
 Prerequisites (WSL): flow/run_synth_sta_aes.sh for baseline+candidate and
-flow/run_pnr_aes.sh for baseline PnR; then flow/make_manifests_aes.py.
+flow/run_pnr_aes3.sh for baseline PnR (detailed route, ~45 min, 0 violations);
+then flow/make_manifests_aes.py.
 Writes ../proof_results.json (consumed by the dashboard /api/real-project).
 
     py examples/aes128/flow/run_proof_aes.py
@@ -86,26 +87,27 @@ def main():
         "baseline_power_report": rel(RUNS / "baseline" / "power_opensta.rpt"),
     }, WD).run())
 
-    # PnR: baseline placement/routing log (candidate ECO is constraint-only,
-    # same placed netlist; PnR agent analyzes the real baseline log).
+    # PnR: baseline routed log (candidate ECO is constraint-only, same placed
+    # netlist; PnR agent analyzes the real baseline pnr_v3.log: CTS + global +
+    # detailed route completed with 0 violations, see docs/AES128_PROOF.md §6).
     results["pnr"] = summarize(PnRWorker({
         "task_id": "aes-pnr",
-        "candidate_log": rel(RUNS / "baseline" / "pnr.log"),
+        "candidate_log": rel(RUNS / "baseline" / "pnr_v3.log"),
     }, WD).run())
 
-    drc = RUNS / "baseline" / "pnr.drc.rpt"
+    drc = RUNS / "baseline" / "pnr_v3.drc.rpt"
     if drc.exists():
         results["pv"] = summarize(PhysVerifWorker({
             "task_id": "aes-pv",
             "drc_report": rel(drc),
-            "today": "2026-12-10",
+            "today": "2026-12-14",
         }, WD).run())
     else:
         results["pv"] = {"status": "insufficient_evidence", "verdict": "inconclusive",
                          "findings": [], "summary": {"total_findings": 0,
                          "overall_verdict": "inconclusive", "verdict": "inconclusive",
                          "highest_severity": "none"},
-                         "note": "detailed-route DRC report not produced (see README limitations)"}
+                         "note": "detailed-route DRC report not produced (see docs/AES128_PROOF.md §6)"}
 
     bundles = []
     worker_ids = {"synthesis": "synthesis-regression-agent", "sta": "sta-closure-agent",

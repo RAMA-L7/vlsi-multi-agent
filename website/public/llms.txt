@@ -45,7 +45,7 @@ Optional: For the full dossier (architecture, verification metrics, proof tables
 ## Verification metrics
 
 - 103 automated tests passing locally and in GitHub Actions CI (Python 3.10/3.11/3.12): orchestration, all agents, canonical parsers, sandbox guardrails, E2E missions, dashboard API, real-artifact consistency
-- AES-128 proof recomputed from committed artifacts: baseline WNS +1.63ns (0/50 violated), candidate -2.37ns (25/50 violated), 15162 cells, area 178942.87 um2, power 5.71 to 6.53 mW
+- AES-128 proof recomputed from committed artifacts: baseline WNS +1.63ns (0/50 violated), candidate -2.37ns (25/50 violated), 15162 cells, area 178942.87 um2, power 5.71 to 6.53 mW, PnR detailed route (flow v3) 0 violations, total wire 696434 um
 - ALU proof recomputed: baseline WNS +0.35ns, candidate -1.67ns, cells 174 to 425, area 1599 to 3687 um2, power 0.278 to 0.714 mW, detailed-route DRC 0 violations
 - Latest release: v1.0.0 (2026-12-10); see releases page linked from the repository
 

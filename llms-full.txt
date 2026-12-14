@@ -41,14 +41,16 @@ Real-design proof 1 (custom ALU, sky130hd):
     PV pv_clean, ECO eco_plan_ready, signoff not_ready (correct).
 Real-design proof 2 (secworks/aes AES-128, 15162 cells, sky130hd):
   Baseline  @32ns clock: WNS +1.63 ns, 0/50 reported paths violated,
-    area 178942.87 um2, power 5.71 mW, PnR placement utilization 28.1%.
+    area 178942.87 um2, power 5.71 mW, PnR placement utilization 28.1%
+    (850um flow v1); routed flow v3 @1400um: 9.8% util, detailed route
+    0 violations, total wire 696434 um, 144920 vias.
   Candidate @28ns (clock-tightening ECO): WNS -2.37 ns, 25/50 violated
     (exactly the -4.00 ns ECO delta), power 6.53 mW (+14.4%).
   Agent verdicts: synthesis regression_detected, STA regression_detected,
     constraint clean + diff flags period change, ECO eco_plan_ready,
-    power power_regression, PnR issues_found, PV insufficient_evidence
-    (detailed routing exceeded session timebox; abstention is correct),
-    signoff not_ready (correct).
+    power power_regression, PnR pnr_clean, PV pv_clean (flow v3 detailed
+    route completed DRC-clean; earlier v1/v2 attempts had timed out and PV
+    correctly abstained then), signoff not_ready (correct).
 Independent verification: separate verifier sub-agents audited (a) project stage,
 (b) blueprint factual claims, (c) completion claims (86, then 100, now 103 tests),
 (d) real-design proof numbers recomputed from raw artifacts (byte-identical
@@ -147,7 +149,8 @@ OpenSTA (timing/power reports): site-verified (2.2.0; committed fixtures are
   agents/sta-closure-agent/fixtures/generate_opensta_reports.sh).
 OpenROAD (floorplan/placement/global+detailed routing): sample-verified —
   full PnR completed on the ALU proof (DRC-clean DEF); AES PnR completed
-  placement + global route, detailed route exceeded session timebox.
+  placement + CTS + global + detailed route DRC-clean in flow v3
+  (0 violations, 696434 um wire; 2666.6 s elapsed).
 Synopsys (Design Compiler, PrimeTime) and Cadence (Genus, Tempus, Calibre,
   Pegasus): sample-verified canonical parsers (tool_adapters/licensed.py);
   live validation requires a licensed site pilot (blueprint section 5/7).
@@ -240,9 +243,10 @@ pyproject.toml, requirements.txt, project.yaml
 10. LIMITATIONS (explicitly not claimed)
 ----------------------------------------
 No live Synopsys/Cadence tool validation (sample-verified parsers only until a
-licensed-site pilot). No signoff-grade PnR in proofs (no PDN/CTS insertion,
+licensed-site pilot). No signoff-grade PnR in proofs (no PDN insertion,
 single TT corner, ideal-clock pre-layout STA for timing reports; AES detailed
-routing incomplete within session timebox — PV abstains there by design).
+route completes DRC-clean but post-route timing used zero wire RC, so no
+signoff timing claim is made from it).
 DFT agent is fixture-validated (OpenROAD scan API undocumented in this build);
 LEC has a real Yosys-equivalence demo on the ALU design (outputs proven,
 state bits inconclusive — examples/lec_dft_demo/). No multi-team deployment features (auth/RBAC/

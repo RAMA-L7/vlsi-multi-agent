@@ -453,35 +453,31 @@
     },
     "pnr": {
       "status": "completed",
-      "verdict": "issues_found",
-      "findings": [
-        {
-          "type": "post_route_drc",
-          "severity": "high",
-          "message": "PnR log reports 20943 DRC violation(s) after routing"
-        }
-      ],
-      "summary": {
-        "total_findings": 1,
-        "regressions_detected": 0,
-        "improvements_detected": 0,
-        "no_change": 0,
-        "overall_verdict": "issues_found",
-        "verdict": "issues_found",
-        "highest_severity": "high"
-      }
-    },
-    "pv": {
-      "status": "insufficient_evidence",
-      "verdict": "inconclusive",
+      "verdict": "pnr_clean",
       "findings": [],
       "summary": {
         "total_findings": 0,
-        "overall_verdict": "inconclusive",
-        "verdict": "inconclusive",
+        "regressions_detected": 0,
+        "improvements_detected": 0,
+        "no_change": 0,
+        "overall_verdict": "pnr_clean",
+        "verdict": "pnr_clean",
         "highest_severity": "none"
-      },
-      "note": "detailed-route DRC report not produced (see README limitations)"
+      }
+    },
+    "pv": {
+      "status": "completed",
+      "verdict": "pv_clean",
+      "findings": [],
+      "summary": {
+        "total_findings": 0,
+        "regressions_detected": 0,
+        "improvements_detected": 0,
+        "no_change": 0,
+        "overall_verdict": "pv_clean",
+        "verdict": "pv_clean",
+        "highest_severity": "none"
+      }
     },
     "signoff": {
       "status": "completed",
@@ -496,16 +492,11 @@
           "type": "signoff_stage_failing",
           "severity": "critical",
           "message": "Stage 'sta-closure-agent' did not pass (status=completed, verdict=regression_detected)"
-        },
-        {
-          "type": "signoff_stage_failing",
-          "severity": "critical",
-          "message": "Stage 'physical-verification-agent' did not pass (status=insufficient_evidence, verdict=inconclusive)"
         }
       ],
       "summary": {
-        "total_findings": 3,
-        "regressions_detected": 3,
+        "total_findings": 2,
+        "regressions_detected": 2,
         "improvements_detected": 0,
         "no_change": 0,
         "overall_verdict": "not_ready",
@@ -537,9 +528,9 @@
         {
           "stage": "physical-verification-agent",
           "present": true,
-          "verdict": "inconclusive",
-          "status": "insufficient_evidence",
-          "passed": false
+          "verdict": "pv_clean",
+          "status": "completed",
+          "passed": true
         }
       ],
       "required_checks": [

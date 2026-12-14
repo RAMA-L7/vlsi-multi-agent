@@ -332,6 +332,14 @@ those artifacts. AES detailed routing exceeded the session timebox after
 placement/global-route (documented in `docs/AES128_PROOF.md` §6); PV abstains
 there by design. See `docs/AES128_PROOF.md`.
 
+**Addendum 2026-12-14 (AES detailed route completed):** flow v3
+(`examples/aes128/flow/run_pnr_aes3.tcl`: CTS + 1400 µm die + 20-iteration
+global route + clock on met2–met5) ran unattended to convergence —
+TritonRoute 33,957 → 0 violations, 696,434 µm wire, PnR agent `pnr_clean`,
+PV agent `pv_clean` on the real `pnr_v3.drc.rpt`. The remaining PnR caveat
+is no PDN and zero-wire-RC post-route timing (not a signoff claim). See
+`docs/AES128_PROOF.md` §6.
+
 ## 10. Testing & validation strategy (applies to every phase)
 
 1. **Unit** — deterministic skills on crafted inputs (ground-truth fixtures).
